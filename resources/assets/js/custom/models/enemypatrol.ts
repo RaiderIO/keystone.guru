@@ -7,6 +7,7 @@ import {getEnemyMapObjectGroup} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {Polyline} from './polyline.ts';
+import type {EnemyPatrolPayload} from '../../types/map-payload.d.ts';
 import type {Enemy} from './enemy.ts';
 
 // $(function () {
@@ -143,7 +144,7 @@ export class EnemyPatrol extends Polyline {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<EnemyPatrolPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // Only called when not in admin state

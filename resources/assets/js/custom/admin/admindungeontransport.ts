@@ -6,6 +6,7 @@ import {StateManager} from '../statemanager.ts';
 import {LatLng} from '../structs/latlng.ts';
 import type {DungeonMap} from '../dungeonmap.ts';
 import type {PathVertex} from '../models/dungeontransport.ts';
+import type {DungeonTransportPayload} from '../../types/map-payload.d.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 export class AdminDungeonTransport extends DungeonTransport {
@@ -329,7 +330,7 @@ export class AdminDungeonTransport extends DungeonTransport {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<DungeonTransportPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // The group put the layer on the stored location

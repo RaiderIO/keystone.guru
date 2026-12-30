@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_MOUNTABLE_AREA, c} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {MountableAreaPayload} from '../../types/map-payload.d.ts';
 
 export class MountableAreaMapObjectGroup extends PolylineMapObjectGroup<MountableArea> {
     declare title: string;
@@ -29,7 +29,7 @@ export class MountableAreaMapObjectGroup extends PolylineMapObjectGroup<Mountabl
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): MountableAreaPayload[] {
         return getState().getMapContext().getMountableAreas();
     }
 

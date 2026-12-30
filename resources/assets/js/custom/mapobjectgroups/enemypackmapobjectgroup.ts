@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_ENEMY_PACK} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {EnemyPackPayload} from '../../types/map-payload.d.ts';
 
 export class EnemyPackMapObjectGroup extends PolylineMapObjectGroup<EnemyPack> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -19,7 +19,7 @@ export class EnemyPackMapObjectGroup extends PolylineMapObjectGroup<EnemyPack> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): EnemyPackPayload[] {
         return getState().getMapContext().getEnemyPacks();
     }
 

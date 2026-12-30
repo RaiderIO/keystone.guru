@@ -1,33 +1,22 @@
-export interface SpellRemoteObject {
-    id: number;
-    category: string;
-    cooldown_group: string;
-    dispel_type: string;
-    mechanic: string;
-    icon_name: string;
-    name: string;
-    schools_mask: number;
-    miss_types_mask: number;
-    aura: number;
-    cast_time: number;
-    duration: number;
-    icon_url: string;
-    wowhead_url: string;
-}
+import type {SpellPayload} from '../../../types/map-payload.d.ts';
+
+/** The part of a spell the front-end keeps; the static payload sends its spells with the same keys */
+export type SpellRemoteObject = Pick<SpellPayload, 'id' | 'category' | 'cooldown_group' | 'dispel_type' | 'mechanic' | 'icon_name' | 'name' |
+    'schools_mask' | 'miss_types_mask' | 'aura' | 'cast_time' | 'duration' | 'icon_url' | 'wowhead_url'>;
 
 export class Spell {
     id: number;
-    category: string;
-    cooldown_group: string;
+    category: string | null;
+    cooldown_group: string | null;
     dispel_type: string;
-    mechanic: string;
+    mechanic: string | null;
     icon_name: string;
     name: string;
     schools_mask: number;
     miss_types_mask: number;
-    aura: number;
-    cast_time: number;
-    duration: number;
+    aura: boolean;
+    cast_time: number | null;
+    duration: number | null;
     icon_url: string;
     wowhead_url: string;
 
@@ -105,6 +94,6 @@ export class Spell {
     }
 
     getMechanic(): string {
-        return lang.get(this.mechanic);
+        return this.mechanic === null ? '' : lang.get(this.mechanic);
     }
 }

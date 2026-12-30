@@ -7,6 +7,7 @@ import {getHandlebarsDefaultVariables} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import {MapObject} from './mapobject.ts';
 import {VersionableMapObject} from './versionablemapobject.ts';
+import type {EnemyPayload} from '../../types/map-payload.d.ts';
 import type {MapObjectOptions} from './mapobject.ts';
 import type {Spell} from './static/spell.ts';
 import type {EnemyForcesCheckpoint} from './enemyforcescheckpoint.ts';
@@ -500,14 +501,14 @@ export class Enemy extends VersionableMapObject {
     /**
      * @inheritDoc
      **/
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<EnemyPayload & {is_mdt: boolean, enemy_id: number}> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         if (remoteMapObject!.hasOwnProperty('is_mdt')) {
             // Exception for MDT enemies
-            this.is_mdt = remoteMapObject!.is_mdt;
+            this.is_mdt = remoteMapObject!.is_mdt!;
             // Whatever enemy this MDT enemy is linked to
-            this.enemy_id = remoteMapObject!.enemy_id;
+            this.enemy_id = remoteMapObject!.enemy_id!;
 
             // Link the mdt_npc_id on load so that the visual knows to display it differently
             let enemyMapObjectGroup = this.map.mapObjectGroupManager.getEnemyMapObjectGroup()!;
@@ -662,20 +663,20 @@ export class Enemy extends VersionableMapObject {
             if (typeof this.npc.spell_ids !== 'undefined' && this.npc.spell_ids.length > 0) {
                 let gameVersion = mapContext.getMappingVersion().game_version;
 
-                let spells: Record<string, any>[] = [];
+                let spells: object[] = [];
                 for (let index in this.npc.spell_ids) {
                     let spell: Spell | null = mapContext.findSpellById(this.npc.spell_ids[index]);
                     if (spell !== null) {
                         // Create a copy so we don't taint the original spells
-                        let spellData: Record<string, any> = $.extend({}, spell);
-                        spellData.wowhead_url = this.getWowheadLinkForGameVersion(gameVersion, spell);
-                        spellData.schools = spell.getSchools().join(', ');
-                        spellData.miss_types = spell.getMissTypes().join(', ');
-                        spellData.dispel_type = spell.getDispelType();
-                        spellData.mechanic = spell.getMechanic();
-                        spellData.cast_time = (spell.cast_time === 0 ? '' : (spell.cast_time / 1000));
-                        spellData.duration = (spell.duration === 0 ? '' : (spell.duration / 1000));
-                        spells.push(spellData);
+                        spells.push($.extend({}, spell, {
+                            wowhead_url: this.getWowheadLinkForGameVersion(gameVersion, spell),
+                            schools: spell.getSchools().join(', '),
+                            miss_types: spell.getMissTypes().join(', '),
+                            dispel_type: spell.getDispelType(),
+                            mechanic: spell.getMechanic(),
+                            cast_time: spell.cast_time ? spell.cast_time / 1000 : '',
+                            duration: spell.duration ? spell.duration / 1000 : '',
+                        }));
                     }
                 }
 

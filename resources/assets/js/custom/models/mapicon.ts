@@ -2,6 +2,7 @@ import {DungeonMap} from '../dungeonmap.ts';
 import {LeafletIconUnknown} from '../iconvisuals/iconvisual.ts';
 import {Attribute} from './attribute.ts';
 import {Icon} from './icon.ts';
+import type {MapIconPayload} from '../../types/map-payload.d.ts';
 import type {MapObjectOptions} from './mapobject.ts';
 
 // $(function () {
@@ -124,7 +125,7 @@ export class MapIcon extends Icon {
     /**
      * @inheritDoc
      */
-    loadRemoteMapObject(remoteMapObject: Record<string, any> | null, parentAttribute: Attribute | null = null): void {
+    loadRemoteMapObject(remoteMapObject: Partial<MapIconPayload> | null, parentAttribute: Attribute | null = null): void {
         super.loadRemoteMapObject(remoteMapObject, parentAttribute);
 
         // When in admin mode, show all map icons

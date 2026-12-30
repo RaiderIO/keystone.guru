@@ -1,7 +1,7 @@
 import {getLatLngDistance} from '../util.ts';
 import {MAP_OBJECT_GROUP_DUNGEON_FLOOR_SWITCH_MARKER} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {DungeonFloorSwitchMarkerPayload} from '../../types/map-payload.d.ts';
 
 export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup<DungeonFloorSwitchMarker> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -13,14 +13,14 @@ export class DungeonFloorSwitchMarkerMapObjectGroup extends MapObjectGroup<Dunge
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): DungeonFloorSwitchMarkerPayload[] {
         return getState().getMapContext().getDungeonFloorSwitchMarkers();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: DungeonFloorSwitchMarkerPayload): L.Marker {
         console.assert(this instanceof DungeonFloorSwitchMarkerMapObjectGroup, 'this is not an DungeonFloorSwitchMarkerMapObjectGroup', this);
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));

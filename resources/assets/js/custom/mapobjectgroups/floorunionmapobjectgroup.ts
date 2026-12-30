@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_FLOOR_UNION} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {FloorUnionPayload} from '../../types/map-payload.d.ts';
 
 export class FloorUnionMapObjectGroup extends MapObjectGroup<FloorUnion> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -12,14 +12,14 @@ export class FloorUnionMapObjectGroup extends MapObjectGroup<FloorUnion> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): FloorUnionPayload[] {
         return getState().getMapContext().getFloorUnions();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: FloorUnionPayload): L.Marker {
         let layer = new LeafletIconMarker();
         layer.setLatLng(L.latLng(remoteMapObject.lat, remoteMapObject.lng));
         return layer;
