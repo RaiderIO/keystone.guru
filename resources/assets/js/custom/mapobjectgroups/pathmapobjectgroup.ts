@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_PATH, c} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {PathPayload} from '../../types/map-payload.d.ts';
 
 export class PathMapObjectGroup extends PolylineMapObjectGroup<Path> {
     static SIGNALS = Object.freeze({
@@ -17,7 +17,7 @@ export class PathMapObjectGroup extends PolylineMapObjectGroup<Path> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): PathPayload[] {
         return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getPaths();
     }
 

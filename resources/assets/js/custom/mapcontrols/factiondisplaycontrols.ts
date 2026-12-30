@@ -1,7 +1,7 @@
 import {DungeonMap} from '../dungeonmap.ts';
 import {getHandlebarsDefaultVariables} from '../util.ts';
 import {MapControl} from './mapcontrol.ts';
-import type {Faction} from '../../types/mapping.d.ts';
+import type {FactionPayload} from '../../types/map-payload.d.ts';
 import type {MapControlOptions} from './mapcontrol.ts';
 
 export class FactionDisplayControls extends MapControl {
@@ -70,7 +70,7 @@ export class FactionDisplayControls extends MapControl {
      * Builds the per-faction data passed to the Handlebars template.
      * @private
      */
-    _buildFactionsData(stateFactions: Faction[]): {name: string, key: string, icon_url: string, fa_class: string}[] {
+    _buildFactionsData(stateFactions: FactionPayload[]): {name: string, key: string, icon_url: string, fa_class: string}[] {
         console.assert(this instanceof FactionDisplayControls, 'this is not FactionDisplayControls', this);
 
         let factionsData = [];

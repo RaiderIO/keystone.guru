@@ -1,7 +1,7 @@
 import {MAP_OBJECT_GROUP_MAP_TEXT, MAP_TEXT_PANE} from '../constants.ts';
 import {trackMapTextScale} from '../models/maptextlabel.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {MapTextPayload} from '../../types/map-payload.d.ts';
 
 export class MapTextMapObjectGroup extends MapObjectGroup<MapText> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -30,14 +30,14 @@ export class MapTextMapObjectGroup extends MapObjectGroup<MapText> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): MapTextPayload[] {
         return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getMapTexts();
     }
 
     /**
      * @inheritDoc
      */
-    _createLayer(remoteMapObject: RemoteMapObject): L.Marker {
+    _createLayer(remoteMapObject: Pick<MapTextPayload, 'lat' | 'lng'>): L.Marker {
         // Outside the editor a text must not swallow the clicks on what lies beneath it
         let isEditor = this.manager.map.options.edit;
 

@@ -1,7 +1,6 @@
 import {MAP_OBJECT_GROUP_MAPICON, MAP_OBJECT_GROUP_MAPICON_AWAKENED_OBELISK} from '../constants.ts';
 import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {MapIconPayload} from '../../types/map-payload.d.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
 
 export class MapIconMapObjectGroup extends MapObjectGroup<MapIcon> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -16,7 +15,7 @@ export class MapIconMapObjectGroup extends MapObjectGroup<MapIcon> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): MapIconPayload[] {
         return getState().getMapContext().getMapIcons();
     }
 

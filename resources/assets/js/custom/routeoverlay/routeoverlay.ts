@@ -9,7 +9,15 @@ import type {KillZoneVisualOwner} from '../killzonevisuals/killzonevisual.ts';
 import type {Floor, Vertex} from '../../types/mapping.d.ts';
 import type {DungeonRouteProperties} from '../mapcontext/mapcontextdungeonroute.ts';
 import type {KillZonePathPoint} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
-import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {
+    ArrowPayload,
+    BrushlinePayload,
+    KillZonePayload,
+    MapIconPayload,
+    MapTextPayload,
+    PathPayload,
+    PolygonPayload,
+} from '../../types/map-payload.d.ts';
 
 export interface RouteOverlayStyle {
     slot: number;
@@ -334,11 +342,11 @@ export class RouteOverlay extends Signalable {
      * @param offset Whether to draw the lines beside those of the other slots
      * @private
      */
-    _drawPolylines(mapObjects: RemoteMapObject[], floorId: number, offset: boolean) {
+    _drawPolylines(mapObjects: (PathPayload | BrushlinePayload)[], floorId: number, offset: boolean) {
         for (let i = 0; i < mapObjects.length; i++) {
             let latLngs = this._getPolylineLatLngs(mapObjects[i], floorId);
             if (latLngs !== null) {
-                this._addLayer(this._createLine(latLngs, mapObjects[i].polyline.weight, offset));
+                this._addLayer(this._createLine(latLngs, mapObjects[i].polyline!.weight, offset));
             }
         }
     }
@@ -346,14 +354,14 @@ export class RouteOverlay extends Signalable {
     /**
      * @private
      */
-    _drawArrows(arrows: RemoteMapObject[], floorId: number) {
+    _drawArrows(arrows: ArrowPayload[], floorId: number) {
         for (let i = 0; i < arrows.length; i++) {
             let latLngs = this._getPolylineLatLngs(arrows[i], floorId);
             if (latLngs === null) {
                 continue;
             }
 
-            let line = this._createLine(latLngs, arrows[i].polyline.weight, false);
+            let line = this._createLine(latLngs, arrows[i].polyline!.weight, false);
             this._addLayer(line);
             this._addLayer(L.polylineDecorator(line, {
                 patterns: [{
@@ -377,7 +385,7 @@ export class RouteOverlay extends Signalable {
     /**
      * @private
      */
-    _drawPolygons(polygons: RemoteMapObject[], floorId: number) {
+    _drawPolygons(polygons: PolygonPayload[], floorId: number) {
         for (let polygon of polygons) {
             let latLngs = this._getPolylineLatLngs(polygon, floorId);
             if (latLngs === null) {
@@ -386,7 +394,7 @@ export class RouteOverlay extends Signalable {
 
             this._addLayer(L.polygon(latLngs, {
                 color: this.style.color,
-                weight: polygon.polyline.weight,
+                weight: polygon.polyline!.weight,
                 opacity: c.map.routeOverlay.pathOpacity,
                 fillOpacity: polygon.fill_opacity / 100,
                 dashArray: this.style.dashArray as string | undefined,
@@ -401,7 +409,7 @@ export class RouteOverlay extends Signalable {
      *
      * @private
      */
-    _drawMapIcons(mapIcons: RemoteMapObject[], floorId: number) {
+    _drawMapIcons(mapIcons: MapIconPayload[], floorId: number) {
         let mapContext = getState().getMapContext();
 
         for (let i = 0; i < mapIcons.length; i++) {
@@ -411,7 +419,7 @@ export class RouteOverlay extends Signalable {
             }
 
             let latLng: L.LatLngTuple = [mapIcon.lat, mapIcon.lng];
-            let mapIconType = mapContext.getMapIconType(parseInt(mapIcon.map_icon_type_id)) ?? null;
+            let mapIconType = mapContext.getMapIconType(mapIcon.map_icon_type_id) ?? null;
 
             this._addLayer(L.circleMarker(latLng, {
                 radius: c.map.routeOverlay.chipDistance,
@@ -441,7 +449,7 @@ export class RouteOverlay extends Signalable {
     /**
      * @private
      */
-    _drawMapTexts(mapTexts: RemoteMapObject[], floorId: number) {
+    _drawMapTexts(mapTexts: MapTextPayload[], floorId: number) {
         for (let mapText of mapTexts) {
             if (mapText.floor_id !== floorId) {
                 continue;
@@ -488,7 +496,7 @@ export class RouteOverlay extends Signalable {
      * @returns Null when it is not on the floor or has nothing to draw
      * @private
      */
-    _getPolylineLatLngs(mapObject: RemoteMapObject, floorId: number): [number, number][] | null {
+    _getPolylineLatLngs(mapObject: PathPayload | BrushlinePayload | ArrowPayload | PolygonPayload, floorId: number): [number, number][] | null {
         if (mapObject.floor_id !== floorId || !mapObject.polyline) {
             return null;
         }
@@ -512,7 +520,7 @@ export class RouteOverlay extends Signalable {
     /**
      * @private
      */
-    _getKillZones(): RemoteMapObject[] {
+    _getKillZones(): KillZonePayload[] {
         return this.dungeonRoute.killZones ?? [];
     }
 

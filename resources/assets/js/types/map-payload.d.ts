@@ -1,8 +1,8 @@
 /**
- * What the server sends in the cached parts of the map context: every key of every object, also the ones the
+ * What the server sends in the map context: every key of every object, also the ones the
  * front-end does not read. MapContextPayloadTypesTest.php reads this file and compares it with the real payload, so
  * keep to what it understands: one `key: type;` per line, where a type is number, string, boolean, null, an interface
- * of this file, a list of one of those (`X[]`), or a union of them.
+ * of this file, a list (`X[]`) or a record (`Record<string, X>`) of one of those, or a union of them.
  *
  * `key?` is left out of some objects, `| null` is always sent but may be empty.
  */
@@ -22,6 +22,11 @@ export interface MapContextMappingVersionDataPayload {
     maxEnemySizeDefault: number;
     npcsMinHealth: number;
     npcsMaxHealth: number;
+}
+
+/** MapContextStaticData.php */
+export interface MapContextStaticDataPayload {
+    static: StaticPayload;
 }
 
 export interface NpcAttributesPayload {
@@ -398,4 +403,255 @@ export interface FloorPayload {
     ingame_min_y: number;
     ingame_max_x: number;
     ingame_max_y: number;
+}
+
+/** The `static` part of the map context */
+export interface StaticPayload {
+    mapIconTypes: MapIconTypePayload[];
+    unknownMapIconType: MapIconTypePayload;
+    awakenedObeliskGatewayMapIconType: MapIconTypePayload;
+    classColors: string[];
+    characterClasses: CharacterClassPayload[];
+    characterClassSpecializations: CharacterClassSpecializationPayload[];
+    raidMarkers: RaidMarkerPayload[];
+    factions: FactionPayload[];
+    publishStates: PublishedStatePayload[];
+    gameVersions: GameVersionPayload[];
+    selectableSpells: SelectableSpellPayload[];
+    mapTextSpells: MapTextSpellPayload[];
+    /** Slug by bit */
+    spellSchools: Record<number, string>;
+    /** Slug by bit */
+    spellMissTypes: Record<number, string>;
+    spellDispelTypes: string[];
+    bloodlustySpellIds: number[];
+}
+
+export interface MapIconTypePayload {
+    id: number;
+    key: string;
+    name: string;
+    width: number;
+    height: number;
+    admin_only: number;
+    icon_url: string;
+}
+
+export interface CharacterClassPayload {
+    id: number;
+    class_id: number;
+    key: string;
+    slug: string;
+    name: string;
+    color: string;
+    icon_url: string;
+}
+
+export interface CharacterClassSpecializationPayload {
+    id: number;
+    character_class_id: number;
+    specialization_id: number;
+    key: string;
+    name: string;
+    icon_url: string;
+}
+
+export interface RaidMarkerPayload {
+    id: number;
+    key: string;
+    name: string;
+    image_url: string;
+}
+
+export interface FactionPayload {
+    id: number;
+    key: string;
+    name: string;
+    color: string;
+    icon_url: string;
+}
+
+export interface PublishedStatePayload {
+    id: number;
+    key: string;
+    name: string;
+}
+
+export interface SelectableSpellPayload extends SpellPayload {
+    description_template: string | null;
+    description_format: string | null;
+    description_values: SpellDescriptionValuePayload[] | null;
+    tooltip_data: SpellTooltipPayload | null;
+}
+
+/** A spell whose icon can be put in a text on the map, see MDTMapTextSpells.php */
+export interface MapTextSpellPayload {
+    id: number;
+    name: string;
+    /** Only when the name is another in the user's language */
+    english_name?: string;
+    category: string;
+    /** The key of its class, or null when it is of none */
+    class: string | null;
+    icon_url: string;
+}
+
+export interface SpellTooltipPayload {
+    name: string;
+    format: string;
+    values?: SpellDescriptionValuePayload[];
+    castTime?: number;
+    duration?: number;
+    schools?: string;
+    dispelType?: string;
+    mechanic?: string;
+}
+
+export interface SpellDescriptionValuePayload {
+    kind: string;
+    text: string;
+    coefficient?: number;
+    spellId?: number;
+    effectIndex?: number;
+}
+
+/**
+ * MapContextDungeonRouteProperties.php: the route itself. Part of the map context on a route's own page, once per route
+ * on the compare page, and what /ajax/dungeonroute/{publicKey}/mapcontext returns.
+ */
+export interface DungeonRoutePropertiesPayload {
+    publicKey: string;
+    title: string;
+    authorName: string | null;
+    url: string;
+    teamId: number | null;
+    description: string;
+    pullGradient: string;
+    pullGradientApplyAlways: number;
+    faction: string;
+    enemyForces: number;
+    levelMin: number;
+    levelMax: number;
+    dungeonDifficulty: number | null;
+    mappingVersionUpgradeUrl: string;
+    isUpgradeDraft: boolean;
+    hasUpgradeDraft: boolean;
+    upgradeOfDungeonRouteTitle: string | null;
+    upgradeOfDungeonRouteEditUrl: string | null;
+    mappingVersionUpgradeApplyUrl: string | null;
+    mappingVersionUpgradeDiscardUrl: string | null;
+    mdtExportUrl: string;
+    mdtExportUrlUncached: string;
+    killZonePaths: KillZonePathSegmentPayload[];
+    killZones: KillZonePayload[];
+    mapIcons: MapIconPayload[];
+    paths: PathPayload[];
+    brushlines: BrushlinePayload[];
+    arrows: ArrowPayload[];
+    polygons: PolygonPayload[];
+    mapTexts: MapTextPayload[];
+    enemyRaidMarkers: EnemyRaidMarkerPayload[];
+    uniqueAffixes: string[];
+    dungeonRouteClass: string;
+}
+
+/** MapContextDungeonRoute.php: a route on its own page. Empty values of MapContextBase.php are left out */
+export interface MapContextDungeonRoutePayload extends DungeonRoutePropertiesPayload {
+    type: string;
+    echoChannelName: string;
+    visibleFloors: FloorPayload[];
+    /** By NPC id */
+    npcWorthScores?: Record<number, NpcWorthScorePayload[]>;
+}
+
+export interface NpcWorthScorePayload {
+    key_level_min: number;
+    key_level_max: number | null;
+    run_count: number;
+    score: number | null;
+    kill_rate: number | null;
+    wipe_rate: number | null;
+}
+
+export interface KillZonePathSegmentPayload {
+    points: KillZonePathPointPayload[];
+    transport: boolean;
+    from_kill_zone_id: number | null;
+    to_kill_zone_id: number;
+}
+
+export interface KillZonePathPointPayload {
+    lat: number;
+    lng: number;
+    floor_id: number;
+}
+
+export interface KillZonePayload {
+    id: number;
+    floor_id: number | null;
+    color: string;
+    description: string | null;
+    index: number;
+    lat: number | null;
+    lng: number | null;
+    chained: boolean;
+    /** Enemy ids */
+    enemies: number[];
+    spells: KillZoneSpellPayload[];
+}
+
+export interface KillZoneSpellPayload {
+    id: number;
+    icon_name: string;
+    icon_url: string;
+    wowhead_url: string;
+    wowhead_tooltip_data: string | null;
+    /** Its description is not loaded */
+    tooltip_data: null;
+}
+
+export interface PathPayload {
+    id: number;
+    floor_id: number;
+    linked_awakened_obelisk_id: number | null;
+    polyline: PolylinePayload | null;
+}
+
+export interface BrushlinePayload {
+    id: number;
+    floor_id: number;
+    polyline: PolylinePayload | null;
+}
+
+export interface ArrowPayload {
+    id: number;
+    floor_id: number;
+    polyline: PolylinePayload | null;
+}
+
+export interface PolygonPayload {
+    id: number;
+    floor_id: number;
+    fill_opacity: number;
+    polyline: PolylinePayload | null;
+}
+
+export interface MapTextPayload {
+    id: number;
+    floor_id: number;
+    lat: number;
+    lng: number;
+    text: string;
+    color: string;
+    font_size: number;
+    /** What the font size is multiplied by on the floor it is drawn on */
+    font_scale: number;
+    align: string;
+    background: boolean;
+    rotation: number | null;
+}
+
+export interface EnemyRaidMarkerPayload {
+    enemy_id: number;
+    raid_marker_key: string;
 }

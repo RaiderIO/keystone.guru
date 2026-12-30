@@ -1,12 +1,4 @@
-export interface MapIconTypeRemoteObject {
-    id: number;
-    key: string;
-    name: string;
-    width: number;
-    height: number;
-    admin_only: number;
-    icon_url: string;
-}
+import type {MapIconTypePayload} from '../../../types/map-payload.d.ts';
 
 export class MapIconType {
     id: number;
@@ -19,7 +11,7 @@ export class MapIconType {
     // Rendered by Icon the first time an editable type is listed in its select
     declare html?: string;
 
-    constructor(remoteObject: MapIconTypeRemoteObject) {
+    constructor(remoteObject: MapIconTypePayload) {
         console.assert(remoteObject instanceof Object, 'Passed remoteObject is not an Object!', remoteObject);
 
         this.id = remoteObject.id;

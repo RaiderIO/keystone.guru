@@ -11,7 +11,8 @@ use Tests\TestCase;
  * - `key` is on every object, `key?` on some objects and not on others;
  * - an object has no key its interface does not name;
  * - null is only sent for a type that says `| null`;
- * - every interface the root leads to is seen at least once, so an empty list never passes for a checked one.
+ * - every interface the root leads to is seen at least once, and every list and record that is sent holds something at
+ *   least once, so an empty one never passes for a checked one.
  *
  * @mixin TestCase
  */
@@ -41,12 +42,15 @@ trait AssertsPayloadTypes
 
         foreach ($interfaces as $interface => $properties) {
             foreach ($properties as $key => ['optional' => $optional]) {
-                $sent = $keyCount[$interface][$key] ?? ['with' => 0, 'without' => 0];
+                $sent = $keyCount[$interface][$key] ?? ['with' => 0, 'without' => 0, 'filled' => 0, 'empty' => 0];
                 if ($optional && $sent['with'] === 0 && $sent['without'] > 0) {
                     $problems[sprintf('%s.%s is optional, but never sent', $interface, $key)] = true;
                 }
                 if ($optional && $sent['with'] > 0 && $sent['without'] === 0) {
                     $problems[sprintf('%s.%s is optional, but always sent', $interface, $key)] = true;
+                }
+                if ($sent['empty'] > 0 && $sent['filled'] === 0) {
+                    $problems[sprintf('%s.%s is always empty, so what it holds is not checked', $interface, $key)] = true;
                 }
             }
         }
@@ -58,7 +62,7 @@ trait AssertsPayloadTypes
      * @param array<string, array<string, array{optional: bool, types: array<int, string>}>> $interfaces
      * @param array<string, true>                                                            $problems
      * @param array<string, int>                                                             $objectCount
-     * @param array<string, array<string, array{with: int, without: int}>>                   $keyCount
+     * @param array<string, array<string, array<string, int>>>                               $keyCount
      */
     private function comparePayload(
         array  $interfaces,
@@ -82,7 +86,7 @@ trait AssertsPayloadTypes
 
         foreach ($interfaces[$interface] as $key => ['optional' => $optional, 'types' => $types]) {
             $isSent = array_key_exists($key, $payload);
-            $keyCount[$interface][$key] ??= ['with' => 0, 'without' => 0];
+            $keyCount[$interface][$key] ??= ['with' => 0, 'without' => 0, 'filled' => 0, 'empty' => 0];
             $keyCount[$interface][$key][$isSent ? 'with' : 'without']++;
 
             if (!$isSent) {
@@ -101,10 +105,16 @@ trait AssertsPayloadTypes
                 continue;
             }
 
-            $nestedInterface = rtrim($type, '[]');
-            if (isset($interfaces[$nestedInterface])) {
-                foreach (str_ends_with($type, '[]') ? $value : [$value] as $nestedPayload) {
-                    $this->comparePayload($interfaces, $nestedInterface, $nestedPayload, $problems, $objectCount, $keyCount);
+            $values = [$value];
+            while (($itemType = $this->getItemType($type)) !== null) {
+                $values = array_merge(...array_map(array_values(...), $values));
+                $type   = $itemType;
+                $keyCount[$interface][$key][$values === [] ? 'empty' : 'filled']++;
+            }
+
+            if (isset($interfaces[$type])) {
+                foreach ($values as $nestedPayload) {
+                    $this->comparePayload($interfaces, $type, $nestedPayload, $problems, $objectCount, $keyCount);
                 }
             }
         }
@@ -112,10 +122,12 @@ trait AssertsPayloadTypes
 
     private function isOfType(mixed $value, string $type): bool
     {
-        if (str_ends_with($type, '[]')) {
-            $itemType = substr($type, 0, -2);
-
-            return is_array($value) && array_is_list($value) && array_all($value, fn(mixed $item): bool => $this->isOfType($item, $itemType));
+        $itemType = $this->getItemType($type);
+        if ($itemType !== null) {
+            // PHP sends a record without keys as an empty list
+            return is_array($value)
+                && ($value === [] || array_is_list($value) === str_ends_with($type, '[]'))
+                && array_all($value, fn(mixed $item): bool => $this->isOfType($item, $itemType));
         }
 
         return match ($type) {
@@ -128,6 +140,25 @@ trait AssertsPayloadTypes
     }
 
     /**
+     * @return string|null Null for a type that is neither a list nor a record.
+     */
+    private function getItemType(string $type): ?string
+    {
+        if (str_ends_with($type, '[]')) {
+            return substr($type, 0, -2);
+        }
+
+        return preg_match('/^Record<(?:number|string), (.+)>$/', $type, $record) === 1 ? $record[1] : null;
+    }
+
+    private function getInnermostType(string $type): string
+    {
+        $itemType = $this->getItemType($type);
+
+        return $itemType === null ? $type : $this->getInnermostType($itemType);
+    }
+
+    /**
      * @param  array<string, array<string, array{optional: bool, types: array<int, string>}>> $interfaces
      * @return array<int, string>
      */
@@ -137,7 +168,7 @@ trait AssertsPayloadTypes
         for ($i = 0; $i < count($reachable); $i++) {
             foreach ($interfaces[$reachable[$i]] as ['types' => $types]) {
                 foreach ($types as $type) {
-                    $nestedInterface = rtrim($type, '[]');
+                    $nestedInterface = $this->getInnermostType($type);
                     if (isset($interfaces[$nestedInterface]) && !in_array($nestedInterface, $reachable, true)) {
                         $reachable[] = $nestedInterface;
                     }
@@ -172,7 +203,7 @@ trait AssertsPayloadTypes
                 $types = explode(' | ', $property[3]);
                 foreach ($types as $type) {
                     $this->assertContains(
-                        preg_replace('/\[\]$/', '', $type),
+                        $this->getInnermostType($type),
                         ['number', 'string', 'boolean', 'null', ...$names],
                         sprintf('%s.%s has a type this test cannot check: %s', $name, $property[1], $type),
                     );

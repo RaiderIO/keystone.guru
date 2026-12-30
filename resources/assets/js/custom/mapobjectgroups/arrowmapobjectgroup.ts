@@ -1,6 +1,6 @@
 import {MAP_OBJECT_GROUP_ARROW} from '../constants.ts';
 import {PolylineMapObjectGroup} from './polylinemapobjectgroup.ts';
-import type {RemoteMapObject} from './mapobjectgroup.ts';
+import type {ArrowPayload} from '../../types/map-payload.d.ts';
 
 export class ArrowMapObjectGroup extends PolylineMapObjectGroup<Arrow> {
     constructor(manager: MapObjectGroupManager, editable: boolean) {
@@ -12,7 +12,7 @@ export class ArrowMapObjectGroup extends PolylineMapObjectGroup<Arrow> {
     /**
      * @inheritDoc
      **/
-    _getRawObjects(): RemoteMapObject[] {
+    _getRawObjects(): ArrowPayload[] {
         return (getState().getMapContext() as MapContextDungeonRoute | MapContextDungeonRouteSearch).getArrows();
     }
 

@@ -1,8 +1,16 @@
 import {MAP_OBJECT_GROUP_NAMES_DUNGEON_ROUTE} from '../constants.ts';
 import {getMapObjectGroup} from '../util.ts';
 import {MapContextDungeonExplore} from './mapcontextdungeonexplore.ts';
-import type {KillZonePathSegment} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
-import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {
+    ArrowPayload,
+    BrushlinePayload,
+    KillZonePathSegmentPayload,
+    KillZonePayload,
+    MapIconPayload,
+    MapTextPayload,
+    PathPayload,
+    PolygonPayload,
+} from '../../types/map-payload.d.ts';
 import type {MapContextDungeonExploreOptions} from './mapcontextdungeonexplore.ts';
 import type {DungeonRouteProperties} from './mapcontextdungeonroute.ts';
 
@@ -32,35 +40,35 @@ export class MapContextDungeonRouteSearch extends MapContextDungeonExplore {
         return this._options.dungeonRoute;
     }
 
-    getPaths(): RemoteMapObject[] {
+    getPaths(): PathPayload[] {
         return this._options.dungeonRoute?.paths ?? [];
     }
 
-    getBrushlines(): RemoteMapObject[] {
+    getBrushlines(): BrushlinePayload[] {
         return this._options.dungeonRoute?.brushlines ?? [];
     }
 
-    getArrows(): RemoteMapObject[] {
+    getArrows(): ArrowPayload[] {
         return this._options.dungeonRoute?.arrows ?? [];
     }
 
-    getPolygons(): RemoteMapObject[] {
+    getPolygons(): PolygonPayload[] {
         return this._options.dungeonRoute?.polygons ?? [];
     }
 
-    getMapTexts(): RemoteMapObject[] {
+    getMapTexts(): MapTextPayload[] {
         return this._options.dungeonRoute?.mapTexts ?? [];
     }
 
-    getKillZones(): RemoteMapObject[] {
+    getKillZones(): KillZonePayload[] {
         return this._options.dungeonRoute?.killZones ?? [];
     }
 
-    getMapIcons(): RemoteMapObject[] {
+    getMapIcons(): MapIconPayload[] {
         return super.getMapIcons().concat(this._options.dungeonRoute?.mapIcons ?? []);
     }
 
-    getKillZonePaths(): KillZonePathSegment[] {
+    getKillZonePaths(): KillZonePathSegmentPayload[] {
         return this._options.dungeonRoute?.killZonePaths ?? [];
     }
 }

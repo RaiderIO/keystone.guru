@@ -1,42 +1,27 @@
 import {MapContext} from './mapcontext.ts';
-import type {KillZonePathSegment} from '../mapobjectgroups/killzonepathmapobjectgroup.ts';
-import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {
+    ArrowPayload,
+    BrushlinePayload,
+    DungeonRoutePropertiesPayload,
+    EnemyRaidMarkerPayload,
+    KillZonePathSegmentPayload,
+    KillZonePayload,
+    MapContextDungeonRoutePayload,
+    MapIconPayload,
+    MapTextPayload,
+    PathPayload,
+    PolygonPayload,
+} from '../../types/map-payload.d.ts';
 import type {MapContextOptions} from './mapcontext.ts';
 
-/**
- * The route itself, see MapContextDungeonRouteProperties.php: part of the map context on a route's own page, and what
- * /ajax/dungeonroute/{publicKey}/mapcontext returns.
- */
-export interface DungeonRouteProperties {
-    publicKey: string;
-    title: string;
-    authorName: string | null;
-    url: string;
-    teamId: number;
-    description: string;
-    pullGradient: string;
-    pullGradientApplyAlways: boolean;
-    enemyForces: number;
-    levelMin: number;
-    levelMax: number;
-    dungeonDifficulty: number | null;
-    mdtExportUrl: string;
-    mdtExportUrlUncached: string;
-    killZonePaths?: KillZonePathSegment[];
-    killZones: RemoteMapObject[];
-    mapIcons: RemoteMapObject[];
-    paths: RemoteMapObject[];
-    brushlines: RemoteMapObject[];
-    arrows: RemoteMapObject[];
-    polygons: RemoteMapObject[];
-    mapTexts: RemoteMapObject[];
-    enemyRaidMarkers: {enemy_id: number, raid_marker_key: string}[];
-    uniqueAffixes: string[];
-    dungeonRouteClass: string;
-}
+export type DungeonRouteProperties = DungeonRoutePropertiesPayload;
 
-export interface MapContextDungeonRouteOptions extends MapContextOptions, DungeonRouteProperties {
-    seasonalIndex: number;
+export interface MapContextDungeonRouteOptions extends Omit<MapContextOptions, keyof MapContextDungeonRoutePayload>,
+    Omit<MapContextDungeonRoutePayload, 'pullGradientApplyAlways'> {
+    /** As sent, or as the settings of the page changed it */
+    pullGradientApplyAlways: number | boolean;
+    /** Not sent */
+    seasonalIndex?: number;
 }
 
 export class MapContextDungeonRoute extends MapContext {
@@ -79,11 +64,11 @@ export class MapContextDungeonRoute extends MapContext {
         return this._options.mdtExportUrlUncached;
     }
 
-    getTeamId(): number {
+    getTeamId(): number | null {
         return this._options.teamId;
     }
 
-    getSeasonalIndex(): number {
+    getSeasonalIndex(): number | undefined {
         return this._options.seasonalIndex;
     }
 
@@ -105,7 +90,7 @@ export class MapContextDungeonRoute extends MapContext {
         this.signal(MapContextDungeonRoute.SIGNALS.PULLGRADIENT_CHANGED, {pullgradient: this._options.pullGradient});
     }
 
-    getPullGradientApplyAlways(): boolean {
+    getPullGradientApplyAlways(): number | boolean {
         return this._options.pullGradientApplyAlways;
     }
 
@@ -124,43 +109,43 @@ export class MapContextDungeonRoute extends MapContext {
         this._options.enemyForces = enemyForces;
     }
 
-    getKillZones(): RemoteMapObject[] {
+    getKillZones(): KillZonePayload[] {
         return this._options.killZones;
     }
 
-    getMapIcons(): RemoteMapObject[] {
+    getMapIcons(): MapIconPayload[] {
         // https://stackoverflow.com/a/1584377/771270
         return _.union(this._options.mapIcons, this._options.dungeon.mapIcons);
     }
 
-    getKillZonePaths(): KillZonePathSegment[] {
+    getKillZonePaths(): KillZonePathSegmentPayload[] {
         return this._options.killZonePaths ?? [];
     }
 
-    getPaths(): RemoteMapObject[] {
+    getPaths(): PathPayload[] {
         return this._options.paths;
     }
 
-    getBrushlines(): RemoteMapObject[] {
+    getBrushlines(): BrushlinePayload[] {
         return this._options.brushlines;
     }
 
-    getArrows(): RemoteMapObject[] {
+    getArrows(): ArrowPayload[] {
         return this._options.arrows;
     }
 
-    getPolygons(): RemoteMapObject[] {
+    getPolygons(): PolygonPayload[] {
         return this._options.polygons;
     }
 
-    getMapTexts(): RemoteMapObject[] {
+    getMapTexts(): MapTextPayload[] {
         return this._options.mapTexts;
     }
 
     /**
      * "enemyRaidMarkers":[{"enemy_id":6891,"raid_marker_key":"skull"}]
      */
-    getEnemyRaidMarkers(): {enemy_id: number, raid_marker_key: string}[] {
+    getEnemyRaidMarkers(): EnemyRaidMarkerPayload[] {
         return this._options.enemyRaidMarkers;
     }
 

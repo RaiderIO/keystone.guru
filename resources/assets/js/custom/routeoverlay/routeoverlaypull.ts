@@ -1,7 +1,7 @@
 import {c} from '../constants.ts';
 import {KillZoneGeometry} from '../killzonevisuals/killzonegeometry.ts';
 import type {KillZoneVisualOwner} from '../killzonevisuals/killzonevisual.ts';
-import type {RemoteMapObject} from '../mapobjectgroups/mapobjectgroup.ts';
+import type {KillZonePayload} from '../../types/map-payload.d.ts';
 import type {Floor} from '../../types/mapping.d.ts';
 
 /**
@@ -11,13 +11,13 @@ import type {Floor} from '../../types/mapping.d.ts';
  */
 export class RouteOverlayPull implements KillZoneVisualOwner {
     declare overlay: RouteOverlay;
-    declare killZone: RemoteMapObject;
+    declare killZone: KillZonePayload;
     declare id: string;
 
     /**
      * @param killZone One of the killZones of the route's map context
      */
-    constructor(overlay: RouteOverlay, killZone: RemoteMapObject) {
+    constructor(overlay: RouteOverlay, killZone: KillZonePayload) {
         this.overlay = overlay;
         this.killZone = killZone;
         /** Never a number, so that it cannot be mistaken for the id of one of the map's own pulls */
