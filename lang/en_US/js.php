@@ -222,6 +222,8 @@ return [
     'base_health_label'                             => 'Base health',
     'no_npc_found_label'                            => 'No NPC found for this enemy',
     'right_click_to_open_details_label'             => 'Right-click to open details',
+    'live_session_enemy_keep_label'                 => 'Click to keep in the route',
+    'live_session_enemy_stop_keeping_label'         => 'Kept in the route. Click to allow skipping again',
     'shift_right_click_to_assign_raid_marker_label' => 'Shift + right-click to assign a raid marker',
     'teeming_label'                                 => 'Teeming',
     'npc_label'                                     => 'Npc',

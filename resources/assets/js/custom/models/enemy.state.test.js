@@ -863,6 +863,107 @@ describe('LiveSessionEnemy obsolete state', () => {
     });
 });
 
+describe('LiveSessionEnemy kept state', () => {
+    const keptOverlay = {iconClass: 'fa-thumbtack', colorClass: 'text-info'};
+
+    /**
+     * @param {boolean} mayMarkOverpulls
+     */
+    function setFakeLiveSessionState(mayMarkOverpulls) {
+        setFakeState();
+        const mapContext = getState().getMapContext();
+        mapContext.mayMarkOverpulls = () => mayMarkOverpulls;
+        vi.stubGlobal('lang', {get: (key) => key});
+    }
+
+    test('setKept_givenAChangedValue_signalsOnce', () => {
+        // Arrange
+        const enemy = makeLiveSessionEnemy();
+
+        // Act
+        enemy.setKept(true);
+        enemy.setKept(true);
+
+        // Assert
+        expect(emittedSignalsOf(enemy, 'kept:changed')).toHaveLength(1);
+    });
+
+    test('getStateOverlay_givenAKeptEnemyInAPull_showsItOnTheMapButNotInThePull', () => {
+        // Arrange
+        const enemy = makeLiveSessionEnemy();
+        enemy.getKillZone = () => makeKillZone(7);
+        const overlayBefore = enemy.getStateOverlay();
+
+        // Act
+        enemy.setKept(true);
+
+        // Assert
+        expect(overlayBefore).toBeNull();
+        expect(enemy.getStateOverlay()).toEqual(keptOverlay);
+        expect(enemy.getPullStateOverlay()).toBeNull();
+    });
+
+    test('getStateOverlay_givenAKeptPackMateOutsideAnyPull_showsNothing', () => {
+        // Arrange
+        const enemy = makeLiveSessionEnemy();
+        enemy.getKillZone = () => null;
+
+        // Act
+        enemy.setKept(true);
+
+        // Assert
+        expect(enemy.kept).toBe(true);
+        expect(enemy.getStateOverlay()).toBeNull();
+    });
+
+    test('getStateOverlay_givenAKeptEnemyThatIsKilled_showsTheKill', () => {
+        // Arrange
+        const enemy = makeLiveSessionEnemy();
+        enemy.getKillZone = () => makeKillZone(7);
+        enemy.setKept(true);
+
+        // Act
+        enemy.setKilled(true);
+
+        // Assert
+        expect(enemy.getStateOverlay()).toEqual({iconClass: 'fa-check-circle', colorClass: 'text-success'});
+        expect(enemy.getPullStateOverlay()).toEqual({iconClass: 'fa-check-circle', colorClass: 'text-success'});
+    });
+
+    test.each([
+        ['AnObsoleteEnemy', true, true, false, 'js.live_session_enemy_keep_label'],
+        ['AKeptEnemy', true, false, true, 'js.live_session_enemy_stop_keeping_label'],
+        ['AnEnemyWithoutEither', true, false, false, null],
+        ['AnObsoleteEnemyForAUserWhoMayNotKeepIt', false, true, false, null],
+    ])('getClickHint_given%s_returnsExpectedHint', (label, mayMarkOverpulls, obsolete, kept, expectedHint) => {
+        // Arrange
+        setFakeLiveSessionState(mayMarkOverpulls);
+        const enemy = makeLiveSessionEnemy({obsolete: obsolete, kept: kept});
+        enemy.getKillZone = () => makeKillZone(7);
+
+        // Act
+        const hint = enemy.getClickHint();
+
+        // Assert
+        expect(hint).toBe(expectedHint);
+    });
+
+    test.each([
+        ['setObsolete'],
+        ['setKept'],
+    ])('%s_givenAChangedValue_refreshesTheTooltip', (setter) => {
+        // Arrange
+        const enemy = makeLiveSessionEnemy();
+        enemy.bindTooltip = vi.fn();
+
+        // Act
+        enemy[setter](true);
+
+        // Assert
+        expect(enemy.bindTooltip).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe('Enemy popup state transitions', () => {
     // These cover the constructor's `map:mapstatechanged` wiring - which enemy.test.js does not
     // touch, testing _assignPopup() directly instead. An editable enemy on an editable map is what

@@ -92,6 +92,43 @@ export class LiveSessionStateManager extends Signalable {
     }
 
     /**
+     * Keeps an enemy that is suggested to be skipped, together with its pack, or stops keeping it. Does nothing for
+     * any other enemy, for a user who may not do this, or while another tool has the clicks on the map.
+     *
+     * The response is the live session's state, which goes stale the same way a fetched one does: see refreshState().
+     */
+    toggleKeptEnemy(enemy: Enemy) {
+        console.assert(this instanceof LiveSessionStateManager, 'this is not a LiveSessionStateManager', this);
+
+        let mapContext = getState().getMapContext() as MapContextLiveSession;
+        if (!(enemy instanceof LiveSessionEnemy) || (!enemy.isObsolete() && !enemy.isKept()) ||
+            !mapContext.mayMarkOverpulls() || this.map.getMapState() !== null) {
+            return;
+        }
+
+        let self = this;
+        let refreshId = ++this._latestRefreshId;
+        let receivedStateCount = this._receivedStateCount;
+
+        $.ajax({
+            type: enemy.isObsolete() ? 'POST' : 'DELETE',
+            url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}/keptenemy`,
+            dataType: 'json',
+            data: {enemy_ids: [enemy, ...enemy.getPackBuddies()].map(packEnemy => packEnemy.id)},
+            success: function (json) {
+                if (refreshId === self._latestRefreshId && receivedStateCount === self._receivedStateCount) {
+                    self._storeAndApplyState(json);
+                }
+            },
+            error: function (xhr, textStatus, errorThrown) {
+                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
+                // This request made the response to any earlier fetch stale
+                self.refreshState();
+            }
+        });
+    }
+
+    /**
      * @private
      */
     _storeAndApplyState(data: LiveSessionStateData) {
@@ -140,6 +177,7 @@ export class LiveSessionStateManager extends Signalable {
             enemy.setKilled(liveSessionState.killedEnemyIds.has(enemy.id));
             enemy.setInCombat(liveSessionState.inCombatEnemyIds.has(enemy.id));
             enemy.setObsolete(liveSessionState.obsoleteEnemyIds.has(enemy.id));
+            enemy.setKept(liveSessionState.keptEnemyIds.has(enemy.id));
 
             let overpulledKillZoneId = liveSessionState.getOverpulledKillZoneId(enemy.id);
             if (overpulledKillZoneId !== null) {

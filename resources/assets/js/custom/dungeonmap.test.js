@@ -212,16 +212,19 @@ describe('DungeonMap._enemyClicked', () => {
         }
     });
 
-    it('does nothing in a live session, even with a killzone map object group', () => {
+    it('leaves the enemy to the live session state in a live session, even with a killzone map object group', () => {
         const originalGetState = global.getState;
         try {
             global.getState = () => ({getMapContext: () => Object.create(MapContextLiveSession.prototype)});
             const map = Object.create(DungeonMap.prototype);
             map.mapObjectGroupManager = fakeMapObjectGroupManager((name) => (name === 'killzone' ? {} : null));
             map.getMapState = () => null;
+            map.liveSessionStateManager = {toggleKeptEnemy: vi.fn()};
             EditKillZoneEnemySelection.isEnemySelectable.mockClear();
 
-            expect(() => map._enemyClicked({context: {id: 5}, data: {}})).not.toThrow();
+            map._enemyClicked({context: {id: 5}, data: {}});
+
+            expect(map.liveSessionStateManager.toggleKeptEnemy).toHaveBeenCalledExactlyOnceWith({id: 5});
             expect(EditKillZoneEnemySelection.isEnemySelectable).not.toHaveBeenCalled();
         } finally {
             global.getState = originalGetState;

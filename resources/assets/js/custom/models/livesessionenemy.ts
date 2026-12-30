@@ -6,6 +6,7 @@ import type {EnemyStateOverlay} from './enemy.ts';
 export class LiveSessionEnemy extends Enemy {
     declare killed: boolean;
     declare obsolete: boolean;
+    declare kept: boolean;
     declare overpulledKillZoneId: number | null;
     declare inCombat: boolean;
 
@@ -14,6 +15,7 @@ export class LiveSessionEnemy extends Enemy {
 
         this.killed = false;
         this.obsolete = false;
+        this.kept = false;
         this.overpulledKillZoneId = null;
         this.inCombat = false;
     }
@@ -39,6 +41,24 @@ export class LiveSessionEnemy extends Enemy {
         if (this.obsolete !== value) {
             this.obsolete = value;
             this.signal(Enemy.SIGNALS.OBSOLETE_CHANGED);
+            this.bindTooltip();
+        }
+    }
+
+    /**
+     * @returns Whether a viewer keeps this enemy out of the suggestions to skip. A whole pack is kept at once, so
+     * the enemies of that pack that are in no pull do not count.
+     */
+    isKept(): boolean {
+        return this.kept && this.getKillZone() !== null;
+    }
+
+    setKept(value: boolean): void {
+        console.assert(this instanceof LiveSessionEnemy, 'this is not a LiveSessionEnemy', this);
+        if (this.kept !== value) {
+            this.kept = value;
+            this.signal(Enemy.SIGNALS.KEPT_CHANGED);
+            this.bindTooltip();
         }
     }
 
@@ -86,7 +106,7 @@ export class LiveSessionEnemy extends Enemy {
      * it anyway, and while it's actively being fought that live state is more useful to show than the
      * stale skip suggestion.
      */
-    getStateOverlay(): EnemyStateOverlay | null {
+    getPullStateOverlay(): EnemyStateOverlay | null {
         if (this.overpulledKillZoneId !== null) {
             return {iconClass: 'fa-plus-circle', colorClass: 'text-warning'};
         } else if (this.killed) {
@@ -95,6 +115,24 @@ export class LiveSessionEnemy extends Enemy {
             return {iconClass: 'fa-crosshairs', colorClass: 'text-danger'};
         } else if (this.obsolete) {
             return {iconClass: 'fa-times-circle', colorClass: 'text-danger'};
+        }
+        return null;
+    }
+
+    /**
+     * A kept enemy (blue pin) is an ordinary kill in its pull, so only the map shows that it was kept.
+     */
+    getStateOverlay(): EnemyStateOverlay | null {
+        return this.getPullStateOverlay() ?? (this.isKept() ? {iconClass: 'fa-thumbtack', colorClass: 'text-info'} : null);
+    }
+
+    getClickHint(): string | null {
+        if (!(getState().getMapContext() as MapContextLiveSession).mayMarkOverpulls()) {
+            return null;
+        } else if (this.obsolete) {
+            return lang.get('js.live_session_enemy_keep_label');
+        } else if (this.isKept()) {
+            return lang.get('js.live_session_enemy_stop_keeping_label');
         }
         return null;
     }

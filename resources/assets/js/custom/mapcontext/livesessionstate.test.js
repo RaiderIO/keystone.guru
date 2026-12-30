@@ -26,6 +26,7 @@ describe('LiveSessionState', () => {
                 killed: [10, 5],
                 in_combat: [20],
                 obsolete: [30, 1],
+                kept: [50, 2],
                 overpulled: [[40, 7], [41, 8]],
                 players: [],
             });
@@ -34,6 +35,7 @@ describe('LiveSessionState', () => {
             expect([...liveSessionState.killedEnemyIds]).toEqual([10, 15]);
             expect([...liveSessionState.inCombatEnemyIds]).toEqual([20]);
             expect([...liveSessionState.obsoleteEnemyIds]).toEqual([30, 31]);
+            expect([...liveSessionState.keptEnemyIds]).toEqual([50, 52]);
             expect(liveSessionState.getOverpulledKillZoneId(40)).toBe(7);
             expect(liveSessionState.getOverpulledKillZoneId(41)).toBe(8);
             expect(liveSessionState.getOverpulledKillZoneId(42)).toBeNull();
