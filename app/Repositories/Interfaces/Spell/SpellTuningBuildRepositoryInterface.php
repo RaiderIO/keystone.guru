@@ -29,6 +29,13 @@ interface SpellTuningBuildRepositoryInterface extends BaseRepositoryInterface
     public function getBuilds(int $gameVersionId, int $perPage): LengthAwarePaginator;
 
     /**
+     * Every compared build of every game version, in the fixed order the mapping export writes them.
+     *
+     * @return Collection<int, SpellTuningBuild>
+     */
+    public function getAllForMappingExport(): Collection;
+
+    /**
      * When the given build went live, as recorded for it, or null when it is unknown or carries no date.
      */
     public function findReleasedAt(int $gameVersionId, string $toBuild): ?Carbon;

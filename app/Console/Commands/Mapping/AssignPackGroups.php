@@ -5,8 +5,8 @@ namespace App\Console\Commands\Mapping;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\EnemyPack;
-use App\Models\Mapping\MappingVersion;
 use App\Models\RaidKey;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 
@@ -29,21 +29,16 @@ class AssignPackGroups extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(MappingVersionRepositoryInterface $mappingVersionRepository): int
     {
         $dungeonKey = $this->option('dungeon');
 
-        $mappingVersionsQuery = MappingVersion::with([
-            'enemyPacks',
-            'dungeon',
-        ]);
+        $dungeonId = null;
         if ($dungeonKey !== null) {
-            $dungeon = Dungeon::where('key', $dungeonKey)->firstOrFail();
-            $mappingVersionsQuery->where('dungeon_id', $dungeon->id);
+            $dungeonId = Dungeon::where('key', $dungeonKey)->firstOrFail()->id;
         }
 
-        /** @var Collection<int, MappingVersion> $mappingVersions */
-        $mappingVersions = $mappingVersionsQuery->get();
+        $mappingVersions = $mappingVersionRepository->getAllWithRelations(['enemyPacks', 'dungeon'], $dungeonId);
 
         $dungeonWhitelist = [
             RaidKey::THE_EYE->value,

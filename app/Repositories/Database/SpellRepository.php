@@ -10,6 +10,7 @@ use App\Models\Spell\SpellMissType;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\Characteristics\CharacteristicEvidenceRule;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 class SpellRepository extends DatabaseRepository implements SpellRepositoryInterface
@@ -92,6 +93,17 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
         return Spell::with('spellDungeons')
             ->get()
             ->keyBy('id');
+    }
+
+    /**
+     * @return Collection<int, Spell>
+     */
+    public function getAllForMappingExport(): Collection
+    {
+        return Spell::query()->with([
+            'spellEffects',
+            'spellSpecializations' => static fn(HasMany $query) => $query->orderBy('character_class_specialization_id'),
+        ])->get();
     }
 
     /**

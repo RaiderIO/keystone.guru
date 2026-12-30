@@ -5,6 +5,7 @@ namespace App\Console\Commands\Dungeon;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Expansion;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -25,7 +26,7 @@ class CreateMissing extends Command
      */
     protected $description = "Looks into the internal code database for dungeons that haven't been added to the database yet and adds them.";
 
-    public function handle(): int
+    public function handle(DungeonRepositoryInterface $dungeonRepository): int
     {
         /** @var Collection<string, Expansion> $expansions */
         $expansions = Expansion::all()->keyBy('key');
@@ -57,7 +58,7 @@ class CreateMissing extends Command
                 $nameTranslationKey = sprintf('dungeons.%s.%s.name', $expansionKey, $dungeonKey->value);
                 $nameTranslated     = __($nameTranslationKey, [], 'en_US');
 
-                Dungeon::create([
+                $dungeonRepository->create([
                     'expansion_id'      => $expansion->id,
                     'active'            => 0,
                     'speedrun_enabled'  => false,

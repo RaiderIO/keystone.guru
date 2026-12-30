@@ -43,6 +43,16 @@ class SpellTuningChangeRepository extends DatabaseRepository implements SpellTun
             ->get();
     }
 
+    public function getAllForMappingExport(): Collection
+    {
+        return SpellTuningChange::query()
+            ->orderBy('to_build_number')
+            ->orderBy('spell_id')
+            ->orderBy('value_index')
+            ->orderBy('id')
+            ->get();
+    }
+
     public function replaceForBuild(int $gameVersionId, string $toBuild, array $rows): int
     {
         $inserted = DB::transaction(static function () use ($gameVersionId, $toBuild, $rows): int {

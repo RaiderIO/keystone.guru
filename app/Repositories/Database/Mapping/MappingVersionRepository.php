@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Database\Mapping;
 
+use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
@@ -36,6 +37,52 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
             ->unique('game_version_id')
             ->values()
             ->toBase();
+    }
+
+    public function getMdtSynced(Dungeon $dungeon, int $gameVersionId): Collection
+    {
+        return $dungeon->mappingVersions()
+            ->where('game_version_id', $gameVersionId)
+            ->where('mdt_changes_pending', false)
+            ->reorder('mapping_versions.version', 'asc')
+            ->without('dungeon')
+            ->get();
+    }
+
+    public function findNewestMdtSynced(Dungeon $dungeon, int $gameVersionId): ?MappingVersion
+    {
+        /** @var MappingVersion|null */
+        return $dungeon->mappingVersions()
+            ->where('game_version_id', $gameVersionId)
+            ->where('mdt_changes_pending', false)
+            ->reorder('mapping_versions.version', 'desc')
+            ->without('dungeon')
+            ->first();
+    }
+
+    public function insertGetId(array $attributes): int
+    {
+        return MappingVersion::insertGetId($attributes);
+    }
+
+    public function findWithRelations(int $mappingVersionId, array $relations): ?MappingVersion
+    {
+        return MappingVersion::query()->with($relations)->find($mappingVersionId);
+    }
+
+    public function getAllWithRelations(array $relations, ?int $dungeonId = null): Collection
+    {
+        $query = MappingVersion::with($relations);
+        if ($dungeonId !== null) {
+            $query->where('dungeon_id', $dungeonId);
+        }
+
+        return $query->get();
+    }
+
+    public function getByDungeonIds(Collection $dungeonIds): Collection
+    {
+        return MappingVersion::whereIn('dungeon_id', $dungeonIds)->get();
     }
 
     public function getGameVersionKeysByDungeonId(Collection $dungeonIds): Collection

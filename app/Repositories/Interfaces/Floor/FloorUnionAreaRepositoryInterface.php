@@ -19,4 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface FloorUnionAreaRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @return int The number of floor union areas deleted.
+     */
+    public function deleteByFloorUnionId(int $floorUnionId): int;
 }

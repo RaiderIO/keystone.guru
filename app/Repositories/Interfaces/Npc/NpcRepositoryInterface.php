@@ -102,6 +102,13 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
     public function getForBolsteringWhitelistDropdown(): Collection;
 
     /**
+     * Every NPC with the relations the mapping export writes out.
+     *
+     * @return Collection<int, Npc>
+     */
+    public function getAllForMappingExport(): Collection;
+
+    /**
      * A page of the NPCs that have at least one spell, with those spells loaded, optionally limited to a dungeon.
      *
      * @return LengthAwarePaginator<int, Npc>

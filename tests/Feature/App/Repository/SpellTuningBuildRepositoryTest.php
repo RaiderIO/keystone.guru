@@ -211,6 +211,30 @@ final class SpellTuningBuildRepositoryTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function getAllForMappingExport_givenBuildsOfTwoGameVersions_returnsThemByGameVersionThenBuildNumberThenId(): void
+    {
+        // Arrange
+        /** @var Collection<int, Model> $created */
+        $created                                  = new Collection();
+        [$firstGameVersionId, $lastGameVersionId] = GameVersion::query()->orderBy('id')->limit(2)->pluck('id')->all();
+
+        try {
+            $created->push($last = $this->createBuild($lastGameVersionId, self::OLD_BUILD, self::OLD_BUILD, 11));
+            $created->push($third = $this->createBuild($firstGameVersionId, self::OLD_BUILD, self::NEW_BUILD, 13));
+            $created->push($first = $this->createBuild($firstGameVersionId, self::OLD_BUILD, self::MID_BUILD, 12));
+            $created->push($second = $this->createBuild($firstGameVersionId, self::OLD_BUILD, self::QUIET_BUILD, 12));
+
+            // Act
+            $ids = $this->repository->getAllForMappingExport()->pluck('id')->intersect($created->pluck('id'))->values()->all();
+
+            // Assert
+            $this->assertSame([$first->id, $second->id, $third->id, $last->id], $ids);
+        } finally {
+            $created->each(static fn(Model $model) => $model->delete());
+        }
+    }
+
     private function createBuild(int $gameVersionId, string $fromBuild, string $toBuild, int $toBuildNumber, ?string $releasedAt = null): SpellTuningBuild
     {
         return SpellTuningBuild::factory()->create([

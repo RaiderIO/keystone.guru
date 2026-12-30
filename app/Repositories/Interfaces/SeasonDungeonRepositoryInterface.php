@@ -23,4 +23,11 @@ interface SeasonDungeonRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, int> The ids of all dungeons that are or were part of a season.
      */
     public function getDungeonIds(): Collection;
+
+    /**
+     * Every season dungeon without its season and dungeon loaded, ordered by id.
+     *
+     * @return Collection<int, SeasonDungeon>
+     */
+    public function getAllOrderedById(): Collection;
 }

@@ -7,6 +7,7 @@ use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Spell\SpellTuningBuildRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class SpellTuningBuildRepository extends DatabaseRepository implements SpellTuningBuildRepositoryInterface
 {
@@ -21,6 +22,15 @@ class SpellTuningBuildRepository extends DatabaseRepository implements SpellTuni
             ->where('game_version_id', $gameVersionId)
             ->orderByDesc('to_build_number')
             ->paginate($perPage);
+    }
+
+    public function getAllForMappingExport(): Collection
+    {
+        return SpellTuningBuild::query()
+            ->orderBy('game_version_id')
+            ->orderBy('to_build_number')
+            ->orderBy('id')
+            ->get();
     }
 
     public function findReleasedAt(int $gameVersionId, string $toBuild): ?Carbon
