@@ -88,22 +88,22 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     /**
      * @return Collection<int, Spell>
      */
-    public function getAllKeyedWithSpellDungeons(): Collection
-    {
-        return Spell::with('spellDungeons')
-            ->get()
-            ->keyBy('id');
-    }
-
-    /**
-     * @return Collection<int, Spell>
-     */
     public function getAllForMappingExport(): Collection
     {
         return Spell::query()->with([
             'spellEffects',
             'spellSpecializations' => static fn(HasMany $query) => $query->orderBy('character_class_specialization_id'),
         ])->get();
+    }
+
+    /**
+     * @return Collection<int, Spell>
+     */
+    public function getAllKeyedWithSpellDungeons(): Collection
+    {
+        return Spell::with('spellDungeons')
+            ->get()
+            ->keyBy('id');
     }
 
     /**

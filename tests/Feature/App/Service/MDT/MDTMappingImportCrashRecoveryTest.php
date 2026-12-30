@@ -6,7 +6,6 @@ use App\Models\Dungeon;
 use App\Models\EnemyPack;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
-use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Mapping\MappingService;
@@ -61,7 +60,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $throwingMappingService = $this->getStubBuilderPublic(MappingService::class)
             ->setConstructorArgs([
                 $this->app->make(MDTAddonVersionServiceInterface::class),
-                $this->app->make(MappingVersionRepositoryInterface::class),
+                $this->app->make(\App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface::class),
             ])
             ->onlyMethods(['copyEnemyForcesCheckpointsToMappingVersion'])
             ->getStub();
