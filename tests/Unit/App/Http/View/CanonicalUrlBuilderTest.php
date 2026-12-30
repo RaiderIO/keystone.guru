@@ -107,6 +107,51 @@ final class CanonicalUrlBuilderTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('embedQueries')]
+    public function getCanonicalUrl_givenEmbedWithQueryParameters_keepsThoseThatChangeWhatItShows(string $query, string $expectedQuery): void
+    {
+        // Arrange
+        $request = $this->createRequest(sprintf('http://other.example/x/embed?%s', $query), 'x/embed', 'dungeon.heatmap.gameversion.embed');
+
+        // Act
+        $canonicalUrl = $this->getCanonicalUrl($request);
+
+        // Assert
+        self::assertSame(sprintf('https://canonical.example/x/embed%s', $expectedQuery), $canonicalUrl);
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function embedQueries(): array
+    {
+        return [
+            'floors apart'   => ['mapFacadeStyle=split_floors&showHeader=0', '?mapFacadeStyle=split_floors'],
+            'language'       => ['locale=de&style=compact', '?locale=de'],
+            'filter'         => ['minMythicLevel=20&defaultZoom=2', '?minMythicLevel=20'],
+            'colours'        => ['headerBackgroundColor=%23fff&mapBackgroundColor=%23000', ''],
+            'state of pulls' => ['pullsDefaultState=1&pullsHideOnMove=1', ''],
+            'access token'   => ['token=abc', ''],
+        ];
+    }
+
+    #[Test]
+    public function getCanonicalUrl_givenEmbedUnderAnotherTitle_returnsTheAddressUnderItsOwnTitle(): void
+    {
+        // Arrange
+        $dungeon      = new Dungeon()->forceFill(['id' => 1, 'slug' => 'own-dungeon']);
+        $dungeonRoute = new DungeonRoute()->forceFill(['dungeon_id' => 1, 'public_key' => 'abcdefg', 'title' => 'New title'])->setRelation('dungeon', $dungeon);
+
+        $request = $this->createRequest('http://other.example/route/own-dungeon/abcdefg/old-title/embed', 'route/{dungeon}/{dungeonroute}/{title?}/embed', 'dungeonroute.embed');
+        $this->getRoute($request)->setParameter('dungeon', $dungeon);
+        $this->getRoute($request)->setParameter('dungeonroute', $dungeonRoute);
+
+        // Act
+        $canonicalUrl = $this->getCanonicalUrl($request);
+
+        // Assert
+        self::assertSame('https://canonical.example/route/own-dungeon/abcdefg/new-title/embed', $canonicalUrl);
+    }
+
+    #[Test]
     #[DataProvider('pagesWithoutCanonicalUrl')]
     public function getCanonicalUrl_givenPageThatIsNotPublic_returnsNull(string $method, string $routeName, string $middleware): void
     {

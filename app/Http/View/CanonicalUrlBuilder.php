@@ -28,10 +28,20 @@ readonly class CanonicalUrlBuilder
         'team.invite',
     ];
 
-    /** Pages whose query parameters only style them. */
-    private const array ROUTES_WITHOUT_QUERY_PARAMETERS = [
+    private const array EMBED_ROUTES = [
         '*.embed',
         '*.embed.*',
+    ];
+
+    /** How the site that embeds a page wants it to look. The language, the floors as one map and filters are not here. */
+    private const array EMBED_STYLING_QUERY_PARAMETERS = [
+        'defaultZoom',
+        'headerBackgroundColor',
+        'mapBackgroundColor',
+        'pullsDefaultState',
+        'pullsHideOnMove',
+        'show*',
+        'style',
     ];
 
     /** Added to links by the sites and mail programs that point at us. */
@@ -148,19 +158,26 @@ readonly class CanonicalUrlBuilder
             $parameters['dungeon'] = $dungeonRoute->dungeon;
         }
 
+        // An embed opens under any title, also one the route had before
+        if (isset($parameters['title']) && $dungeonRoute instanceof DungeonRoute) {
+            $parameters['title'] = $dungeonRoute->getTitleSlug();
+        }
+
         return $this->urlGenerator->toRoute($route, $parameters, false);
     }
 
     private function getQueryString(Request $request, Route $route): string
     {
-        if ($route->named(...self::ROUTES_WITHOUT_QUERY_PARAMETERS)) {
-            return '';
-        }
+        $ignoredParameters = [
+            ...self::TRACKING_QUERY_PARAMETERS,
+            ...self::STATE_QUERY_PARAMETERS,
+            ...($route->named(...self::EMBED_ROUTES) ? self::EMBED_STYLING_QUERY_PARAMETERS : []),
+        ];
 
         $queryParameters = array_filter(
             $request->query->all(),
             static fn(mixed $value, int|string $name): bool => $value !== null && $value !== '' &&
-                !Str::is([...self::TRACKING_QUERY_PARAMETERS, ...self::STATE_QUERY_PARAMETERS], (string)$name) &&
+                !Str::is($ignoredParameters, (string)$name) &&
                 $value !== (self::DEFAULT_QUERY_PARAMETERS[$name] ?? null),
             ARRAY_FILTER_USE_BOTH,
         );
