@@ -113,6 +113,8 @@ final class MapContextDungeonRouteCompareTest extends PublicTestCase
                 'levelMin',
                 'levelMax',
                 'dungeonDifficulty',
+                'teeming',
+                'seasonalIndex',
                 'mappingVersionUpgradeUrl',
                 'isUpgradeDraft',
                 'hasUpgradeDraft',

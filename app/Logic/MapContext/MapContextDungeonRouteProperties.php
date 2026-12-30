@@ -57,6 +57,8 @@ readonly class MapContextDungeonRouteProperties implements Arrayable
             'levelMin'                => $this->dungeonRoute->level_min ?? config('keystoneguru.keystone.levels.default_min'),
             'levelMax'                => $this->dungeonRoute->level_max ?? config('keystoneguru.keystone.levels.default_max'),
             'dungeonDifficulty'       => $this->dungeonRoute->dungeon_difficulty,
+            'teeming'                 => (bool)$this->dungeonRoute->teeming,
+            'seasonalIndex'           => $this->dungeonRoute->seasonal_index,
 
             'mappingVersionUpgradeUrl' => route('dungeonroute.upgrade', [
                 'dungeon'      => $this->dungeonRoute->dungeon,

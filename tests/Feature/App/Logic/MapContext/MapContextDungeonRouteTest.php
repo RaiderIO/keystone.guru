@@ -88,6 +88,42 @@ final class MapContextDungeonRouteTest extends PublicTestCase
         }
     }
 
+    /**
+     * The map hides the enemies of every other affix with these: without them, a route of an old season misses enemies.
+     */
+    #[Test]
+    #[DataProvider('toArray_givenRouteOfAnOldAffix_emitsTeemingAndSeasonalIndex_DataProvider')]
+    public function toArray_givenRouteOfAnOldAffix_emitsTeemingAndSeasonalIndex(bool $teeming, int $seasonalIndex): void
+    {
+        // Arrange
+        $dungeonRoute = $this->createDungeonRoute();
+        $dungeonRoute->update(['teeming' => $teeming, 'seasonal_index' => $seasonalIndex]);
+
+        try {
+            // Act
+            $mapContext = app(MapContextServiceInterface::class)
+                ->createMapContextDungeonRoute(self::freshModel($dungeonRoute), MapFacadeStyle::SplitFloors, false)
+                ->toArray();
+
+            // Assert
+            $this->assertSame($teeming, $mapContext['teeming']);
+            $this->assertSame($seasonalIndex, $mapContext['seasonalIndex']);
+        } finally {
+            $dungeonRoute->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{bool, int}>
+     */
+    public static function toArray_givenRouteOfAnOldAffix_emitsTeemingAndSeasonalIndex_DataProvider(): array
+    {
+        return [
+            'teeming, first week'      => [true, 0],
+            'not teeming, second week' => [false, 1],
+        ];
+    }
+
     #[Test]
     public function toArray_givenEnemyWithRaidMarker_emitsRaidMarkerKey(): void
     {
