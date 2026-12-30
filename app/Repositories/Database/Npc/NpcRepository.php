@@ -185,6 +185,11 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
             ->keyBy('id');
     }
 
+    public function getEncounterIdsByNpcId(): Collection
+    {
+        return Npc::query()->whereNotNull('encounter_id')->orderBy('id')->pluck('encounter_id', 'id');
+    }
+
     /**
      * @return Builder<Npc>
      */

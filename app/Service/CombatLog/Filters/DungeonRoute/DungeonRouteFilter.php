@@ -4,10 +4,11 @@ namespace App\Service\CombatLog\Filters\DungeonRoute;
 
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAffixGroup;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
 use App\Models\PublishedState;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\CombatLog\Exceptions\AdvancedLogNotEnabledException;
 use App\Service\CombatLog\Exceptions\DungeonNotSupportedException;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
@@ -26,8 +27,10 @@ class DungeonRouteFilter implements CombatLogParserInterface
     private ?DungeonRoute $dungeonRoute = null;
 
     public function __construct(
-        private readonly SeasonServiceInterface           $seasonService,
-        private readonly SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        private readonly SeasonServiceInterface                    $seasonService,
+        private readonly SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
+        private readonly DungeonRouteRepositoryInterface           $dungeonRouteRepository,
+        private readonly DungeonRouteAffixGroupRepositoryInterface $dungeonRouteAffixGroupRepository,
     ) {
     }
 
@@ -76,7 +79,7 @@ class DungeonRouteFilter implements CombatLogParserInterface
             $currentMappingVersion = $dungeon->getCurrentMappingVersionOrFail();
             $mostRecentSeason      = $this->seasonService->getMostRecentSeasonForDungeon($dungeon);
 
-            $this->dungeonRoute = DungeonRoute::create([
+            $this->dungeonRoute = $this->dungeonRouteRepository->create([
                 'public_key'         => DungeonRoute::generateRandomPublicKey(),
                 'author_id'          => 1,
                 'dungeon_id'         => $dungeon->id,
@@ -108,7 +111,7 @@ class DungeonRouteFilter implements CombatLogParserInterface
                 );
 
                 if ($affixGroup !== null) {
-                    DungeonRouteAffixGroup::create([
+                    $this->dungeonRouteAffixGroupRepository->create([
                         'dungeon_route_id' => $this->dungeonRoute->id,
                         'affix_group_id'   => $affixGroup->id,
                     ]);

@@ -243,6 +243,11 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function getByIdsForUpdate(array $dungeonRouteIds): Collection;
 
     /**
+     * Writes the expiry to the route's row only: the model in hand keeps the one it has.
+     */
+    public function updateExpiresAt(DungeonRoute $dungeonRoute, ?Carbon $expiresAt): void;
+
+    /**
      * Marks a route an AI client just created through the MCP server: its provenance, and that the AI manages it.
      */
     public function updatePublishedStateAndAiProvider(

@@ -528,6 +528,32 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
 
     #[Test]
     #[Group(Tier::FULL)]
+    public function updateExpiresAt_givenAnotherExpiry_writesItToThatRoutesRowOnly(): void
+    {
+        // Arrange
+        $dungeonRoute      = null;
+        $otherDungeonRoute = null;
+
+        try {
+            $dungeonRoute      = DungeonRoute::factory()->create(['expires_at' => null]);
+            $otherDungeonRoute = DungeonRoute::factory()->create(['expires_at' => null]);
+            $expiresAt         = now()->addYear()->startOfSecond();
+
+            // Act
+            $this->repository->updateExpiresAt($dungeonRoute, $expiresAt);
+
+            // Assert
+            $this->assertNull($dungeonRoute->expires_at);
+            $this->assertSame($expiresAt->toDateTimeString(), $dungeonRoute->refresh()->expires_at?->toDateTimeString());
+            $this->assertNull($otherDungeonRoute->refresh()->expires_at);
+        } finally {
+            $dungeonRoute?->delete();
+            $otherDungeonRoute?->delete();
+        }
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
     public function stampLastAccessedAt_givenRouteAlreadyAccessedToday_doesNotWrite(): void
     {
         // Arrange

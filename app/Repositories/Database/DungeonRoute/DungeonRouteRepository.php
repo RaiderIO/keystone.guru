@@ -848,6 +848,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return DungeonRoute::query()->whereKey($dungeonRouteIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
     }
 
+    public function updateExpiresAt(DungeonRoute $dungeonRoute, ?Carbon $expiresAt): void
+    {
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['expires_at' => $expiresAt]);
+    }
+
     public function updatePublishedStateAndAiProvider(
         DungeonRoute           $dungeonRoute,
         int                    $publishedStateId,

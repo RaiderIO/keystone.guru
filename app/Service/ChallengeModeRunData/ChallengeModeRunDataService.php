@@ -6,10 +6,10 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Models\CombatLog\ChallengeModeRunData;
 use App\Models\CombatLog\CombatLogEvent;
 use App\Models\Dungeon;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunDataRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogEventRepositoryInterface;
 use App\Service\ChallengeModeRunData\Logging\ChallengeModeRunDataServiceLoggingInterface;
 use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterface
@@ -20,6 +20,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
     public function __construct(
         private readonly CombatLogRouteDungeonRouteServiceInterface  $createRouteDungeonRouteService,
         private readonly CombatLogEventRepositoryInterface           $combatLogEventRepository,
+        private readonly ChallengeModeRunDataRepositoryInterface     $challengeModeRunDataRepository,
         private readonly ChallengeModeRunDataServiceLoggingInterface $log,
     ) {
         $this->dungeonCache = collect();
@@ -32,9 +33,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
         try {
             $this->log->convertStart();
 
-            ChallengeModeRunData::when(!$force, function (Builder $builder) {
-                $builder->where('processed', false);
-            })->chunkById(100, function (Collection $rows) use (&$result, $onProcess) {
+            $this->challengeModeRunDataRepository->chunkForConversion($force, 100, function (Collection $rows) use (&$result, $onProcess) {
                 /** @var Collection<int, ChallengeModeRunData> $rows */
                 // Stop if there was an error
                 if (!$result) {
@@ -99,7 +98,7 @@ class ChallengeModeRunDataService implements ChallengeModeRunDataServiceInterfac
     {
         $result = true;
 
-        CombatLogEvent::chunk($count, function (Collection $combatLogEvents) use (&$result, $onProcess, $count) {
+        $this->combatLogEventRepository->chunkAll($count, function (Collection $combatLogEvents) use (&$result, $onProcess, $count) {
             /** @var Collection<int, CombatLogEvent> $combatLogEvents */
             $result = $this->insertToOpensearch($combatLogEvents, $count, $onProcess);
         });

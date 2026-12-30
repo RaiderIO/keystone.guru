@@ -7,7 +7,10 @@ use App\Logic\Utils\Utf8;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Dtos\ChallengeMode;
 use App\Service\CombatLog\Exceptions\AdvancedLogNotEnabledException;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
@@ -41,11 +44,14 @@ use ZipArchive;
 readonly class CombatLogService implements CombatLogServiceInterface
 {
     public function __construct(
-        private SeasonServiceInterface           $seasonService,
-        private SeasonAffixGroupServiceInterface $seasonAffixGroupService,
-        private NpcRepositoryInterface           $npcRepository,
-        private DungeonRepositoryInterface       $dungeonRepository,
-        private CombatLogServiceLoggingInterface $log,
+        private SeasonServiceInterface                    $seasonService,
+        private SeasonAffixGroupServiceInterface          $seasonAffixGroupService,
+        private NpcRepositoryInterface                    $npcRepository,
+        private DungeonRepositoryInterface                $dungeonRepository,
+        private SpellRepositoryInterface                  $spellRepository,
+        private DungeonRouteRepositoryInterface           $dungeonRouteRepository,
+        private DungeonRouteAffixGroupRepositoryInterface $dungeonRouteAffixGroupRepository,
+        private CombatLogServiceLoggingInterface          $log,
     ) {
     }
 
@@ -263,8 +269,8 @@ readonly class CombatLogService implements CombatLogServiceInterface
     ): Collection {
         try {
             $this->log->getResultEventsForChallengeModeStart(combatLogFilePath: $combatLogFilePath);
-            $dungeonRouteFilter          = (new DungeonRouteFilter($this->seasonService, $this->seasonAffixGroupService));
-            $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter();
+            $dungeonRouteFilter          = $this->createDungeonRouteFilter();
+            $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter($this->spellRepository);
 
             try {
                 $this->parseCombatLogStreaming(
@@ -311,7 +317,7 @@ readonly class CombatLogService implements CombatLogServiceInterface
     ): Collection {
         try {
             $this->log->getResultEventsForDungeonOrRaidStart(combatLogFilePath: $combatLogFilePath);
-            $dungeonRouteFilter           = (new DungeonRouteFilter($this->seasonService, $this->seasonAffixGroupService));
+            $dungeonRouteFilter           = $this->createDungeonRouteFilter();
             $combatLogDungeonOrRaidFilter = new CombatLogDungeonOrRaidFilter();
 
             $this->parseCombatLogStreaming(
@@ -422,6 +428,16 @@ readonly class CombatLogService implements CombatLogServiceInterface
         }
 
         return true;
+    }
+
+    private function createDungeonRouteFilter(): DungeonRouteFilter
+    {
+        return new DungeonRouteFilter(
+            $this->seasonService,
+            $this->seasonAffixGroupService,
+            $this->dungeonRouteRepository,
+            $this->dungeonRouteAffixGroupRepository,
+        );
     }
 
     /**

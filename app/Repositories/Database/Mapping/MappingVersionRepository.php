@@ -54,6 +54,15 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
         return $result;
     }
 
+    public function findNewestInGameVersion(int $dungeonId, int $gameVersionId): ?MappingVersion
+    {
+        return MappingVersion::query()
+            ->where('dungeon_id', $dungeonId)
+            ->where('game_version_id', $gameVersionId)
+            ->orderByDesc('version')
+            ->first();
+    }
+
     /**
      * {@inheritDoc}
      */

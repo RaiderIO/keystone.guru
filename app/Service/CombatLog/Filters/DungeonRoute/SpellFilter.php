@@ -2,7 +2,7 @@
 
 namespace App\Service\CombatLog\Filters\DungeonRoute;
 
-use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use App\Service\CombatLog\ResultEvents\SpellCast;
@@ -23,9 +23,11 @@ class SpellFilter implements CombatLogParserInterface
     /**
      * @param Collection<int, BaseResultEvent> $resultEvents
      */
-    public function __construct(private readonly Collection $resultEvents)
-    {
-        $this->spellsToTrack = Spell::where('selectable', true)->get()->pluck('id');
+    public function __construct(
+        private readonly Collection $resultEvents,
+        SpellRepositoryInterface    $spellRepository,
+    ) {
+        $this->spellsToTrack = $spellRepository->getAllSelectableIds();
     }
 
     public function parse(BaseEvent $combatLogEvent, int $lineNr): bool

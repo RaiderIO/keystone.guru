@@ -3,11 +3,11 @@
 namespace App\Service\CombatLog;
 
 use App\Logic\Structs\IngameXY;
-use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
 use App\Service\CombatLog\Builders\Repositories\RouteRepositoryFactory;
 use App\Service\CombatLog\Builders\ResultEventDungeonRouteBuilder;
 use App\Service\CombatLog\Exceptions\AdvancedLogNotEnabledException;
@@ -35,6 +35,8 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
         protected SeasonServiceInterface                              $seasonService,
         protected CoordinatesServiceInterface                         $coordinatesService,
         protected RouteRepositoryFactory                              $routeRepositoryFactory,
+        private readonly ChallengeModeRunRepositoryInterface          $challengeModeRunRepository,
+        private readonly MapIconRepositoryInterface                   $mapIconRepository,
         private readonly CombatLogDungeonRouteServiceLoggingInterface $log,
     ) {
     }
@@ -144,7 +146,7 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
             throw new RuntimeException('Result events are missing the challenge mode start or end event');
         }
 
-        ChallengeModeRun::create([
+        $this->challengeModeRunRepository->create([
             'dungeon_id'       => $dungeonRoute->dungeon_id,
             'dungeon_route_id' => $dungeonRoute->id,
             'level'            => $challengeModeStart->getChallengeModeStartEvent()->getKeystoneLevel(),
@@ -225,6 +227,6 @@ class ResultEventDungeonRouteService implements ResultEventDungeonRouteServiceIn
             ], $latLng->toArray()));
         }
 
-        MapIcon::insert($mapIconAttributes->toArray());
+        $this->mapIconRepository->insert($mapIconAttributes->toArray());
     }
 }

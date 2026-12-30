@@ -216,6 +216,10 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return null;
     }
 
+    public function updateExpiresAt(DungeonRoute $dungeonRoute, ?Carbon $expiresAt): void
+    {
+    }
+
     /**
      * @return LengthAwarePaginator<int, DungeonRoute>
      */

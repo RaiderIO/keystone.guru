@@ -40,6 +40,11 @@ interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
     public function getGameVersionKeysByDungeonId(Collection $dungeonIds): Collection;
 
     /**
+     * The mapping version of the dungeon with the highest version number in the game version.
+     */
+    public function findNewestInGameVersion(int $dungeonId, int $gameVersionId): ?MappingVersion;
+
+    /**
      * The newest mapping version of every (dungeon, game version) pair whose dungeon the site shows:
      * the dungeon and its expansion are active.
      *

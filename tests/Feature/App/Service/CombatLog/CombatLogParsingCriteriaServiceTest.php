@@ -7,6 +7,7 @@ use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
 use App\Models\Dungeon;
 use App\Models\Season;
+use App\Repositories\Database\CombatLog\CombatLogParsingCriterionRepository;
 use App\Service\CombatLog\CombatLogParsingCriteriaService;
 use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\DataExtractors\SpellCounters\SpellCounterDefinitionInterface;
@@ -45,7 +46,7 @@ final class CombatLogParsingCriteriaServiceTest extends PublicTestCase
     {
         parent::setUp();
 
-        $this->service = new CombatLogParsingCriteriaService();
+        $this->service = new CombatLogParsingCriteriaService(new CombatLogParsingCriterionRepository());
 
         CombatLogParsingCriterion::query()
             ->whereIn('model_id', [self::DUNGEON_ID, self::SPEC_ID, self::RACE_ID])

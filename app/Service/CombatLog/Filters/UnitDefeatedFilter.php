@@ -2,8 +2,8 @@
 
 namespace App\Service\CombatLog\Filters;
 
-use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\Interfaces\CombatLogParserInterface;
 use Wotuu\WowCombatLog\BaseEvent;
 use Wotuu\WowCombatLog\CombatEvents\AdvancedCombatLogEvent;
@@ -171,7 +171,7 @@ class UnitDefeatedFilter implements CombatLogParserInterface
     {
         if ($this->encounterNpcIds === null) {
             $this->encounterNpcIds = [];
-            foreach (Npc::query()->whereNotNull('encounter_id')->orderBy('id')->pluck('encounter_id', 'id') as $npcId => $npcEncounterId) {
+            foreach (app(NpcRepositoryInterface::class)->getEncounterIdsByNpcId() as $npcId => $npcEncounterId) {
                 $this->encounterNpcIds[(int)$npcEncounterId][] = (int)$npcId;
             }
         }

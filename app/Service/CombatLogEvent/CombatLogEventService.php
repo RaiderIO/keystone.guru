@@ -12,6 +12,7 @@ use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\CombatLogEventRepositoryInterface;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventFilter;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventGridAggregationResult;
 use App\Service\CombatLogEvent\Dtos\CombatLogEventSearchResult;
@@ -38,6 +39,7 @@ class CombatLogEventService implements CombatLogEventServiceInterface
         private readonly CoordinatesServiceInterface           $coordinatesService,
         private readonly CombatLogEventServiceLoggingInterface $log,
         private readonly SeasonServiceInterface                $seasonService,
+        private readonly CombatLogEventRepositoryInterface     $combatLogEventRepository,
     ) {
     }
 
@@ -564,9 +566,9 @@ class CombatLogEventService implements CombatLogEventServiceInterface
                 $combatLogEventAttributes->push($attributes);
             }
 
-            CombatLogEvent::insert($combatLogEventAttributes->toArray());
+            $this->combatLogEventRepository->insert($combatLogEventAttributes->toArray());
 
-            $result = CombatLogEvent::orderByDesc('id')->take($eventsPerRun)->get();
+            $result = $this->combatLogEventRepository->getNewest($eventsPerRun);
 
             // Insert into OS
             CombatLogEvent::opensearch()

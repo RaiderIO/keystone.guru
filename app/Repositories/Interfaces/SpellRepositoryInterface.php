@@ -162,6 +162,13 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     ): Collection;
 
     /**
+     * The ids of the spells a pull can have, in no particular order.
+     *
+     * @return Collection<int, int>
+     */
+    public function getAllSelectableIds(): Collection;
+
+    /**
      * The spells a pull can have, ordered by category.
      *
      * @return Collection<int, Spell>

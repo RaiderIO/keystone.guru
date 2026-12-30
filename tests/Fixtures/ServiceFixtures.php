@@ -3,6 +3,7 @@
 namespace Tests\Fixtures;
 
 use App\Models\Season;
+use App\Repositories\Interfaces\CombatLog\CombatLogEventRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
 use App\Service\AffixGroup\AffixGroupEaseTierService;
 use App\Service\AffixGroup\AffixGroupEaseTierServiceInterface;
@@ -224,6 +225,7 @@ class ServiceFixtures
                 $coordinatesService ?? ServiceFixtures::getCoordinatesServiceMock($testCase),
                 $log ?? LoggingFixtures::createCombatLogEventServiceLogging($testCase),
                 $seasonService ?? self::getSeasonServiceMock($testCase),
+                app(CombatLogEventRepositoryInterface::class),
             ])
             ->getStub();
     }

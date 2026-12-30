@@ -46,6 +46,26 @@ final class MappingVersionRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    public function findNewestInGameVersion_givenHigherVersionsElsewhere_returnsTheHighestOfTheDungeonAndGameVersion(): void
+    {
+        // Arrange - version 3 is created before version 2, so the highest id is not the highest version
+        $dungeon            = $this->createDungeon();
+        $otherDungeon       = $this->createDungeon();
+        $defaultGameVersion = GameVersion::getDefaultGameVersion();
+        $otherGameVersion   = GameVersion::query()->whereKeyNot($defaultGameVersion->id)->firstOrFail();
+        $newestVersion      = $this->createMappingVersion($dungeon, $defaultGameVersion, 3);
+        $this->createMappingVersion($dungeon, $defaultGameVersion, 2);
+        $this->createMappingVersion($dungeon, $otherGameVersion, 4);
+        $this->createMappingVersion($otherDungeon, $defaultGameVersion, 5);
+
+        // Act
+        $result = $this->repository->findNewestInGameVersion($dungeon->id, $defaultGameVersion->id);
+
+        // Assert
+        $this->assertSame($newestVersion->id, $result?->id);
+    }
+
+    #[Test]
     public function getNewestPerGameVersion_givenAnotherDungeonWithNewerVersions_returnsOnlyTheGivenDungeons(): void
     {
         // Arrange

@@ -109,7 +109,7 @@ class LiveSessionBufferProcessingService implements LiveSessionBufferProcessingS
                 $mappingVersion = $liveSession->dungeonRoute->getMappingVersionOrFail();
 
                 $validNpcIds                 = $this->routeRepositoryFactory->databaseReadCatalog()->npcRepository->getInUseNpcIds($mappingVersion);
-                $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter();
+                $combatLogDungeonRouteFilter = new CombatLogDungeonRouteFilter($this->routeRepositoryFactory->databaseReadCatalog()->spellRepository);
                 $combatLogDungeonRouteFilter->setValidNpcIds($validNpcIds);
                 $bufferFilters = $this->makeBufferFilters();
 
