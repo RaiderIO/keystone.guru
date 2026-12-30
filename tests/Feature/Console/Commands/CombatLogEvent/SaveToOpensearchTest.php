@@ -21,11 +21,11 @@ final class SaveToOpensearchTest extends PublicTestCase
     public function handle_givenCombatLogEvents_showsProgressTowardsTheirNumber(): void
     {
         // Arrange
-        $combatLogEventRepository = $this->createMockPublic(CombatLogEventRepositoryInterface::class);
+        $combatLogEventRepository = $this->createStubPublic(CombatLogEventRepositoryInterface::class);
         $combatLogEventRepository->method('countAll')->willReturn(1234);
         app()->instance(CombatLogEventRepositoryInterface::class, $combatLogEventRepository);
 
-        $challengeModeRunDataService = $this->createMockPublic(ChallengeModeRunDataServiceInterface::class);
+        $challengeModeRunDataService = $this->createStubPublic(ChallengeModeRunDataServiceInterface::class);
         $challengeModeRunDataService->method('insertAllToOpensearch')->willReturn(true);
         app()->instance(ChallengeModeRunDataServiceInterface::class, $challengeModeRunDataService);
 
