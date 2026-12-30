@@ -11,7 +11,8 @@
     {{ html()->form('POST', route('admin.tools.messagebanner.set.submit'))->open() }}
     <div class="mb-3">
         {{ html()->label(__('view_admin.tools.messagebanner.set.message'), 'message') }}
-        {{ html()->textarea('message', $messageBanner ?? '')->class('form-control') }}
+        {{ html()->textarea('message', $messageBanner ?? '')->class('form-control')->attribute('aria-describedby', 'message_hint') }}
+        <div id="message_hint" class="form-text">{{ __('view_admin.tools.messagebanner.set.message_hint') }}</div>
     </div>
     <div class="mb-3">
         {{ html()->input('submit')->value(__('view_admin.tools.messagebanner.set.submit'))->class('btn btn-primary col-md-auto') }}

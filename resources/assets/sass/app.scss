@@ -5,11 +5,8 @@
 @import "~tom-select/dist/css/tom-select.bootstrap5.min.css";
 // Datatables
 @import '~datatables.net-dt/css/dataTables.dataTables.min.css';
-// Font-Awesome
-@import "~@fortawesome/fontawesome-free/scss/fontawesome.scss";
-@import "~@fortawesome/fontawesome-free/scss/solid.scss";
-@import "~@fortawesome/fontawesome-free/scss/regular.scss";
-@import "~@fortawesome/fontawesome-free/scss/brands.scss";
+// Font-Awesome, with only the icons that are used
+@import "fontawesome";
 // Leaflet
 @import "~leaflet/dist/leaflet.css";
 @import "~leaflet-draw/dist/leaflet.draw.css";
