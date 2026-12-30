@@ -48,6 +48,11 @@ interface BaseRepositoryInterface
     public function exists(array $columns): bool;
 
     /**
+     * Total row count of the table.
+     */
+    public function countAll(): int;
+
+    /**
      * @return Collection<int, Model>
      */
     public function all(): Collection;

@@ -3,7 +3,7 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
-use App\Models\CombatLog\ParsedCombatLog;
+use App\Repositories\Interfaces\CombatLog\ParsedCombatLogRepositoryInterface;
 
 class PruneParsedCombatLogsCommand extends SchedulerCommand
 {
@@ -27,9 +27,9 @@ class PruneParsedCombatLogsCommand extends SchedulerCommand
 
     protected $description = 'Deletes parsed_combat_logs rows older than the polling window, which can never be matched again.';
 
-    public function handle(): int
+    public function handle(ParsedCombatLogRepositoryInterface $parsedCombatLogRepository): int
     {
-        return $this->trackTime(function (): void {
+        return $this->trackTime(function () use ($parsedCombatLogRepository): void {
             $windowDays    = (int)config('keystoneguru.raider_io.combat_log_polling.completed_at_window_days');
             $retentionDays = max(self::RETENTION_DAYS_FLOOR, $windowDays * self::RETENTION_DAYS_WINDOW_MULTIPLIER);
             $cutoff        = now()->subDays($retentionDays);
@@ -37,10 +37,7 @@ class PruneParsedCombatLogsCommand extends SchedulerCommand
             $totalDeleted  = 0;
 
             do {
-                $deleted = ParsedCombatLog::query()
-                    ->where('created_at', '<', $cutoff)
-                    ->limit($batchSize)
-                    ->delete();
+                $deleted = $parsedCombatLogRepository->deleteCreatedBefore($cutoff, $batchSize);
 
                 $totalDeleted += $deleted;
             } while ($deleted === $batchSize);

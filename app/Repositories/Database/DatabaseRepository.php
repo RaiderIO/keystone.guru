@@ -77,6 +77,11 @@ abstract class DatabaseRepository extends BaseRepository
         return $this->class::where($columns)->exists();
     }
 
+    public function countAll(): int
+    {
+        return $this->class::count();
+    }
+
     /**
      * @return Collection<int, Model>
      */

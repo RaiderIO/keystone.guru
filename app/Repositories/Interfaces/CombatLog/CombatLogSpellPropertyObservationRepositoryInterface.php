@@ -32,4 +32,21 @@ interface CombatLogSpellPropertyObservationRepositoryInterface extends CombatLog
      * @param Carbon|null $recentSince Also count the spell's observed days on or after this date.
      */
     public function getDensity(int $spellId, SpellProperty $property, ?Carbon $before = null, ?Carbon $recentSince = null): ObservationDensity;
+
+    /**
+     * Those of the given spells that were observed with the property on the given day or later, once per observation.
+     *
+     * @param  Collection<int, int> $spellIds
+     * @param  string               $date     `Y-m-d`
+     * @return Collection<int, int>
+     */
+    public function getSpellIdsObservedSince(Collection $spellIds, SpellProperty $property, string $date): Collection;
+
+    /**
+     * Deletes every observation of the given spells, whatever the property or the day.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of rows deleted
+     */
+    public function deleteBySpellIds(array $spellIds): int;
 }

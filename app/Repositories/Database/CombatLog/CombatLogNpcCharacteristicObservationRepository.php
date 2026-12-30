@@ -17,11 +17,6 @@ class CombatLogNpcCharacteristicObservationRepository extends DatabaseRepository
         parent::__construct(CombatLogNpcCharacteristicObservation::class);
     }
 
-    public function countAll(): int
-    {
-        return CombatLogNpcCharacteristicObservation::query()->count();
-    }
-
     public function getObservedOnDateRange(): array
     {
         /** @var object{min_date: ?string, max_date: ?string, date_count: int}|null $row */
@@ -34,6 +29,21 @@ class CombatLogNpcCharacteristicObservationRepository extends DatabaseRepository
             'max'   => $row?->max_date === null ? null : Carbon::parse($row->max_date),
             'count' => (int)($row->date_count ?? 0),
         ];
+    }
+
+    public function getObservedOnDates(): Collection
+    {
+        /** @var Collection<int, Carbon> $result */
+        $result = CombatLogNpcCharacteristicObservation::query()
+            ->distinct()
+            ->pluck('observed_on');
+
+        return $result;
+    }
+
+    public function deleteObservedBefore(string $date): int
+    {
+        return CombatLogNpcCharacteristicObservation::query()->where('observed_on', '<', $date)->delete();
     }
 
     public function getDensityHistogram(): array
@@ -128,6 +138,15 @@ class CombatLogNpcCharacteristicObservationRepository extends DatabaseRepository
             (int)($row->subject_days ?? 0),
             (int)($row->recent_subject_days ?? 0),
         );
+    }
+
+    public function getFactsObservedSince(Collection $npcIds, string $date): Collection
+    {
+        return CombatLogNpcCharacteristicObservation::query()
+            ->select(['npc_id', 'characteristic_id'])
+            ->whereIn('npc_id', $npcIds)
+            ->where('observed_on', '>=', $date)
+            ->get();
     }
 
     public function updateNpcId(int $oldNpcId, int $newNpcId): int

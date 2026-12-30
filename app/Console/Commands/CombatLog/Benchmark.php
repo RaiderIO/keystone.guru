@@ -4,13 +4,13 @@ namespace App\Console\Commands\CombatLog;
 
 use App\Logging\StructuredLogging;
 use App\Logic\Utils\Statistics;
-use App\Models\CombatLog\CombatLogNpcEvent;
-use App\Models\CombatLog\CombatLogSpellEvent;
-use App\Models\Npc\Npc;
-use App\Models\Npc\NpcCharacteristic;
-use App\Models\Npc\NpcSpell;
-use App\Models\Spell\Spell;
-use App\Models\Spell\SpellDungeon;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionServiceInterface;
 use App\Service\CombatLog\DataExtractors\DataExtractorFactoryInterface;
 use App\Service\CombatLog\DataExtractors\Profiling\ProfilingDataExtractor;
@@ -83,6 +83,18 @@ class Benchmark extends BaseCombatLogCommand
      * @var string
      */
     protected $description = 'Benchmarks the combat log data-extraction pipeline against a pinned corpus (#4040)';
+
+    public function __construct(
+        private readonly NpcRepositoryInterface                 $npcRepository,
+        private readonly NpcSpellRepositoryInterface            $npcSpellRepository,
+        private readonly NpcCharacteristicRepositoryInterface   $npcCharacteristicRepository,
+        private readonly SpellRepositoryInterface               $spellRepository,
+        private readonly SpellDungeonRepositoryInterface        $spellDungeonRepository,
+        private readonly CombatLogNpcEventRepositoryInterface   $combatLogNpcEventRepository,
+        private readonly CombatLogSpellEventRepositoryInterface $combatLogSpellEventRepository,
+    ) {
+        parent::__construct();
+    }
 
     public function handle(): int
     {
@@ -585,13 +597,13 @@ class Benchmark extends BaseCombatLogCommand
             'primingRuns'          => $primingRuns,
             'corpus'               => $corpusHashes,
             'tableRowCounts'       => [
-                'npcs'                    => Npc::count(),
-                'npc_spells'              => NpcSpell::count(),
-                'npc_characteristics'     => NpcCharacteristic::count(),
-                'spells'                  => Spell::count(),
-                'spell_dungeons'          => SpellDungeon::count(),
-                'combat_log_npc_events'   => CombatLogNpcEvent::count(),
-                'combat_log_spell_events' => CombatLogSpellEvent::count(),
+                'npcs'                    => $this->npcRepository->countAll(),
+                'npc_spells'              => $this->npcSpellRepository->countAll(),
+                'npc_characteristics'     => $this->npcCharacteristicRepository->countAll(),
+                'spells'                  => $this->spellRepository->countAll(),
+                'spell_dungeons'          => $this->spellDungeonRepository->countAll(),
+                'combat_log_npc_events'   => $this->combatLogNpcEventRepository->countAll(),
+                'combat_log_spell_events' => $this->combatLogSpellEventRepository->countAll(),
             ],
         ];
     }

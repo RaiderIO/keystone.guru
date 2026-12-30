@@ -33,6 +33,15 @@ interface CombatLogNpcCharacteristicObservationRepositoryInterface extends Comba
     public function getDensity(int $npcId, int $characteristicId, ?Carbon $before = null, ?Carbon $recentSince = null): ObservationDensity;
 
     /**
+     * The NPCs' observations of the given day and later, with only the columns that name the fact.
+     *
+     * @param  Collection<int, int>                                   $npcIds
+     * @param  string                                                 $date   `Y-m-d`
+     * @return Collection<int, CombatLogNpcCharacteristicObservation>
+     */
+    public function getFactsObservedSince(Collection $npcIds, string $date): Collection;
+
+    /**
      * Re-point every observation from one NPC id to another. An observation the new id already has for that day stays
      * behind under the old id, where combatlog:detectstaledata prunes it by age.
      *

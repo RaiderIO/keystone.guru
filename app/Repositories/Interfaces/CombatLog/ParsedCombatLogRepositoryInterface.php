@@ -21,6 +21,28 @@ use Illuminate\Support\Collection;
 interface ParsedCombatLogRepositoryInterface extends BaseRepositoryInterface
 {
     /**
+     * Inserts the row, unless its run already has one.
+     *
+     * @param  array<string, mixed> $attributes
+     * @return int                  The number of rows inserted
+     */
+    public function insertOrIgnore(array $attributes): int;
+
+    /**
+     * Deletes the row of one run.
+     *
+     * @return int The number of rows deleted
+     */
+    public function deleteByRunId(int $runId): int;
+
+    /**
+     * Deletes up to $limit rows created before $cutoff, whatever their run.
+     *
+     * @return int The number of rows deleted
+     */
+    public function deleteCreatedBefore(Carbon $cutoff, int $limit): int;
+
+    /**
      * Makes the run's row eligible for one re-dispatch once $retryAfter has passed. A row only ever gets
      * this once: returns false, and changes nothing, when it already has a retry_after (or doesn't exist).
      */

@@ -15,6 +15,24 @@ class ParsedCombatLogRepository extends DatabaseRepository implements ParsedComb
         parent::__construct(ParsedCombatLog::class);
     }
 
+    public function insertOrIgnore(array $attributes): int
+    {
+        return ParsedCombatLog::query()->insertOrIgnore($attributes);
+    }
+
+    public function deleteByRunId(int $runId): int
+    {
+        return ParsedCombatLog::query()->where('run_id', $runId)->delete();
+    }
+
+    public function deleteCreatedBefore(Carbon $cutoff, int $limit): int
+    {
+        return ParsedCombatLog::query()
+            ->where('created_at', '<', $cutoff)
+            ->limit($limit)
+            ->delete();
+    }
+
     public function scheduleRetry(int $runId, Carbon $retryAfter): bool
     {
         return ParsedCombatLog::query()

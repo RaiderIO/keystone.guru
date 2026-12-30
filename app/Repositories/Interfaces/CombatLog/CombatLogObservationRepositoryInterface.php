@@ -17,16 +17,26 @@ use Illuminate\Support\Collection;
 interface CombatLogObservationRepositoryInterface extends BaseRepositoryInterface
 {
     /**
-     * Total row count of the table.
-     */
-    public function countAll(): int;
-
-    /**
      * The distinct `observed_on` dates present across the whole table.
      *
      * @return array{min: ?Carbon, max: ?Carbon, count: int}
      */
     public function getObservedOnDateRange(): array;
+
+    /**
+     * Every distinct `observed_on` date in the table, in no particular order.
+     *
+     * @return Collection<int, Carbon>
+     */
+    public function getObservedOnDates(): Collection;
+
+    /**
+     * Deletes every observation, of any subject, from before the given day. Observations of the day itself stay.
+     *
+     * @param  string $date `Y-m-d`
+     * @return int    The number of rows deleted
+     */
+    public function deleteObservedBefore(string $date): int;
 
     /**
      * `days_observed => tuple_count` across every tuple, computed entirely in SQL (a `GROUP BY` per tuple rolled
