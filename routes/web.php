@@ -56,6 +56,7 @@ use App\Http\Controllers\Ajax\AjaxEnemyPatrolController;
 use App\Http\Controllers\Ajax\AjaxHeatmapController;
 use App\Http\Controllers\Ajax\AjaxKillZoneController;
 use App\Http\Controllers\Ajax\AjaxLiveSessionController;
+use App\Http\Controllers\Ajax\AjaxLiveSessionKeptEnemyController;
 use App\Http\Controllers\Ajax\AjaxMapIconController;
 use App\Http\Controllers\Ajax\AjaxMappingVersionController;
 use App\Http\Controllers\Ajax\AjaxMapTextController;
@@ -979,6 +980,8 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                         ->middleware(['can:view,dungeonRoute', 'can:view,liveSession']);
                     Route::post('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'store'])->scopeBindings();
                     Route::delete('/overpulledenemy', [AjaxOverpulledEnemyController::class, 'delete'])->scopeBindings();
+                    Route::post('/keptenemy', [AjaxLiveSessionKeptEnemyController::class, 'store'])->scopeBindings();
+                    Route::delete('/keptenemy', [AjaxLiveSessionKeptEnemyController::class, 'delete'])->scopeBindings();
                 });
             });
             // Teams
