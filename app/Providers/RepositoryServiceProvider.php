@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Repositories\Database\AffixGroup\AffixGroupBaseRepository;
 use App\Repositories\Database\AffixGroup\AffixGroupCouplingRepository;
 use App\Repositories\Database\AffixGroup\AffixGroupEaseTierPullRepository;
 use App\Repositories\Database\AffixGroup\AffixGroupEaseTierRepository;
@@ -13,7 +12,6 @@ use App\Repositories\Database\BrushlineRepository;
 use App\Repositories\Database\CharacterClassRepository;
 use App\Repositories\Database\CharacterClassSpecializationRepository;
 use App\Repositories\Database\CharacteristicRepository;
-use App\Repositories\Database\CharacterRaceClassCouplingRepository;
 use App\Repositories\Database\CharacterRaceRepository;
 use App\Repositories\Database\CombatLog\ChallengeModeRunDataRepository;
 use App\Repositories\Database\CombatLog\ChallengeModeRunRepository;
@@ -57,19 +55,16 @@ use App\Repositories\Database\EnemyPatrolRepository;
 use App\Repositories\Database\EnemyRepository;
 use App\Repositories\Database\ExpansionRepository;
 use App\Repositories\Database\FactionRepository;
-use App\Repositories\Database\Feature\FeatureRepository;
 use App\Repositories\Database\FileRepository;
 use App\Repositories\Database\Floor\FloorCouplingRepository;
 use App\Repositories\Database\Floor\FloorRepository;
 use App\Repositories\Database\Floor\FloorUnionAreaRepository;
 use App\Repositories\Database\Floor\FloorUnionRepository;
-use App\Repositories\Database\GameIconRepository;
 use App\Repositories\Database\GameServerRegionRepository;
 use App\Repositories\Database\GameVersion\GameVersionRepository;
 use App\Repositories\Database\KillZone\KillZoneEnemyRepository;
 use App\Repositories\Database\KillZone\KillZoneRepository;
 use App\Repositories\Database\KillZone\KillZoneSpellRepository;
-use App\Repositories\Database\Laratrust\PermissionRepository;
 use App\Repositories\Database\Laratrust\RoleRepository;
 use App\Repositories\Database\Laratrust\TeamRepository as LaratrustTeamRepository;
 use App\Repositories\Database\LiveSession\LiveSessionCombatLogBatchRepository;
@@ -80,7 +75,6 @@ use App\Repositories\Database\LiveSession\LiveSessionPlayerPositionRepository;
 use App\Repositories\Database\LiveSessionRepository;
 use App\Repositories\Database\MapIconRepository;
 use App\Repositories\Database\MapIconTypeRepository;
-use App\Repositories\Database\MapObjectToAwakenedObeliskLinkRepository;
 use App\Repositories\Database\Mapping\MappingChangeLogRepository;
 use App\Repositories\Database\Mapping\MappingCommitLogRepository;
 use App\Repositories\Database\Mapping\MappingVersionRepository;
@@ -97,16 +91,13 @@ use App\Repositories\Database\Notification\UserNotificationRepository;
 use App\Repositories\Database\Npc\NpcBolsteringWhitelistRepository;
 use App\Repositories\Database\Npc\NpcCharacteristicRepository;
 use App\Repositories\Database\Npc\NpcClassificationRepository;
-use App\Repositories\Database\Npc\NpcClassRepository;
 use App\Repositories\Database\Npc\NpcDungeonRepository;
 use App\Repositories\Database\Npc\NpcEncounterMechanicRepository;
 use App\Repositories\Database\Npc\NpcEnemyForcesRepository;
 use App\Repositories\Database\Npc\NpcHealthRepository;
 use App\Repositories\Database\Npc\NpcRepository;
 use App\Repositories\Database\Npc\NpcSpellRepository;
-use App\Repositories\Database\Npc\NpcTypeRepository;
 use App\Repositories\Database\Npc\NpcWorthMetricRepository;
-use App\Repositories\Database\Opensearch\OpensearchModelRepository;
 use App\Repositories\Database\PageViewCountRepository;
 use App\Repositories\Database\PageViewRepository;
 use App\Repositories\Database\PathRepository;
@@ -125,8 +116,6 @@ use App\Repositories\Database\ReleaseReportLogRepository;
 use App\Repositories\Database\RouteAttributeRepository;
 use App\Repositories\Database\SeasonDungeonRepository;
 use App\Repositories\Database\SeasonRepository;
-use App\Repositories\Database\SimulationCraft\SimulationCraftRaidEventsOptionsRepository;
-use App\Repositories\Database\Speedrun\DungeonSpeedrunDifficultyRepository;
 use App\Repositories\Database\Speedrun\DungeonSpeedrunRequiredNpcNpcRepository;
 use App\Repositories\Database\Speedrun\DungeonSpeedrunRequiredNpcRepository;
 use App\Repositories\Database\Spell\SpellDescriptionImportStateRepository;
@@ -145,7 +134,6 @@ use App\Repositories\Database\Team\TeamLineupSlotRepository;
 use App\Repositories\Database\TeamRepository;
 use App\Repositories\Database\TeamUserRepository;
 use App\Repositories\Database\Telemetry\TelemetryMetricRepository;
-use App\Repositories\Database\Translation\TranslationRepository;
 use App\Repositories\Database\Translation\TranslationSuggestionRepository;
 use App\Repositories\Database\UserBattleNetAccountRepository;
 use App\Repositories\Database\UserCharacterBestRunRepository;
@@ -162,7 +150,6 @@ use App\Repositories\Database\WalkGraph\EnemyPackFloorSwitchWalkDistanceReposito
 use App\Repositories\Database\WalkGraph\EnemyPackWalkDistanceRepository;
 use App\Repositories\Database\WalkGraph\FloorSwitchMarkerWalkDistanceRepository;
 use App\Repositories\Database\WalkGraph\WalkGraphRepository;
-use App\Repositories\Interfaces\AffixGroup\AffixGroupBaseRepositoryInterface;
 use App\Repositories\Interfaces\AffixGroup\AffixGroupCouplingRepositoryInterface;
 use App\Repositories\Interfaces\AffixGroup\AffixGroupEaseTierPullRepositoryInterface;
 use App\Repositories\Interfaces\AffixGroup\AffixGroupEaseTierRepositoryInterface;
@@ -173,7 +160,6 @@ use App\Repositories\Interfaces\BrushlineRepositoryInterface;
 use App\Repositories\Interfaces\CharacterClassRepositoryInterface;
 use App\Repositories\Interfaces\CharacterClassSpecializationRepositoryInterface;
 use App\Repositories\Interfaces\CharacteristicRepositoryInterface;
-use App\Repositories\Interfaces\CharacterRaceClassCouplingRepositoryInterface;
 use App\Repositories\Interfaces\CharacterRaceRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\ChallengeModeRunDataRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
@@ -217,19 +203,16 @@ use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\ExpansionRepositoryInterface;
 use App\Repositories\Interfaces\FactionRepositoryInterface;
-use App\Repositories\Interfaces\Feature\FeatureRepositoryInterface;
 use App\Repositories\Interfaces\FileRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorCouplingRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorUnionAreaRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorUnionRepositoryInterface;
-use App\Repositories\Interfaces\GameIconRepositoryInterface;
 use App\Repositories\Interfaces\GameServerRegionRepositoryInterface;
 use App\Repositories\Interfaces\GameVersion\GameVersionRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
-use App\Repositories\Interfaces\Laratrust\PermissionRepositoryInterface;
 use App\Repositories\Interfaces\Laratrust\RoleRepositoryInterface;
 use App\Repositories\Interfaces\Laratrust\TeamRepositoryInterface as LaratrustTeamRepositoryInterface;
 use App\Repositories\Interfaces\LiveSession\LiveSessionCombatLogBatchRepositoryInterface;
@@ -240,7 +223,6 @@ use App\Repositories\Interfaces\LiveSession\LiveSessionPlayerPositionRepositoryI
 use App\Repositories\Interfaces\LiveSessionRepositoryInterface;
 use App\Repositories\Interfaces\MapIconRepositoryInterface;
 use App\Repositories\Interfaces\MapIconTypeRepositoryInterface;
-use App\Repositories\Interfaces\MapObjectToAwakenedObeliskLinkRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingChangeLogRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingCommitLogRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
@@ -257,16 +239,13 @@ use App\Repositories\Interfaces\Notification\UserNotificationRepositoryInterface
 use App\Repositories\Interfaces\Npc\NpcBolsteringWhitelistRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcClassificationRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcClassRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcEncounterMechanicRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
-use App\Repositories\Interfaces\Npc\NpcTypeRepositoryInterface;
 use App\Repositories\Interfaces\Npc\NpcWorthMetricRepositoryInterface;
-use App\Repositories\Interfaces\Opensearch\OpensearchModelRepositoryInterface;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
 use App\Repositories\Interfaces\PageViewRepositoryInterface;
 use App\Repositories\Interfaces\PathRepositoryInterface;
@@ -285,8 +264,6 @@ use App\Repositories\Interfaces\ReleaseReportLogRepositoryInterface;
 use App\Repositories\Interfaces\RouteAttributeRepositoryInterface;
 use App\Repositories\Interfaces\SeasonDungeonRepositoryInterface;
 use App\Repositories\Interfaces\SeasonRepositoryInterface;
-use App\Repositories\Interfaces\SimulationCraft\SimulationCraftRaidEventsOptionsRepositoryInterface;
-use App\Repositories\Interfaces\Speedrun\DungeonSpeedrunDifficultyRepositoryInterface;
 use App\Repositories\Interfaces\Speedrun\DungeonSpeedrunRequiredNpcNpcRepositoryInterface;
 use App\Repositories\Interfaces\Speedrun\DungeonSpeedrunRequiredNpcRepositoryInterface;
 use App\Repositories\Interfaces\Spell\SpellDescriptionImportStateRepositoryInterface;
@@ -305,7 +282,6 @@ use App\Repositories\Interfaces\Team\TeamLineupSlotRepositoryInterface;
 use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Repositories\Interfaces\TeamUserRepositoryInterface;
 use App\Repositories\Interfaces\Telemetry\TelemetryMetricRepositoryInterface;
-use App\Repositories\Interfaces\Translation\TranslationRepositoryInterface;
 use App\Repositories\Interfaces\Translation\TranslationSuggestionRepositoryInterface;
 use App\Repositories\Interfaces\UserBattleNetAccountRepositoryInterface;
 use App\Repositories\Interfaces\UserCharacterBestRunRepositoryInterface;
@@ -333,7 +309,6 @@ class RepositoryServiceProvider extends ServiceProvider
         parent::register();
 
         // AffixGroup
-        $this->app->bind(AffixGroupBaseRepositoryInterface::class, AffixGroupBaseRepository::class);
         $this->app->bind(AffixGroupCouplingRepositoryInterface::class, AffixGroupCouplingRepository::class);
         $this->app->bind(AffixGroupEaseTierPullRepositoryInterface::class, AffixGroupEaseTierPullRepository::class);
         $this->app->bind(AffixGroupEaseTierRepositoryInterface::class, AffixGroupEaseTierRepository::class);
@@ -394,7 +369,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(KillZoneSpellRepositoryInterface::class, KillZoneSpellRepository::class);
 
         // Laratrust
-        $this->app->bind(PermissionRepositoryInterface::class, PermissionRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(LaratrustTeamRepositoryInterface::class, LaratrustTeamRepository::class);
 
@@ -415,9 +389,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(NpcEnemyForcesRepositoryInterface::class, NpcEnemyForcesRepository::class);
         $this->app->bind(NpcHealthRepositoryInterface::class, NpcHealthRepository::class);
 
-        // Opensearch
-        $this->app->bind(OpensearchModelRepositoryInterface::class, OpensearchModelRepository::class);
-
         // Patreon
         $this->app->bind(PatreonAdFreeGiveawayRepositoryInterface::class, PatreonAdFreeGiveawayRepository::class);
         $this->app->bind(PatreonBenefitRepositoryInterface::class, PatreonBenefitRepository::class);
@@ -426,11 +397,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(PatreonUserBenefitRepositoryInterface::class, PatreonUserBenefitRepository::class);
         $this->app->bind(PatreonUserLinkRepositoryInterface::class, PatreonUserLinkRepository::class);
 
-        // SimulationCraft
-        $this->app->bind(SimulationCraftRaidEventsOptionsRepositoryInterface::class, SimulationCraftRaidEventsOptionsRepository::class);
-
         // Speedrun
-        $this->app->bind(DungeonSpeedrunDifficultyRepositoryInterface::class, DungeonSpeedrunDifficultyRepository::class);
         $this->app->bind(DungeonSpeedrunRequiredNpcNpcRepositoryInterface::class, DungeonSpeedrunRequiredNpcNpcRepository::class);
         $this->app->bind(DungeonSpeedrunRequiredNpcRepositoryInterface::class, DungeonSpeedrunRequiredNpcRepository::class);
 
@@ -454,7 +421,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(TelemetryMetricRepositoryInterface::class, TelemetryMetricRepository::class);
 
         // Translation
-        $this->app->bind(TranslationRepositoryInterface::class, TranslationRepository::class);
         $this->app->bind(TranslationSuggestionRepositoryInterface::class, TranslationSuggestionRepository::class);
 
         // WalkGraph
@@ -462,9 +428,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(EnemyPackWalkDistanceRepositoryInterface::class, EnemyPackWalkDistanceRepository::class);
         $this->app->bind(FloorSwitchMarkerWalkDistanceRepositoryInterface::class, FloorSwitchMarkerWalkDistanceRepository::class);
         $this->app->bind(WalkGraphRepositoryInterface::class, WalkGraphRepository::class);
-
-        // Feature
-        $this->app->bind(FeatureRepositoryInterface::class, FeatureRepository::class);
 
         // Notifications
         $this->app->bind(GlobalNotificationReadRepositoryInterface::class, GlobalNotificationReadRepository::class);
@@ -479,7 +442,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(CharacterClassRepositoryInterface::class, CharacterClassRepository::class);
         $this->app->bind(CharacteristicRepositoryInterface::class, CharacteristicRepository::class);
         $this->app->bind(CharacterClassSpecializationRepositoryInterface::class, CharacterClassSpecializationRepository::class);
-        $this->app->bind(CharacterRaceClassCouplingRepositoryInterface::class, CharacterRaceClassCouplingRepository::class);
         $this->app->bind(CharacterRaceRepositoryInterface::class, CharacterRaceRepository::class);
         $this->app->bind(DungeonFloorSwitchMarkerRepositoryInterface::class, DungeonFloorSwitchMarkerRepository::class);
         $this->app->bind(DungeonStartRepositoryInterface::class, DungeonStartRepository::class);
@@ -492,7 +454,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(ExpansionRepositoryInterface::class, ExpansionRepository::class);
         $this->app->bind(FactionRepositoryInterface::class, FactionRepository::class);
         $this->app->bind(FileRepositoryInterface::class, FileRepository::class);
-        $this->app->bind(GameIconRepositoryInterface::class, GameIconRepository::class);
         $this->app->bind(GameServerRegionRepositoryInterface::class, GameServerRegionRepository::class);
         $this->app->bind(LiveSessionCombatLogBatchRepositoryInterface::class, LiveSessionCombatLogBatchRepository::class);
         $this->app->bind(LiveSessionCombatLogBufferRepositoryInterface::class, LiveSessionCombatLogBufferRepository::class);
@@ -502,16 +463,13 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(LiveSessionRepositoryInterface::class, LiveSessionRepository::class);
         $this->app->bind(MapIconRepositoryInterface::class, MapIconRepository::class);
         $this->app->bind(MapIconTypeRepositoryInterface::class, MapIconTypeRepository::class);
-        $this->app->bind(MapObjectToAwakenedObeliskLinkRepositoryInterface::class, MapObjectToAwakenedObeliskLinkRepository::class);
         $this->app->bind(MDTAddonVersionRepositoryInterface::class, MDTAddonVersionRepository::class);
         $this->app->bind(MDTImportRepositoryInterface::class, MDTImportRepository::class);
         $this->app->bind(MountableAreaRepositoryInterface::class, MountableAreaRepository::class);
         $this->app->bind(NpcBolsteringWhitelistRepositoryInterface::class, NpcBolsteringWhitelistRepository::class);
         $this->app->bind(NpcClassificationRepositoryInterface::class, NpcClassificationRepository::class);
-        $this->app->bind(NpcClassRepositoryInterface::class, NpcClassRepository::class);
         $this->app->bind(NpcRepositoryInterface::class, NpcRepository::class);
         $this->app->bind(NpcSpellRepositoryInterface::class, NpcSpellRepository::class);
-        $this->app->bind(NpcTypeRepositoryInterface::class, NpcTypeRepository::class);
         $this->app->bind(PageViewCountRepositoryInterface::class, PageViewCountRepository::class);
         $this->app->bind(PageViewRepositoryInterface::class, PageViewRepository::class);
         $this->app->bind(PathRepositoryInterface::class, PathRepository::class);
