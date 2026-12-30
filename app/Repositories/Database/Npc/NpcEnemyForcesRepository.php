@@ -28,7 +28,7 @@ class NpcEnemyForcesRepository extends DatabaseRepository implements NpcEnemyFor
             ->first();
     }
 
-    public function getEnemyForcesByNpcId(MappingVersion $mappingVersion): Collection
+    public function getEnemyForcesOfMappingVersionByNpcId(MappingVersion $mappingVersion): Collection
     {
         return NpcEnemyForces::query()->where('mapping_version_id', $mappingVersion->id)->pluck('enemy_forces', 'npc_id');
     }

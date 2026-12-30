@@ -34,7 +34,7 @@ interface NpcEnemyForcesRepositoryInterface extends BaseRepositoryInterface
      *
      * @return Collection<int, int> NPC id => enemy forces
      */
-    public function getEnemyForcesByNpcId(MappingVersion $mappingVersion): Collection;
+    public function getEnemyForcesOfMappingVersionByNpcId(MappingVersion $mappingVersion): Collection;
 
     /**
      * The enemy forces of these NPCs in the mapping version, with their NPC loaded.

@@ -20,7 +20,7 @@ final class NpcEnemyForcesRepositoryMappingVersionTest extends PublicTestCase
     use CreatesNpc;
 
     #[Test]
-    public function getEnemyForcesByNpcId_givenForcesInTwoMappingVersions_returnsThoseOfTheGivenOneByNpcId(): void
+    public function getEnemyForcesOfMappingVersionByNpcId_givenForcesInTwoMappingVersions_returnsThoseOfTheGivenOneByNpcId(): void
     {
         // Arrange
         $dungeon   = $this->createDungeon();
@@ -32,7 +32,7 @@ final class NpcEnemyForcesRepositoryMappingVersionTest extends PublicTestCase
         $this->npcEnemyForces($this->createDungeon(), $otherNpc->id, 11);
 
         // Act
-        $result = app(NpcEnemyForcesRepositoryInterface::class)->getEnemyForcesByNpcId($dungeon->mappingVersions()->firstOrFail());
+        $result = app(NpcEnemyForcesRepositoryInterface::class)->getEnemyForcesOfMappingVersionByNpcId($dungeon->mappingVersions()->firstOrFail());
 
         // Assert
         $this->assertEquals([$firstNpc->id => 3, $secondNpc->id => 7], $result->all());

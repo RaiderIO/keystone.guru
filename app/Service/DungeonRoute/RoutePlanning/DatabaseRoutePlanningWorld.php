@@ -189,7 +189,7 @@ class DatabaseRoutePlanningWorld implements RoutePlanningWorldInterface
         $gameVersion      = $this->mappingVersion->gameVersion;
         $enemyForcesByKey = self::getEnemyForcesByKey(
             $this->enemyRepository->getByMappingVersion($this->mappingVersion),
-            $this->npcEnemyForcesRepository->getEnemyForcesByNpcId($this->mappingVersion),
+            $this->npcEnemyForcesRepository->getEnemyForcesOfMappingVersionByNpcId($this->mappingVersion),
         );
 
         $enemies = $this->enemyRepository->getForRoutePlanning($this->mappingVersion)
