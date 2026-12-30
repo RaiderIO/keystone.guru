@@ -48,16 +48,6 @@ class MapContextDungeonRoute extends MapContextBase
         return 'dungeonroute';
     }
 
-    public function isTeeming(): bool
-    {
-        return $this->dungeonRoute->teeming;
-    }
-
-    public function getSeasonalIndex(): int
-    {
-        return $this->dungeonRoute->seasonal_index;
-    }
-
     public function getEchoChannelName(): string
     {
         return sprintf('%s-route-edit.%s', config('app.type'), $this->dungeonRoute->public_key);

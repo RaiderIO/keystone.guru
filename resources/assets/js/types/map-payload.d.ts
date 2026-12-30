@@ -533,6 +533,9 @@ export interface DungeonRoutePropertiesPayload {
     levelMin: number;
     levelMax: number;
     dungeonDifficulty: number | null;
+    teeming: boolean;
+    /** Which of the alternating Awakened or Tormented enemies the route has */
+    seasonalIndex: number;
     mappingVersionUpgradeUrl: string;
     isUpgradeDraft: boolean;
     hasUpgradeDraft: boolean;

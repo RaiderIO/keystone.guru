@@ -20,8 +20,6 @@ export interface MapContextDungeonRouteOptions extends Omit<MapContextOptions, k
     Omit<MapContextDungeonRoutePayload, 'pullGradientApplyAlways'> {
     /** As sent, or as the settings of the page changed it */
     pullGradientApplyAlways: number | boolean;
-    /** Not sent */
-    seasonalIndex?: number;
 }
 
 export class MapContextDungeonRoute extends MapContext {
@@ -68,7 +66,7 @@ export class MapContextDungeonRoute extends MapContext {
         return this._options.teamId;
     }
 
-    getSeasonalIndex(): number | undefined {
+    getSeasonalIndex(): number {
         return this._options.seasonalIndex;
     }
 

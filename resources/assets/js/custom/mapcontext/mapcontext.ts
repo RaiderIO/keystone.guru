@@ -59,8 +59,7 @@ export interface MapContextOptions extends Omit<MapContextDungeonDataPayload, 'd
     dungeonNpcs: Npc[];
     npcWorthScores?: Record<number, NpcWorthScore[]>;
     faction: string;
-    /** Not sent by any map context */
-    teeming?: boolean;
+    teeming: boolean;
     dungeonStartNavigation?: Record<number, DungeonStartNavigation>;
     dungeonTransportNavigation?: Record<number, DungeonTransportNavigation>;
     focusedDungeonTransportId?: number | null;
@@ -265,7 +264,7 @@ export class MapContext extends Signalable {
         this._options.faction = faction;
     }
 
-    getTeeming(): boolean | undefined {
+    getTeeming(): boolean {
         return this._options.teeming;
     }
 
