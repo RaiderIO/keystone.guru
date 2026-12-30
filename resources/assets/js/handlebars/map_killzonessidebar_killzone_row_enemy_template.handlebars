@@ -1,17 +1,16 @@
 <div class="col-auto" data-bs-toggle="tooltip" title="{{name}} (+{{enemy_forces}}/+{{enemy_forces_percent}}%)">
     <div class="row g-0">
         <div class="col">
-            <img src="{{enemy_portrait_url}}"
-                 style="height: 37px; width: 37px; border-radius: 30px; border: 2px solid {{pull_color}}"/>
+            <img class="pull_row_portrait" src="{{enemy_portrait_url}}"
+                 style="border-color: {{pull_color}}"/>
             {{#if state_overlay}}
-                <div class="text-center {{state_overlay.colorClass}}" style="position: relative; margin-top: -37px;">
-                    <span style="font-size: 24px; background-color: black; border-radius: 100px">
+                <div class="pull_row_state_overlay text-center {{state_overlay.colorClass}}">
+                    <span>
                         <i class="fa {{state_overlay.iconClass}}"></i>
                     </span>
                 </div>
             {{/if}}
-            <div class="text-center text-white"
-                 style="position: relative; margin-top: -23px; text-shadow: black 1px 1px;">
+            <div class="pull_row_enemy_count text-center text-white">
                 {{count}}x
             </div>
         </div>
