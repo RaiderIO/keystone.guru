@@ -5,6 +5,7 @@ namespace Tests\Feature\Console\Commands\Scheduler\Discover;
 use App\Console\Commands\Scheduler\Discover\Cache;
 use App\Jobs\RefreshDiscoverCache;
 use App\Models\GameServerRegion;
+use App\Models\Season;
 use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Telemetry\TelemetryServiceInterface;
@@ -25,6 +26,8 @@ final class CacheTest extends PublicTestCase
     /** @var list<string> */
     private array $calls = [];
 
+    private ?int $seasonId = null;
+
     #[\Override]
     protected function setUp(): void
     {
@@ -39,8 +42,17 @@ final class CacheTest extends PublicTestCase
             return $discoverService;
         });
         $discoverService->method('withExpansion')->willReturnSelf();
-        $discoverService->method('withSeason')->willReturnSelf();
-        foreach (['popular', 'new', 'popularGroupedByDungeon'] as $method) {
+        $discoverService->method('withSeason')->willReturnCallback(function (?Season $season) use ($discoverService) {
+            $this->seasonId = $season?->id;
+
+            return $discoverService;
+        });
+        $discoverService->method('popularGroupedByDungeon')->willReturnCallback(function () {
+            $this->calls[] = sprintf('popularGroupedByDungeon:%s', $this->seasonId ?? 'no season');
+
+            return collect();
+        });
+        foreach (['popular', 'new'] as $method) {
             $discoverService->method($method)->willReturnCallback(function () use ($method) {
                 $this->calls[] = $method;
 
@@ -72,6 +84,8 @@ final class CacheTest extends PublicTestCase
         $this->assertContains('popular', $this->calls);
         $this->assertContains('new', $this->calls);
         $this->assertContains(sprintf('popularBySeason:%d', $currentSeason->id), $this->calls);
+        $this->assertContains('popularGroupedByDungeon:no season', $this->calls);
+        $this->assertContains(sprintf('popularGroupedByDungeon:%d', $currentSeason->id), $this->calls);
     }
 
     #[Test]
