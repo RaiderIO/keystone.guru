@@ -235,6 +235,7 @@ final class DungeonRouteContentCopyTest extends DungeonRouteSaveServiceTestCase
         $rowCounts = $this->contentRowCounts();
         $service   = new DungeonRouteUpgradeDraftService(
             app(DungeonRouteServiceInterface::class),
+            $this->buildService(),
             $this->thumbnailServiceAllowingRefresh(),
             $this->createStubPublic(DungeonRouteUpgradeDraftServiceLoggingInterface::class),
             app(MDTImportStringServiceInterface::class),

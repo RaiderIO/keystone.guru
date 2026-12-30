@@ -48,6 +48,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
 
     public function __construct(
         private DungeonRouteServiceInterface                    $dungeonRouteService,
+        private DungeonRouteSaveServiceInterface                $dungeonRouteSaveService,
         private ThumbnailServiceInterface                       $thumbnailService,
         private DungeonRouteUpgradeDraftServiceLoggingInterface $log,
         private MDTImportStringServiceInterface                 $mdtImportStringService,
@@ -120,7 +121,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                         'demo' => $original->demo,
                     ]);
 
-                    $original->cloneRelationsInto($draft, $this->contentRelationsOf($original));
+                    $this->dungeonRouteSaveService->cloneRelationsInto($draft, $this->contentRelationsOf($original));
 
                     return $draft->refresh();
                 });
@@ -326,7 +327,7 @@ readonly class DungeonRouteUpgradeDraftService implements DungeonRouteUpgradeDra
                 $original->refresh();
                 $original->deleteMismatchedTeamAssignedRoutes();
 
-                $lockedDraft->cloneRelationsInto($original, $this->contentRelationsOf($lockedDraft));
+                $this->dungeonRouteSaveService->cloneRelationsInto($original, $this->contentRelationsOf($lockedDraft));
 
                 // Guarantees enemy_forces against the freshly copied kill zones. Safe inside the
                 // transaction: handle() does its own find(), so it cannot see a stale relation.

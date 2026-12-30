@@ -60,6 +60,7 @@ class DungeonRouteUpgradeDraftServiceTest extends DungeonRouteSaveServiceTestCas
     {
         return new DungeonRouteUpgradeDraftService(
             app(DungeonRouteServiceInterface::class),
+            $this->buildService(),
             $thumbnailService ?? $this->thumbnailServiceAllowingRefresh(),
             $this->createStubPublic(DungeonRouteUpgradeDraftServiceLoggingInterface::class),
             app(MDTImportStringServiceInterface::class),

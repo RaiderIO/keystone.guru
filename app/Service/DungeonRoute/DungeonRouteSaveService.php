@@ -14,7 +14,10 @@ use App\Models\DungeonRoute\DungeonRoutePlayerRace;
 use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\KillZone\KillZone;
 use App\Models\Laratrust\Role;
+use App\Models\MapIcon;
+use App\Models\Path;
 use App\Models\PublishedState;
 use App\Models\RouteAttribute;
 use App\Models\Season;
@@ -120,7 +123,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
                 'pull_gradient_apply_always' => $source->pull_gradient_apply_always,
             ]);
 
-            $source->cloneRelationsInto($clone, [
+            $this->cloneRelationsInto($clone, [
                 $source->playerRaces,
                 $source->playerClasses,
                 $source->playerSpecializations,
@@ -150,6 +153,72 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $this->log->cloneRouteEnd(newDungeonRouteId: $clone->id, thumbnailsCopied: $thumbnailsCopied);
 
         return $clone;
+    }
+
+    public function cloneRelationsInto(DungeonRoute $dungeonRoute, array $relations): void
+    {
+        // Link all relations to their new dungeon route
+        foreach ($relations as $relation) {
+            foreach ($relation as $model) {
+                // Loaded before the ID is re-assigned: afterwards the relations would look for the rows of the copy
+                if ($model instanceof KillZone) {
+                    $model->load([
+                        'killZoneEnemies',
+                        'killZoneSpells',
+                    ]);
+                }
+
+                $model->setAttribute($model->getKeyName(), 0);
+                $model->exists = false;
+                $model->setAttribute('dungeon_route_id', $dungeonRoute->id);
+                $model->save();
+
+                if ($model instanceof MapIcon || $model instanceof Path) {
+                    foreach ($model->linkedAwakenedObelisks as $linkedAwakenedObelisk) {
+                        $linkedAwakenedObelisk->id                   = 0;
+                        $linkedAwakenedObelisk->exists               = false;
+                        $linkedAwakenedObelisk->source_map_object_id = $model->id;
+                        $linkedAwakenedObelisk->save();
+                    }
+                }
+
+                // KillZone, save the enemies that were attached to them
+                if ($model instanceof KillZone) {
+                    foreach ($model->killZoneEnemies as $killZoneEnemy) {
+                        $killZoneEnemy->id           = 0;
+                        $killZoneEnemy->exists       = false;
+                        $killZoneEnemy->kill_zone_id = $model->id;
+                        $killZoneEnemy->save();
+                    }
+
+                    foreach ($model->killZoneSpells as $killZoneSpell) {
+                        $killZoneSpell->id           = 0;
+                        $killZoneSpell->exists       = false;
+                        $killZoneSpell->kill_zone_id = $model->id;
+                        $killZoneSpell->save();
+                    }
+                } // MapIcon, save the map icons WITHOUT A TEAM, otherwise you duplicate icons in other people's teams
+                elseif ($model instanceof MapIcon) {
+                    $model->update(['team_id' => null]);
+                } // Make sure all polylines are copied over
+                elseif (isset($model->polyline_id)) {
+                    // It's not technically a brushline, but all other polyline using structs have the same auto complete
+                    // Save a new polyline
+                    /** @var \App\Models\Brushline $model */
+                    $polyline = $model->polyline;
+                    if ($polyline !== null) {
+                        $polyline->id       = 0;
+                        $polyline->exists   = false;
+                        $polyline->model_id = $model->id;
+                        $polyline->save();
+
+                        // Write the polyline back to the model
+                        $model->polyline_id = $polyline->id;
+                        $model->save();
+                    }
+                }
+            }
+        }
     }
 
     private function resolveClonePublishedState(DungeonRoute $source, bool $unpublished): string
