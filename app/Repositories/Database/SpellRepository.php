@@ -44,6 +44,49 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->keyBy('id');
     }
 
+    public function getSchoolsMasksById(array $spellIds): array
+    {
+        return Spell::query()
+            ->toBase()
+            ->whereIn('id', $spellIds)
+            ->pluck('schools_mask', 'id')
+            ->map(static fn($schoolsMask) => (int)$schoolsMask)
+            ->all();
+    }
+
+    public function findSchoolsMask(int $spellId): ?int
+    {
+        $schoolsMask = Spell::query()->whereKey($spellId)->value('schools_mask');
+
+        return $schoolsMask === null ? null : (int)$schoolsMask;
+    }
+
+    public function setMissingSchoolsMask(int $spellId, int $schoolsMask): int
+    {
+        return Spell::query()
+            ->whereKey($spellId)
+            ->where('schools_mask', 0)
+            ->update(['schools_mask' => $schoolsMask]);
+    }
+
+    public function getCategoriesById(array $spellIds): array
+    {
+        return Spell::query()
+            ->toBase()
+            ->whereIn('id', $spellIds)
+            ->pluck('category', 'id')
+            ->all();
+    }
+
+    public function getRowsById(array $spellIds, array $columns): Collection
+    {
+        return Spell::query()
+            ->toBase()
+            ->whereIn('id', $spellIds)
+            ->get(['id', ...$columns])
+            ->keyBy('id');
+    }
+
     public function findAllByIdWithTooltipRelations(Collection $spellIds): Collection
     {
         return Spell::query()

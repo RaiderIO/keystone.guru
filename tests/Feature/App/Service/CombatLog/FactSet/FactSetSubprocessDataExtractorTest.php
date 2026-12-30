@@ -36,6 +36,13 @@ use App\Repositories\Database\CombatLog\CombatLogEncounterObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogWalkGraphContributionRepository;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\CombatLogAffixGroupResolver;
@@ -429,7 +436,11 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                  */
                 public function __construct(private readonly ArrayObject $calls)
                 {
-                    parent::__construct(app(CreateMissingNpcDataExtractorLoggingInterface::class));
+                    parent::__construct(
+                        app(CreateMissingNpcDataExtractorLoggingInterface::class),
+                        app(NpcRepositoryInterface::class),
+                        app(NpcDungeonRepositoryInterface::class),
+                    );
                 }
 
                 #[\Override]
@@ -444,7 +455,17 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                  */
                 public function __construct(private readonly ArrayObject $calls)
                 {
-                    parent::__construct(app(SpellDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class), app(SpellRepositorySwooleInterface::class));
+                    parent::__construct(
+                        app(SpellDataExtractorLoggingInterface::class),
+                        app(CombatLogActivityEventServiceInterface::class),
+                        app(SpellRepositorySwooleInterface::class),
+                        app(SpellRepositoryInterface::class),
+                        app(SpellDungeonRepositoryInterface::class),
+                        app(NpcRepositoryInterface::class),
+                        app(NpcSpellRepositoryInterface::class),
+                        app(CombatLogNpcEventRepositoryInterface::class),
+                        app(CombatLogSpellEventRepositoryInterface::class),
+                    );
                 }
 
                 #[\Override]
@@ -460,7 +481,15 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
                  */
                 public function __construct(private readonly ArrayObject $calls)
                 {
-                    parent::__construct(app(ImmunityBypassDataExtractorLoggingInterface::class), app(CombatLogActivityEventServiceInterface::class));
+                    parent::__construct(
+                        app(ImmunityBypassDataExtractorLoggingInterface::class),
+                        app(CombatLogActivityEventServiceInterface::class),
+                        app(SpellRepositoryInterface::class),
+                        app(SpellDungeonRepositoryInterface::class),
+                        app(NpcRepositoryInterface::class),
+                        app(NpcSpellRepositoryInterface::class),
+                        app(CombatLogNpcEventRepositoryInterface::class),
+                    );
                 }
 
                 #[\Override]
@@ -891,7 +920,7 @@ final class FactSetSubprocessDataExtractorTest extends PublicTestCase
         });
 
         // Act
-        $reference = new FactSetReferenceFactory($resolver)->create();
+        $reference = app(FactSetReferenceFactory::class, ['gameVersionResolver' => $resolver])->create();
 
         // Assert
         $this->assertEquals($expected['challenge_mode_id'], $reference->projectDungeonIdsByChallengeModeId);

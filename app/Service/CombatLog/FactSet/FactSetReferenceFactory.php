@@ -4,8 +4,9 @@ namespace App\Service\CombatLog\FactSet;
 
 use App\Models\Dungeon;
 use App\Models\Floor\Floor;
-use App\Models\Npc\Npc;
 use App\Models\Spell\KnownSpell;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\CombatLogDataExtractionService;
 use App\Service\CombatLog\CombatLogGameVersionResolver;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityDefinitions;
@@ -19,8 +20,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class FactSetReferenceFactory
 {
-    public function __construct(private readonly CombatLogGameVersionResolver $gameVersionResolver)
-    {
+    public function __construct(
+        private readonly CombatLogGameVersionResolver $gameVersionResolver,
+        private readonly NpcRepositoryInterface       $npcRepository,
+        private readonly FloorRepositoryInterface     $floorRepository,
+    ) {
     }
 
     public function create(): FactSetReference
@@ -44,12 +48,12 @@ class FactSetReferenceFactory
         }
 
         $encounterNpcIds = [];
-        foreach (Npc::query()->whereNotNull('encounter_id')->orderBy('id')->pluck('encounter_id', 'id') as $npcId => $encounterId) {
+        foreach ($this->npcRepository->getEncounterIdsByNpcId() as $npcId => $encounterId) {
             $encounterNpcIds[(int)$encounterId][] = (int)$npcId;
         }
 
         $uiMapIdsByDungeonId = [];
-        foreach (Floor::query()->whereNotNull('ui_map_id')->orderBy('dungeon_id')->orderBy('ui_map_id')->get(['dungeon_id', 'ui_map_id']) as $floor) {
+        foreach ($this->floorRepository->getAllWithUiMapId() as $floor) {
             $uiMapIdsByDungeonId[$floor->dungeon_id][(int)$floor->ui_map_id] = (int)$floor->ui_map_id;
         }
 

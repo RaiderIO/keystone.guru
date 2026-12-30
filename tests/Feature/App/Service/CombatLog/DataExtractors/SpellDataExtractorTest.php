@@ -19,7 +19,6 @@ use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellMissType;
 use App\Models\Spell\SpellSchool;
 use App\Repositories\Swoole\SpellRepositorySwoole;
-use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
 use App\Service\CombatLog\DataExtractors\SpellDataExtractor;
 use App\Service\CombatLog\Dtos\DataExtraction\DataExtractionCurrentDungeon;
@@ -484,11 +483,7 @@ final class SpellDataExtractorTest extends PublicTestCase
         $this->createTestSpell(['id' => self::THIRD_SPELL_ID, 'category' => SpellCategory::Unknown->translationKey()]);
         $repository = new SpellRepositorySwoole();
         $catalog    = $repository->getAllKeyedWithSpellDungeons();
-        $extractor  = new SpellDataExtractor(new SpellDataFactsPersister(
-            app(SpellDataExtractorLoggingInterface::class),
-            app(CombatLogActivityEventServiceInterface::class),
-            $repository,
-        ));
+        $extractor  = new SpellDataExtractor(app(SpellDataFactsPersister::class, ['spellRepositorySwoole' => $repository]));
 
         // Act
         $this->runExtract($extractor, [

@@ -204,6 +204,29 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
             ->keyBy('id');
     }
 
+    public function getExistingIds(array $npcIds): Collection
+    {
+        return Npc::query()
+            ->whereIn('id', $npcIds)
+            ->pluck('id');
+    }
+
+    public function findAllByIdWithNpcSpells(array $npcIds): Collection
+    {
+        return Npc::with('npcSpells')
+            ->whereIn('id', $npcIds)
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function findAllByIdWithNpcCharacteristics(array $npcIds): Collection
+    {
+        return Npc::with('npcCharacteristics')
+            ->whereIn('id', $npcIds)
+            ->get()
+            ->keyBy('id');
+    }
+
     public function findAllByIdWithNpcHealths(Collection $npcIds): Collection
     {
         return Npc::query()
@@ -211,6 +234,11 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
             ->whereIn('id', $npcIds)
             ->get()
             ->keyBy('id');
+    }
+
+    public function getEncounterIdsByNpcId(): Collection
+    {
+        return Npc::query()->whereNotNull('encounter_id')->orderBy('id')->pluck('encounter_id', 'id');
     }
 
     /**

@@ -38,6 +38,15 @@ class FloorRepository extends DatabaseRepository implements FloorRepositoryInter
             ->toBase();
     }
 
+    public function getAllWithUiMapId(): Collection
+    {
+        return Floor::query()
+            ->whereNotNull('ui_map_id')
+            ->orderBy('dungeon_id')
+            ->orderBy('ui_map_id')
+            ->get(['dungeon_id', 'ui_map_id']);
+    }
+
     public function findAllByUiMapId(int $uiMapId, int $dungeonId): Collection
     {
         if ($uiMapId === 0) {

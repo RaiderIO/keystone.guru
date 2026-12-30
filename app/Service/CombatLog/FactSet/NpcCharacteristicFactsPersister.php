@@ -5,8 +5,9 @@ namespace App\Service\CombatLog\FactSet;
 use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcCharacteristic;
 use App\Models\Spell\Spell as SpellModel;
+use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Characteristics\CharacteristicEvidenceRule;
@@ -30,6 +31,8 @@ class NpcCharacteristicFactsPersister
     public function __construct(
         private readonly NpcCharacteristicDataExtractorLoggingInterface $log,
         private readonly CombatLogActivityEventServiceInterface         $activityEventService,
+        private readonly NpcRepositoryInterface                         $npcRepository,
+        private readonly NpcCharacteristicRepositoryInterface           $npcCharacteristicRepository,
     ) {
     }
 
@@ -90,10 +93,7 @@ class NpcCharacteristicFactsPersister
         );
 
         foreach ($newNpcCharacteristics as $pending) {
-            $npcCharacteristic = NpcCharacteristic::firstOrCreate([
-                'npc_id'            => $pending['npc_id'],
-                'characteristic_id' => $pending['characteristic_id'],
-            ]);
+            $npcCharacteristic = $this->npcCharacteristicRepository->firstOrCreateLink($pending['npc_id'], $pending['characteristic_id']);
 
             if ($npcCharacteristic->wasRecentlyCreated) {
                 $this->activityEventService->recordNpcCharacteristicAdded(
@@ -143,10 +143,7 @@ class NpcCharacteristicFactsPersister
      */
     private function resolveSightings(array $sightings): array
     {
-        $npcs = Npc::with('npcCharacteristics')
-            ->whereIn('id', array_values(array_unique(array_column($sightings, 'npc_id'))))
-            ->get()
-            ->keyBy('id');
+        $npcs = $this->npcRepository->findAllByIdWithNpcCharacteristics(array_values(array_unique(array_column($sightings, 'npc_id'))));
 
         $observations          = [];
         $newNpcCharacteristics = [];

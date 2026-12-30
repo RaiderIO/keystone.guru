@@ -82,12 +82,43 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
     public function findAllById(Collection $npcIds): Collection;
 
     /**
+     * Those of the given ids that an NPC has.
+     *
+     * @param  array<int, int>      $npcIds
+     * @return Collection<int, int>
+     */
+    public function getExistingIds(array $npcIds): Collection;
+
+    /**
+     * NPCs keyed by id, with their npcSpells eager-loaded.
+     *
+     * @param  array<int, int>      $npcIds
+     * @return Collection<int, Npc>
+     */
+    public function findAllByIdWithNpcSpells(array $npcIds): Collection;
+
+    /**
+     * NPCs keyed by id, with their npcCharacteristics eager-loaded.
+     *
+     * @param  array<int, int>      $npcIds
+     * @return Collection<int, Npc>
+     */
+    public function findAllByIdWithNpcCharacteristics(array $npcIds): Collection;
+
+    /**
      * NPCs keyed by id, with their npcHealths eager-loaded.
      *
      * @param  Collection<int, int> $npcIds
      * @return Collection<int, Npc>
      */
     public function findAllByIdWithNpcHealths(Collection $npcIds): Collection;
+
+    /**
+     * NPC id => the id of the encounter it takes part in, for every NPC that has one, in order of NPC id.
+     *
+     * @return Collection<int, int>
+     */
+    public function getEncounterIdsByNpcId(): Collection;
 
     /**
      * One row per NPC for the admin NPC list, with its name and dungeon names in the given locale and its enemy

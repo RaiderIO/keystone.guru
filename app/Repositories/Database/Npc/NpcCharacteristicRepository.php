@@ -16,6 +16,14 @@ class NpcCharacteristicRepository extends DatabaseRepository implements NpcChara
         parent::__construct(NpcCharacteristic::class);
     }
 
+    public function firstOrCreateLink(int $npcId, int $characteristicId): NpcCharacteristic
+    {
+        return NpcCharacteristic::firstOrCreate([
+            'npc_id'            => $npcId,
+            'characteristic_id' => $characteristicId,
+        ]);
+    }
+
     public function countInDungeons(Collection $dungeonIds): int
     {
         return $this->inDungeons($dungeonIds)->count();
