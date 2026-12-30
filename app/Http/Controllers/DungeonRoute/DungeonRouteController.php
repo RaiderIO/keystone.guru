@@ -39,6 +39,7 @@ use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use Exception;
@@ -290,6 +291,7 @@ class DungeonRouteController extends Controller
 
     public function migrateToSeasonalType(
         ExpansionServiceInterface        $expansionService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
         DungeonRouteRepositoryInterface  $dungeonRouteRepository,
         MigrateToSeasonalTypeFormRequest $request,
         Dungeon                          $dungeon,
@@ -297,7 +299,7 @@ class DungeonRouteController extends Controller
         string                           $title,
         string                           $seasonalType,
     ): RedirectResponse {
-        $dungeonroute->migrateToSeasonalType($expansionService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
+        $dungeonroute->migrateToSeasonalType($expansionService, $seasonAffixGroupService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
         $dungeonRouteRepository->handOverToUser($dungeonroute);
 
         return redirect()->route('dungeonroute.edit', [
@@ -480,14 +482,15 @@ class DungeonRouteController extends Controller
      * @return Application|Factory|View|Response
      */
     public function embed(
-        DungeonRouteEmbedUrlFormRequest $request,
-        MapContextServiceInterface      $mapContextService,
-        RequestViewContextInterface     $requestViewContext,
-        FloorResolutionServiceInterface $floorResolutionService,
-        Dungeon                         $dungeon,
-        DungeonRoute                    $dungeonroute,
-        ?string                         $title = null,
-        string                          $floorIndex = '1',
+        DungeonRouteEmbedUrlFormRequest  $request,
+        MapContextServiceInterface       $mapContextService,
+        RequestViewContextInterface      $requestViewContext,
+        FloorResolutionServiceInterface  $floorResolutionService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        Dungeon                          $dungeon,
+        DungeonRoute                     $dungeonroute,
+        ?string                          $title = null,
+        string                           $floorIndex = '1',
     ) {
         $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
 
@@ -523,13 +526,14 @@ class DungeonRouteController extends Controller
                 'expansion',
                 'floors',
             ]),
-            'dungeonroute'   => $dungeonroute,
-            'title'          => $dungeonroute->getTitleSlug(),
-            'floor'          => $floor,
-            'mapFacadeStyle' => $mapFacadeStyle,
-            'mapContext'     => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
-            'parameters'     => $validated,
-            'embedOptions'   => [
+            'dungeonroute'           => $dungeonroute,
+            'title'                  => $dungeonroute->getTitleSlug(),
+            'floor'                  => $floor,
+            'mapFacadeStyle'         => $mapFacadeStyle,
+            'mapContext'             => $mapContextService->createMapContextDungeonRoute($dungeonroute, app(RequestViewContextInterface::class)->getMapFacadeStyle(), $requestViewContext->shouldFollowKillZonePathWalkGraph(), $requestViewContext->shouldKillZonePathAvoidAggro()),
+            'parameters'             => $validated,
+            'mostRelevantAffixGroup' => $showHeader && $showAffixes ? $seasonAffixGroupService->getMostRelevantAffixGroup($dungeonroute, $requestViewContext->getUserOrDefaultRegion()) : null,
+            'embedOptions'           => [
                 'style' => $style,
                 // Null if not set - but cast to a bool if it is ("0" or 0 both equal false, "1" or 1 both equal true
                 'pullsDefaultState' => (int)$pullsDefaultState,

@@ -56,8 +56,6 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
-use App\Service\Season\SeasonService;
-use App\Service\Season\SeasonServiceInterface;
 use Database\Factories\DungeonRoute\DungeonRouteFactory;
 use Eloquent;
 use Exception;
@@ -72,7 +70,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
@@ -1401,9 +1398,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     }
 
     public function migrateToSeasonalType(
-        ExpansionServiceInterface $expansionService,
-        GameServerRegion          $gameServerRegion,
-        string                    $seasonalType,
+        ExpansionServiceInterface        $expansionService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        GameServerRegion                 $gameServerRegion,
+        string                           $seasonalType,
     ): bool {
         // Remove all seasonal type enemies that were assigned to pulls before
         foreach ($this->killZones as $killZone) {
@@ -1436,7 +1434,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
             if ($seasonOfSeasonalType !== null) {
                 try {
-                    $currentAffixGroup = resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroupInRegion($seasonOfSeasonalType, $gameServerRegion);
+                    $currentAffixGroup = $seasonAffixGroupService->getCurrentAffixGroupInRegion($seasonOfSeasonalType, $gameServerRegion);
                 } catch (Exception) {
                     // It's okay - we can recover in the next IF
                     logger()->error('Unable to find current affixgroup for seasonal type', [
@@ -1697,39 +1695,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
 
         return $foundSeasonalAffix;
-    }
-
-    /**
-     * Returns a single affix group from the list of affix groups attached to this dungeon route and returns the most relevant
-     * one based on what the current affix is in the given region. By default, will return
-     * the first affix group.
-     *
-     * @throws Exception
-     */
-    public function getMostRelevantAffixGroup(GameServerRegion $region): ?AffixGroup
-    {
-        /** @var AffixGroup|null $result */
-        $result = null;
-
-        if ($this->dungeon->hasMappingVersionWithSeasons() && $this->affixes->isNotEmpty()) {
-            $result = $this->affixes->first();
-
-            /** @var SeasonService $seasonService */
-            $seasonService     = App::make(SeasonServiceInterface::class);
-            $currentSeason     = $seasonService->getCurrentSeason($region);
-            $currentAffixGroup = $currentSeason !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($currentSeason, $region) : null;
-
-            if ($currentAffixGroup !== null) {
-                foreach ($this->affixes as $affixGroup) {
-                    if ($affixGroup->id === $currentAffixGroup->id) {
-                        $result = $affixGroup;
-                        break;
-                    }
-                }
-            }
-        }
-
-        return $result;
     }
 
     /**

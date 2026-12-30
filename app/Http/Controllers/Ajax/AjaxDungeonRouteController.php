@@ -698,11 +698,12 @@ class AjaxDungeonRouteController extends Controller
 
     public function migrateToSeasonalType(
         ExpansionServiceInterface                        $expansionService,
+        SeasonAffixGroupServiceInterface                 $seasonAffixGroupService,
         AjaxDungeonRouteMigrateToSeasonalTypeFormRequest $request,
         DungeonRoute                                     $dungeonRoute,
         string                                           $seasonalType,
     ): Response {
-        $dungeonRoute->migrateToSeasonalType($expansionService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
+        $dungeonRoute->migrateToSeasonalType($expansionService, $seasonAffixGroupService, GameServerRegion::getUserOrDefaultRegion($request->user()), $seasonalType);
 
         return response('', Http::NO_CONTENT);
     }
