@@ -73,6 +73,13 @@ final class NpcLinkPreviewTest extends PublicTestCase
                 true,
                 "King Dazar is an elite enemy in King's Rest and Freehold. See its health, creature type and which crowd control works on it.",
             ],
+            'boss in two versions of one dungeon' => [
+                NpcClassification::NPC_CLASSIFICATION_BOSS,
+                ['Naxxramas', 'Naxxramas'],
+                [],
+                false,
+                'King Dazar is a boss in Naxxramas. See its health, creature type and how it reacts to players.',
+            ],
             'unknown classification in three dungeons with nothing recorded' => [
                 null,
                 ["King's Rest", 'Freehold', 'Tol Dagor'],

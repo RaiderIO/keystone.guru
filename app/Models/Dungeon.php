@@ -93,6 +93,31 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
     public const PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED         = 2;
     public const PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED = 3;
 
+    /** Keys of the dungeons that have no jpg under images/dungeons in the assets repository: its url is a 404. */
+    private const array KEYS_WITHOUT_LINK_PREVIEW_IMAGE = [
+        'orgrimmarhorrificvision',
+        'stormwindcityhorrificvision',
+        'auchindoun',
+        'bloodmaul_slag_mines',
+        'onyxias_lair',
+        'theargentcoliseum',
+        'theeyeofeternity',
+        'theobsidiansanctum',
+        'therubysanctum',
+        'vaultofarchavon',
+        'gruuls_lair',
+        'magtheridons_lair',
+        'onyxias_lair_classic',
+        'ruins_of_ahnqiraj_classic',
+        'kalimdor',
+        'eastern_kingdoms',
+        'the_drowned_city',
+        'kroldok_stronghold',
+        'alcaz_prison',
+        'blackmaw_hold',
+        'shapers_terrace',
+    ];
+
     /**
      * The accessors to append to the model's array form.
      *
@@ -597,9 +622,15 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
      * Link preview crawlers do not all render webp, so previews keep the jpg.
      *
      * Finds the expansion's key by its fixed id, so a page that did not load the expansion needs no query for it.
+     *
+     * @return string|null Null when the dungeon has no such image; the link preview then shows the logo.
      */
-    public function getLinkPreviewImageUrl(): string
+    public function getLinkPreviewImageUrl(): ?string
     {
+        if (in_array($this->key, self::KEYS_WITHOUT_LINK_PREVIEW_IMAGE, true)) {
+            return null;
+        }
+
         $expansionKey = array_search($this->expansion_id, Expansion::ALL, true) ?: $this->expansion->key;
 
         return ksgAssetImage(sprintf('dungeons/%s/%s.jpg', $expansionKey, $this->key));

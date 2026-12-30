@@ -70,6 +70,12 @@ final class SpellLinkPreviewTest extends PublicTestCase
                 ['King Dazar', 'Zanazal', 'Kula'],
                 sprintf("Gilded Destruction (Fire) is a spell cast by King Dazar and 2 other enemies in King's Rest and Freehold. %s", self::DETAILS),
             ],
+            'two versions of one dungeon' => [
+                $fire,
+                ['Naxxramas', 'Naxxramas'],
+                ['King Dazar'],
+                sprintf('Gilded Destruction (Fire) is a spell cast by King Dazar in Naxxramas. %s', self::DETAILS),
+            ],
             'caster without a dungeon' => [
                 $fire,
                 [],

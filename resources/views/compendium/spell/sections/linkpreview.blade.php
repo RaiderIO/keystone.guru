@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Dungeon;
 use App\Models\Npc\Npc;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
@@ -21,10 +22,12 @@ $dungeons = $spell->dungeons->isNotEmpty()
     ? $spell->dungeons
     : $npcs->flatMap(static fn(Npc $npc) => $npc->dungeons)->unique('id')->values();
 
-$dungeonNames = $dungeons->isEmpty() ? null : trans_choice('view_compendium.sections.linkpreview.dungeons', $dungeons->count(), [
-    'first'  => __($dungeons->first()->name),
-    'second' => __($dungeons->last()->name),
-    'others' => $dungeons->count() - 1,
+// Two versions of one dungeon, such as Naxxramas, share a name
+$uniqueDungeonNames = $dungeons->map(static fn(Dungeon $dungeon) => __($dungeon->name))->unique()->values();
+$dungeonNames       = $uniqueDungeonNames->isEmpty() ? null : trans_choice('view_compendium.sections.linkpreview.dungeons', $uniqueDungeonNames->count(), [
+    'first'  => $uniqueDungeonNames->first(),
+    'second' => $uniqueDungeonNames->last(),
+    'others' => $uniqueDungeonNames->count() - 1,
 ]);
 
 // Players look a spell up by the boss that casts it

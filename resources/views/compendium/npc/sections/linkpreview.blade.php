@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Dungeon;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Spell\Spell;
@@ -11,6 +12,9 @@ use App\Models\Spell\Spell;
 $name     = __($npc->name);
 $dungeons = $npc->dungeons;
 
+// Two versions of one dungeon, such as Naxxramas, share a name
+$dungeonNames = $dungeons->map(static fn(Dungeon $dungeon) => __($dungeon->name))->unique()->values();
+
 $intro = $dungeons->isEmpty()
     ? __('view_compendium.npc.sections.linkpreview.no_dungeon', ['name' => $name])
     : __(sprintf(
@@ -18,10 +22,10 @@ $intro = $dungeons->isEmpty()
         $npc->classification->key ?? NpcClassification::NPC_CLASSIFICATION_NORMAL,
     ), [
         'name'     => $name,
-        'dungeons' => trans_choice('view_compendium.sections.linkpreview.dungeons', $dungeons->count(), [
-            'first'  => __($dungeons->first()->name),
-            'second' => __($dungeons->last()->name),
-            'others' => $dungeons->count() - 1,
+        'dungeons' => trans_choice('view_compendium.sections.linkpreview.dungeons', $dungeonNames->count(), [
+            'first'  => $dungeonNames->first(),
+            'second' => $dungeonNames->last(),
+            'others' => $dungeonNames->count() - 1,
         ]),
     ]);
 
