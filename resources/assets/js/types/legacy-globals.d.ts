@@ -2110,6 +2110,7 @@ declare global {
     var showConfirmYesCancel: typeof inlineLayoutsApp.showConfirmYesCancel;
     var showConfirmFinished: typeof inlineLayoutsApp.showConfirmFinished;
     var showSuccessNotification: typeof inlineLayoutsApp.showSuccessNotification;
+    var showUndoableNotification: typeof inlineLayoutsApp.showUndoableNotification;
     var showInfoNotification: typeof inlineLayoutsApp.showInfoNotification;
     var mdtExportAjaxErrorFn: typeof inlineLayoutsApp.mdtExportAjaxErrorFn;
     var showWarningNotification: typeof inlineLayoutsApp.showWarningNotification;

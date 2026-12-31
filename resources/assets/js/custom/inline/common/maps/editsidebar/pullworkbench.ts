@@ -4,6 +4,7 @@ import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
 import {MapObjectGroup} from '../../../../mapobjectgroups/mapobjectgroup.ts';
 import {MapObject} from '../../../../models/mapobject.ts';
 import {Signalable} from '../../../../signalable.ts';
+import {PullUndo} from './pullundo.ts';
 import type PickrModule from '@simonwep/pickr';
 
 /** The windows that edit the open pull */
@@ -16,6 +17,8 @@ export class PullWorkBench extends Signalable {
     declare colorPicker: PickrModule | null;
     /** Set by activate(), which only runs on a page that edits a route */
     declare $workbench: JQuery;
+    /** Set by activate(): the sidebar has no map before that */
+    declare pullUndo: PullUndo;
 
     constructor(killZonesSidebar: CommonMapsKillZonesSidebar) {
         super();
@@ -33,6 +36,8 @@ export class PullWorkBench extends Signalable {
         this.$workbench = $('#pull_sidebar_workbench');
 
         this.colorPicker = this._initColorPicker();
+        this.pullUndo = new PullUndo(this.killZonesSidebar.map);
+        this.pullUndo.activate();
 
         // If we finished adding a killzone (kill area) we refresh the workbench to update tooltips
         getState().getDungeonMap().register(DungeonMap.SIGNALS.MAP_MAPSTATECHANGED, this, function (mapStateChangedEvent) {
@@ -383,9 +388,9 @@ export class PullWorkBench extends Signalable {
             return;
         }
 
-        killZone.register(MapObject.SIGNALS.DELETE_SUCCESS, this, () => {
-            showSuccessNotification(lang.get('js.object.deleted'));
-        });
+        // Deleting takes its enemies away
+        let offerRestore = this.pullUndo.prepareRestore(killZone);
+        killZone.register(MapObject.SIGNALS.DELETE_SUCCESS, this, offerRestore);
         killZone.register(MapObject.SIGNALS.DELETE_ERROR, this, () => {
             killZone.unregister([MapObject.SIGNALS.DELETE_SUCCESS, MapObject.SIGNALS.DELETE_ERROR], this);
 

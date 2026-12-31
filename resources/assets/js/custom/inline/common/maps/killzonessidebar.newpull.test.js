@@ -82,7 +82,7 @@ describe('CommonMapsKillZonesSidebar._addKillZone', () => {
         const edited                                 = pickEdited(newPull, otherPull);
         killZoneMapObjectGroup.findKillZoneByIndex   = () => null;
         map.getMapState = () => edited === null ? null : new EditKillZoneEnemySelection(map, edited);
-        Object.assign(sidebar, {options: {}, rowElements: [], _newPullKillZone: newPull});
+        Object.assign(sidebar, {options: {}, rowElements: [], _newPullKillZone: newPull, _applyPullOrder: () => {}});
 
         // Act
         sidebar._addKillZone(newPull);
@@ -90,5 +90,38 @@ describe('CommonMapsKillZonesSidebar._addKillZone', () => {
         // Assert
         expect(sidebar.rowElements).toHaveLength(1);
         expect(RowElementKillZone.prototype.select).toHaveBeenCalledTimes(selections);
+    });
+
+    test('_addKillZone_givenTheNewPullComesFirst_putsItsRowFirstBeforeSelectingIt', () => {
+        // Arrange
+        const jQuery         = require('jquery');
+        const makeRow        = (id) => jQuery(`<div class="map_killzonessidebar_killzone" data-id="${id}"></div>`);
+        const shownIds       = () => jQuery('#killzones_container').children().toArray().map((row) => Number(row.dataset.id));
+        const [first, second] = [[9, 1], [5, 2]].map(([id, index]) => Object.assign(Object.create(KillZone.prototype), new Signalable(), {id, index}));
+        const {sidebar, map, killZoneMapObjectGroup} = arrangeSidebar(null);
+        let shownAtSelect = null;
+        document.body.innerHTML = '<div id="killzones_container"></div>';
+        jQuery('#killzones_container').append(makeRow(5));
+        vi.stubGlobal('_', require('lodash'));
+        globalThis.$ = jQuery;
+        RowElementKillZone.prototype.render.mockImplementation(($container) => $container.append(makeRow(9)));
+        RowElementKillZone.prototype.select.mockImplementation(() => (shownAtSelect = shownIds()));
+        Object.assign(killZoneMapObjectGroup, {objects: {first, second}, findKillZoneByIndex: () => null});
+        map.getMapState = () => null;
+        Object.assign(sidebar, {
+            options:               {killZonesContainerSelector: '#killzones_container'},
+            rowElements:           [],
+            _newPullKillZone:      first,
+            _dragStartOrder:       null,
+            _updatePullTexts:      vi.fn(),
+            _rebuildFloorSwitches: vi.fn(),
+        });
+
+        // Act
+        sidebar._addKillZone(first);
+
+        // Assert
+        expect(shownAtSelect).toEqual([9, 5]);
+        vi.unstubAllGlobals();
     });
 });

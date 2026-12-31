@@ -385,6 +385,24 @@ export function showInfoNotification(text: string, opts: Noty.Options = {}) {
 }
 
 /**
+ * Shows a success notification with a button that undoes what it reports.
+ * @param text The text to display, as HTML.
+ * @param undo Returns whether it was done; the notification stays for another try when it was not.
+ */
+export function showUndoableNotification(text: string, undo: () => boolean) {
+    showSuccessNotification(text, {
+        timeout: 8000,
+        buttons: [
+            Noty.button(lang.get('js.undo'), 'btn btn-sm btn-light notification_undo', function (noty: Noty) {
+                if (undo()) {
+                    noty.close();
+                }
+            }),
+        ],
+    });
+}
+
+/**
  * Error handler for the MDT export requests. Their url carries a signature minted when the page was
  * rendered (#4538), so the one failure a user can actually act on is an expired one - which the
  * generic 403 message ('you are not authorized') would send them looking in entirely the wrong place.
