@@ -81,7 +81,7 @@ use Illuminate\Support\Collection;
         'sourceTeam' => $team,
         'lockedGameVersion' => $currentUserGameVersion,
         'max' => TeamAddRoutesFormRequest::MAX_ROUTES_PER_REQUEST,
-        'actionUrl' => sprintf('/ajax/team/%s/route', $team->public_key),
+        'actionUrl' => route('ajax.team.route.create.bulk', ['team' => $team->public_key]),
         'openButtonSelector' => '#add_route_btn, .team_routes_add_first',
     ])
 @endif

@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {ThumbnailRefresh} from '../../dungeonroute/discover/thumbnailrefresh.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import {defaultAjaxErrorFn, guardedAjaxClick, refreshTooltips, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
@@ -180,7 +181,7 @@ export class TeamEditTabsOverview extends InlineCode {
         }
         $root.attr('aria-busy', 'true');
 
-        let request = $.ajax({
+        let request = ajaxRequest<string>({
             type: 'GET',
             url: this.options.overviewUrl + search,
             dataType: 'html',
@@ -198,11 +199,10 @@ export class TeamEditTabsOverview extends InlineCode {
                     onShown();
                 }
             },
-            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+            error: () => {
                 if (choice !== null) {
                     markChoice(previousChoice, choice);
                 }
-                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
             },
             complete: () => {
                 // An aborted request has a newer one in its place

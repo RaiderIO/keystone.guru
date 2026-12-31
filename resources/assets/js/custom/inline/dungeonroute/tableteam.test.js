@@ -28,6 +28,7 @@ describe('DungeonRouteTableTeam._removeFromThisTeam', () => {
         return {
             getTableView: () => ({getTeamPublicKey: () => teamPublicKey}),
             redrawKeepingPage: vi.fn(),
+            options: {removeFromTeamUrl: '/ajax/team/:teamPublicKey/route/:publicKey'},
         };
     }
 

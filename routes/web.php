@@ -934,7 +934,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             });
 
             Route::middleware('throttle:create-dungeonroute')->group(static function () {
-                Route::post('/clone/team/{team}', [AjaxDungeonRouteController::class, 'cloneToTeam']);
+                Route::post('/clone/team/{team}', [AjaxDungeonRouteController::class, 'cloneToTeam'])->name('ajax.dungeonroute.clone.team');
                 Route::post('/continue', [AjaxDungeonRouteController::class, 'continueInNewerSeason'])->name('ajax.dungeonroute.continue');
             });
 
@@ -961,7 +961,7 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
                     Route::put('/scheduledPublish', [AjaxDungeonRouteController::class, 'storeScheduledPublish'])->name('api.dungeonroute.scheduledpublish.store');
                     Route::delete('/scheduledPublish', [AjaxDungeonRouteController::class, 'destroyScheduledPublish'])->name('api.dungeonroute.scheduledpublish.destroy');
 
-                    Route::post('/migrate/{seasonalType}', [AjaxDungeonRouteController::class, 'migrateToSeasonalType']);
+                    Route::post('/migrate/{seasonalType}', [AjaxDungeonRouteController::class, 'migrateToSeasonalType'])->name('ajax.dungeonroute.migrate');
                 });
 
                 Route::delete('/', [AjaxDungeonRouteController::class, 'delete'])->name('api.dungeonroute.delete');
@@ -983,15 +983,15 @@ Route::middleware(['viewcachebuster', 'language', 'debugbarmessagelogger', 'read
             });
             // Teams
             Route::prefix('team/{team}')->group(static function () {
-                Route::put('/changerole', [AjaxTeamController::class, 'changeRole']);
-                Route::post('/route', [AjaxTeamController::class, 'addRoutes']);
+                Route::put('/changerole', [AjaxTeamController::class, 'changeRole'])->name('ajax.team.changerole');
+                Route::post('/route', [AjaxTeamController::class, 'addRoutes'])->name('ajax.team.route.create.bulk');
                 Route::post('/route/{dungeonroute}', [AjaxTeamController::class, 'addRoute']);
-                Route::delete('/member/{user}', [AjaxTeamController::class, 'removeMember']);
+                Route::delete('/member/{user}', [AjaxTeamController::class, 'removeMember'])->name('ajax.team.member.delete');
                 Route::get('/member/{user}/removalimpact', [AjaxTeamController::class, 'removalImpact'])->name('ajax.team.member.removalimpact');
-                Route::delete('/route/{dungeonroute}', [AjaxTeamController::class, 'removeRoute']);
-                Route::post('/refreshlink', [AjaxTeamController::class, 'refreshInviteLink'])->can('refresh-invite-link', 'team');
+                Route::delete('/route/{dungeonroute}', [AjaxTeamController::class, 'removeRoute'])->name('ajax.team.route.delete');
+                Route::post('/refreshlink', [AjaxTeamController::class, 'refreshInviteLink'])->can('refresh-invite-link', 'team')->name('ajax.team.refreshlink');
                 // Ad-free giveaway
-                Route::post('/member/{user}/adfree', [AjaxTeamController::class, 'addAdFreeGiveaway']);
+                Route::post('/member/{user}/adfree', [AjaxTeamController::class, 'addAdFreeGiveaway'])->name('ajax.team.member.adfree.create');
                 Route::delete('/member/{user}/adfree', [AjaxTeamController::class, 'removeAdFreeGiveaway']);
                 Route::get('/overview', [AjaxTeamOverviewController::class, 'view'])->name('ajax.team.overview');
                 Route::get('/runsheet', [AjaxTeamRunSheetController::class, 'view'])->name('ajax.team.runsheet');

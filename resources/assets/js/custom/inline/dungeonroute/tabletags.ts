@@ -118,7 +118,7 @@ export class DungeonRouteTableTagsHandler {
 
         ajaxRequest<DungeonRouteTableTag>({
             type: 'POST',
-            url: `/ajax/tag`,
+            url: this._dungeonrouteTable.options.createTagUrl,
             dataType: 'json',
             data: {
                 context: this._dungeonrouteTable.options.teamPublicKey ?? this._dungeonrouteTable.options.currentUserPublicKey,
@@ -149,7 +149,7 @@ export class DungeonRouteTableTagsHandler {
 
         ajaxRequest({
             type: 'POST',
-            url: `/ajax/tag/${id}`,
+            url: this._dungeonrouteTable.options.deleteTagUrl.replace(':id', `${id}`),
             dataType: 'json',
             data: {
                 _method: 'DELETE',

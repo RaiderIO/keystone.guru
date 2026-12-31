@@ -19,10 +19,6 @@ export const AJAX_CALL_EXEMPTIONS = new Set([
     'resources/assets/js/custom/inline/common/maps/editsidebar/settingstabmap.ts',
     'resources/assets/js/custom/inline/common/maps/map.ts',
     'resources/assets/js/custom/inline/common/modal/mdtimportoverwrite.ts',
-    'resources/assets/js/custom/inline/dungeonroute/table.ts',
-    'resources/assets/js/custom/inline/team/edit.ts',
-    'resources/assets/js/custom/inline/team/edittabs/lineups.ts',
-    'resources/assets/js/custom/inline/team/edittabs/overview.ts',
     'resources/assets/js/custom/inline/team/edittabs/runsheet.ts',
     'resources/views/admin/tools/npc/managespellvisibility.blade.php',
 ]);
@@ -51,13 +47,8 @@ export const AJAX_URL_EXEMPTIONS = new Set([
     'resources/assets/js/custom/inline/common/maps/map.ts',
     'resources/assets/js/custom/inline/common/tag/tagmanager.ts',
     'resources/assets/js/custom/inline/dungeonroute/discover/thumbnailrefresh.ts',
-    'resources/assets/js/custom/inline/dungeonroute/table.ts',
-    'resources/assets/js/custom/inline/dungeonroute/tabletags.ts',
-    'resources/assets/js/custom/inline/dungeonroute/tableteam.ts',
     'resources/assets/js/custom/inline/profile/edit.ts',
-    'resources/assets/js/custom/inline/team/edit.ts',
     'resources/views/admin/tools/npc/managespellvisibility.blade.php',
-    'resources/views/team/edittabs/routes.blade.php',
 ]);
 
 const AJAX_CALL = /\$\.ajax\s*\(/g;

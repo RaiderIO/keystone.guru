@@ -96,7 +96,7 @@ describe('TeamEdit route picker host', () => {
      */
     function buildContext() {
         return Object.assign(Object.create(TeamEdit.prototype), {
-            options: {teamPublicKey: 'team123', dungeonrouteFilterSelector: '#dungeonroute_filter', overviewInlineId: 'overview', runSheetInlineId: 'runsheet'},
+            options: {removeRouteUrl: '/ajax/team/team123/route/:publicKey', dungeonrouteFilterSelector: '#dungeonroute_filter', overviewInlineId: 'overview', runSheetInlineId: 'runsheet'},
             _routePicker: {setExistingPublicKeys: vi.fn(), reload: vi.fn()},
         });
     }
@@ -316,7 +316,7 @@ describe('TeamEdit destructive confirms', () => {
      */
     function buildContext(members) {
         return Object.assign(Object.create(TeamEdit.prototype), {
-            options: {data: members, teamPublicKey: 'team123'},
+            options: {data: members, removalImpactUrl: '/ajax/team/team123/member/:id/removalimpact'},
             _removeUserFromTeam: vi.fn(),
         });
     }
@@ -587,7 +587,11 @@ describe('TeamEdit members table', () => {
     function buildContext(options = {}) {
         return Object.assign(Object.create(TeamEdit.prototype), {
             options: {
-                teamPublicKey: 'team123',
+                changeRoleUrl: '/ajax/team/team123/changerole',
+                removeMemberUrl: '/ajax/team/team123/member/:id',
+                adFreeGiveawayUrl: '/ajax/team/team123/member/:id/adfree',
+                refreshInviteLinkUrl: '/ajax/team/team123/refreshlink',
+                inviteLinkInputSelector: '#invite_link',
                 teamMembersTableSelector: '#team_members_table',
                 currentUserName: 'Oda',
                 data: [{user_id: 1, name: 'Oda', role: 'moderator'}, {user_id: 2, name: 'Pim', role: 'member'}],
@@ -678,12 +682,13 @@ describe('TeamEdit members table', () => {
         const context = buildContext({currentUserId: 1, memberCountSelector: '#member_count'});
         context.refreshTeamMembersTable = vi.fn();
         context._refreshRoutesTable = vi.fn();
-        vi.spyOn(jQuery, 'ajax').mockImplementation(options => options.success());
+        const ajax = vi.spyOn(jQuery, 'ajax').mockImplementation(options => options.success());
 
         // Act
         TeamEdit.prototype._removeUserFromTeam.call(context, 2);
 
         // Assert
+        expect(ajax.mock.calls[0][0]).toMatchObject({type: 'POST', url: '/ajax/team/team123/member/2', data: {_method: 'DELETE'}});
         expect(context.options.data.map(member => member.user_id)).toEqual([1]);
         expect(context._refreshRoutesTable).toHaveBeenCalledTimes(1);
     });
@@ -738,13 +743,30 @@ describe('TeamEdit members table', () => {
         expect(draw).toHaveBeenCalledExactlyOnceWith(false);
     });
 
+    it('refreshInviteLink_givenANewLink_showsIt', () => {
+        // Arrange
+        document.body.innerHTML = '<input id="invite_link" value="old">';
+        const ajax = vi.spyOn(jQuery, 'ajax').mockImplementation(settings => settings.success({new_invite_link: 'new'}));
+
+        // Act
+        TeamEdit.prototype.refreshInviteLink.call(buildContext());
+
+        // Assert
+        expect(ajax.mock.calls[0][0]).toMatchObject({type: 'POST', url: '/ajax/team/team123/refreshlink'});
+        expect(document.querySelector('#invite_link').value).toBe('new');
+        expect(shownTexts(notifications, 'info')).toEqual(['js.invite_link_refreshed']);
+    });
+
     it.each([
         [true, 'js.ad_free_giveaway_add_failed'],
         [false, 'js.ad_free_giveaway_remove_failed'],
     ])('_grantAdFreeGiveaway_givenTheRequestFails_showsAnError (add: %s)', (add, expectedText) => {
         // Arrange - the settings run through jQuery itself, which only calls the callbacks it knows
+        let openedUrl;
         class FailingXhr {
-            open() {}
+            open(type, url) {
+                openedUrl = url;
+            }
 
             setRequestHeader() {}
 
@@ -770,6 +792,7 @@ describe('TeamEdit members table', () => {
             TeamEdit.prototype._grantAdFreeGiveaway.call(buildContext(), 2, add, trigger);
 
             // Assert
+            expect(openedUrl).toBe('/ajax/team/team123/member/2/adfree');
             expect(shownTexts(notifications, 'error')).toEqual([expectedText]);
         } finally {
             jQuery.ajaxSettings.xhr = previousXhr;

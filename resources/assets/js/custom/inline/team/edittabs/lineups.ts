@@ -1,5 +1,6 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
-import {defaultAjaxErrorFn, showConfirmYesCancel, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
+import {showConfirmYesCancel, showErrorNotification, showSuccessNotification} from '../../layouts/app.ts';
 import {type Lineup, type LineupClass, LineupDialog, type LineupMember, type LineupRoutesSource} from './lineupdialog.ts';
 import type {TeamEditTabsOverview} from './overview.ts';
 
@@ -73,7 +74,7 @@ export class TeamEditTabsLineups extends InlineCode {
     reload(onShown: () => void = () => {}) {
         let moveCount = this._moveCount;
 
-        $.ajax({
+        ajaxRequest<string>({
             type: 'GET',
             url: this.options.lineupUrl,
             dataType: 'html',
@@ -95,7 +96,6 @@ export class TeamEditTabsLineups extends InlineCode {
                 }
                 onShown();
             },
-            error: defaultAjaxErrorFn,
         });
     }
 
@@ -223,7 +223,7 @@ export class TeamEditTabsLineups extends InlineCode {
      * @private
      */
     _delete(lineup: Lineup) {
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `${this.options.lineupUrl}/${lineup.id}`,
             dataType: 'json',
@@ -232,14 +232,12 @@ export class TeamEditTabsLineups extends InlineCode {
                 showSuccessNotification(lang.get('js.team_lineup_deleted'));
                 this.reload(() => this._focus(''));
             },
-            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+            notifyError: xhr => xhr.status !== 404,
+            error: xhr => {
                 if (xhr.status === 404) {
                     showErrorNotification(lang.get('js.team_lineup_gone'));
                     this.reload();
-                    return;
                 }
-
-                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
             },
         });
     }
@@ -289,14 +287,13 @@ export class TeamEditTabsLineups extends InlineCode {
         this._isOrderChanged = false;
 
         let isFailed = false;
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `${this.options.lineupUrl}/order`,
             dataType: 'json',
             data: {_method: 'PUT', lineups: this._getItems().map(item => this._getLineup(item).id)},
-            error: (xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) => {
+            error: () => {
                 isFailed = true;
-                defaultAjaxErrorFn(xhr, textStatus, errorThrown);
             },
             complete: () => {
                 this._isOrdering = false;

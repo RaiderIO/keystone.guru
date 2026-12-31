@@ -1,4 +1,5 @@
 import type {Api, ColumnOptions} from 'datatables.net';
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {isColorDark} from '../../colorutil.ts';
 import {AFFIX_ENCRYPTED, AFFIX_SHROUDED, EXPANSION_SHADOWLANDS, METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED, METRIC_TAG_MDT_COPY_VIEW, cookieDefaultAttributes} from '../../constants.ts';
 import {abbreviateNumber, getHandlebarsDefaultVariables} from '../../util.ts';
@@ -33,6 +34,20 @@ export interface DungeonRouteTableOptions {
     showAddToCollection: boolean;
     /** The route picker drawer deleting several routes at once, null when the view has none. */
     massDeletePickerSelector: string | null;
+    listUrl: string;
+    /** With :publicKey in place of the route's public key, as are the urls below that act on one route. */
+    deleteUrl: string;
+    publishedStateUrl: string;
+    scheduledPublishUrl: string;
+    /** Also with :teamPublicKey, as is removeFromTeamUrl. */
+    cloneToTeamUrl: string;
+    removeFromTeamUrl: string;
+    /** Also with :seasonalType. */
+    migrateUrl: string;
+    continueUrl: string;
+    createTagUrl: string;
+    /** With :id in place of the tag's id. */
+    deleteTagUrl: string;
 }
 
 export interface DungeonRouteTableTag {
@@ -266,7 +281,7 @@ export class DungeonRouteTable extends InlineCode {
             'responsive': true,
             'searching': false,
             'ajax': {
-                'url': '/ajax/routes',
+                'url': this.options.listUrl,
                 'data': function (d: Record<string, any>) {
                     // .val() on a zero-element jQuery collection (e.g. a select that doesn't exist
                     // for this table's view) returns undefined, which would otherwise be serialized
@@ -340,9 +355,9 @@ export class DungeonRouteTable extends InlineCode {
                 let $form     = $(this).closest('.scheduled-publish-form');
                 let publicKey = $form.data('public-key');
 
-                $.ajax({
+                ajaxRequest({
                     type: 'PUT',
-                    url: `/ajax/${publicKey}/scheduledPublish`,
+                    url: self.options.scheduledPublishUrl.replace(':publicKey', publicKey),
                     data: self._getScheduledPublish($form),
                     dataType: 'json',
                     success: function () {
@@ -356,9 +371,9 @@ export class DungeonRouteTable extends InlineCode {
                 let $form     = $(this).closest('.scheduled-publish-form');
                 let publicKey = $form.data('public-key');
 
-                $.ajax({
+                ajaxRequest({
                     type: 'DELETE',
-                    url: `/ajax/${publicKey}/scheduledPublish`,
+                    url: self.options.scheduledPublishUrl.replace(':publicKey', publicKey),
                     dataType: 'json',
                     success: function () {
                         showSuccessNotification(lang.get('js.scheduled_publish_cleared'));
@@ -811,9 +826,9 @@ export class DungeonRouteTable extends InlineCode {
     _changePublishState(publicKey: string, value: string) {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: `/ajax/${publicKey}/publishedState`,
+            url: this.options.publishedStateUrl.replace(':publicKey', publicKey),
             data: {
                 published_state: value
             },
@@ -835,9 +850,9 @@ export class DungeonRouteTable extends InlineCode {
         showConfirmYesCancel(lang.get('js.route_delete_confirm'), function () {
             let publicKey = $(clickEvent.target).data('publickey');
 
-            $.ajax({
+            ajaxRequest({
                 type: 'DELETE',
-                url: `/ajax/${publicKey}`,
+                url: self.options.deleteUrl.replace(':publicKey', publicKey),
                 dataType: 'json',
                 success: function (json) {
                     showSuccessNotification(lang.get('js.route_delete_successful'));
@@ -895,9 +910,9 @@ export class DungeonRouteTable extends InlineCode {
                 return;
             }
 
-            $.ajax({
+            ajaxRequest({
                 type: 'POST',
-                url: `/ajax/${publicKey}/clone/team/${targetTeam}`,
+                url: self.options.cloneToTeamUrl.replace(':publicKey', publicKey).replace(':teamPublicKey', `${targetTeam}`),
                 dataType: 'json',
                 success: function (json) {
                     showSuccessNotification(lang.get('js.route_clone_successful'));
@@ -931,9 +946,9 @@ export class DungeonRouteTable extends InlineCode {
         let publicKey = $(clickEvent.target).data('publickey');
 
         showConfirmYesCancel(lang.get(`js.route_migration_to_${affixName}_confirm_warning`), function () {
-            $.ajax({
+            ajaxRequest({
                 type: 'POST',
-                url: `/ajax/${publicKey}/migrate/${affixName}`,
+                url: self.options.migrateUrl.replace(':publicKey', publicKey).replace(':seasonalType', affixName),
                 dataType: 'json',
                 success: function (json) {
                     showSuccessNotification(lang.get('js.route_migration_successful'));
@@ -957,9 +972,9 @@ export class DungeonRouteTable extends InlineCode {
         let publicKey = $target.data('publickey');
 
         showConfirmYesCancel(lang.get('js.route_continue_in_season_confirm_warning', {season: $target.data('season')}), function () {
-            $.ajax({
+            ajaxRequest({
                 type: 'POST',
-                url: `/ajax/${publicKey}/continue`,
+                url: self.options.continueUrl.replace(':publicKey', publicKey),
                 dataType: 'json',
                 success: function (json) {
                     showSuccessNotification(lang.get('js.route_continue_in_season_successful'));

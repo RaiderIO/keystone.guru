@@ -260,6 +260,21 @@ describe('TeamEditTabsLineups', () => {
         expect(requests[2]).toMatchObject({type: 'GET', url: URL});
     });
 
+    it('delete_givenItFails_saysSoAndKeepsTheList', () => {
+        // Arrange
+        click('team_lineup_delete_2');
+        succeed(requests[0], list([1, 2, 3]));
+        confirmButton(0);
+
+        // Act
+        requests[1].error({status: 500, responseJSON: {message: 'Broken'}}, 'error', '');
+
+        // Assert
+        expect(shownTexts(notifications, 'error').join()).toContain('Broken');
+        expect(requests).toHaveLength(2);
+        expect(ids()).toEqual([1, 2, 3]);
+    });
+
     it('move_givenDown_storesTheOrderKeepsTheFocusAndSaysWhereItIs', () => {
         // Act
         click('team_lineup_down_1');

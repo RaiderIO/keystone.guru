@@ -97,6 +97,17 @@ if (Auth::check()) {
             'autoCompleteTags' => $autoCompleteTags,
             'showAddToCollection' => $showAddToCollection,
             'massDeletePickerSelector' => $showMassDelete ? sprintf('#%s', $massDeletePickerId) : null,
+
+            'listUrl' => route('ajax.dungeonroute.list'),
+            'deleteUrl' => route('api.dungeonroute.delete', ['dungeonRoute' => ':publicKey']),
+            'publishedStateUrl' => route('api.dungeonroute.publishedstate', ['dungeonRoute' => ':publicKey']),
+            'scheduledPublishUrl' => route('api.dungeonroute.scheduledpublish.store', ['dungeonRoute' => ':publicKey']),
+            'cloneToTeamUrl' => route('ajax.dungeonroute.clone.team', ['dungeonRoute' => ':publicKey', 'team' => ':teamPublicKey']),
+            'removeFromTeamUrl' => route('ajax.team.route.delete', ['team' => ':teamPublicKey', 'dungeonroute' => ':publicKey']),
+            'migrateUrl' => route('ajax.dungeonroute.migrate', ['dungeonRoute' => ':publicKey', 'seasonalType' => ':seasonalType']),
+            'continueUrl' => route('ajax.dungeonroute.continue', ['dungeonRoute' => ':publicKey']),
+            'createTagUrl' => route('ajax.tag.create'),
+            'deleteTagUrl' => route('ajax.tag.delete', ['tag' => ':id']),
         ],
 ])
 

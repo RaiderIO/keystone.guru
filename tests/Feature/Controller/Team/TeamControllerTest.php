@@ -271,7 +271,7 @@ final class TeamControllerTest extends PublicTestCase
         // Assert
         $response->assertOk();
         $response->assertSee('id="team_edit_route_picker"', false);
-        $response->assertSee(json_encode(sprintf('/ajax/team/%s/route', $this->team->public_key), JSON_THROW_ON_ERROR), false);
+        $response->assertSee(json_encode(route('ajax.team.route.create.bulk', ['team' => $this->team->public_key]), JSON_THROW_ON_ERROR), false);
         $response->assertSee(sprintf('"max":%d', TeamAddRoutesFormRequest::MAX_ROUTES_PER_REQUEST), false);
         $response->assertDontSee('id="view_existing_routes"', false);
     }
