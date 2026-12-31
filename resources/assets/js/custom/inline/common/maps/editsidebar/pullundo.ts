@@ -1,7 +1,9 @@
 import {showErrorNotification, showUndoableNotification} from '../../../layouts/app.ts';
 import {KillZoneMapObjectGroup} from '../../../../mapobjectgroups/killzonemapobjectgroup.ts';
+import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.ts';
 import type {Enemy} from '../../../../models/enemy.ts';
 import type {KillZone} from '../../../../models/killzone.ts';
+import type {RememberedPull} from '../../../../mapobjectgroups/killzonemapobjectgroup.ts';
 import type {SignalEvent} from '../../../../signalable.ts';
 
 /**
@@ -32,8 +34,25 @@ export class PullUndo {
 
         return () => showUndoableNotification(
             lang.get('js.pull_deleted', {index: index}),
-            () => this._getKillZoneMapObjectGroup().restorePull(rememberedPull) !== null
+            () => this._restore(rememberedPull)
         );
+    }
+
+    /**
+     * @private
+     */
+    _restore(rememberedPull: RememberedPull): boolean {
+        let killZone = this._getKillZoneMapObjectGroup().restorePull(rememberedPull);
+        if (killZone === null) {
+            return false;
+        }
+
+        // Selected like any new pull, unless the user is busy with something else by now
+        if (this.map.getMapState() === null) {
+            this.map.setMapState(new EditKillZoneEnemySelection(this.map, killZone));
+        }
+
+        return true;
     }
 
     /**

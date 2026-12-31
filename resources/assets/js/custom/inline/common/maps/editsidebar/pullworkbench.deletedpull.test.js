@@ -8,6 +8,7 @@ import {MapContext} from '../../../../mapcontext/mapcontext.ts';
 import {DrawControls} from '../../../../mapcontrols/drawcontrols.ts';
 import {KillZoneMapObjectGroup} from '../../../../mapobjectgroups/killzonemapobjectgroup.ts';
 import {AddKillZoneMapState} from '../../../../mapstate/addkillzonemapstate.ts';
+import {EditKillZoneEnemySelection} from '../../../../mapstate/enemyselection/editkillzoneenemyselection.ts';
 import {KillZone} from '../../../../models/killzone.ts';
 import {Signalable} from '../../../../signalable.ts';
 import {StateManager} from '../../../../statemanager.ts';
@@ -423,6 +424,34 @@ describe('PullWorkBench with a deleted pull', () => {
         // Assert
         expect(restored).toHaveBeenCalledOnce();
         expect(restored.mock.calls[0][0].enemies).toEqual([7]);
+    });
+
+    test('undo_givenNothingIsSelected_selectsTheRestoredPull', () => {
+        // Arrange
+        deletePull(2);
+        const stateBefore = map.getMapState();
+
+        // Act
+        clickUndo();
+
+        // Assert
+        expect(stateBefore).toBeNull();
+        expect(map.getMapState()).toBeInstanceOf(EditKillZoneEnemySelection);
+        expect(map.getMapState().getMapObject().id).toBe(-1);
+    });
+
+    test('undo_givenAnotherPullIsSelected_keepsThatSelection', () => {
+        // Arrange
+        deletePull(2);
+        const selection = new EditKillZoneEnemySelection(map, group.findMapObjectById(3));
+        map.setMapState(selection);
+
+        // Act
+        clickUndo();
+
+        // Assert
+        expect(pullOrder()).toEqual([1, -1, 3]);
+        expect(map.getMapState()).toBe(selection);
     });
 
     test('undo_givenAnotherNewPullIsStillBeingSaved_keepsTheMessageForAnotherTry', () => {

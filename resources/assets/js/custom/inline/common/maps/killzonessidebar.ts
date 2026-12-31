@@ -176,6 +176,8 @@ export class CommonMapsKillZonesSidebar extends InlineCode {
             // By now the user may be editing another pull, whose row is selected
             let mapState = this.map.getMapState();
             if (!(mapState instanceof EnemySelection) || mapState.getMapObject() === killZone) {
+                // Selecting scrolls to the row, and a pull that comes first was added at the end of the list
+                this._applyPullOrder();
                 rowElementKillZone.select(true);
             }
 
