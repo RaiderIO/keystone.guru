@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../ajaxrequest.ts';
 import {pickHexFromHandlers} from '../colorutil.ts';
 import {MAP_OBJECT_GROUP_KILLZONE, c} from '../constants.ts';
 import {ChainedPulls} from '../killzonevisuals/chainedpulls.ts';
@@ -6,6 +7,15 @@ import {MapObjectGroup} from './mapobjectgroup.ts';
 import type {SignalEvent} from '../signalable.ts';
 import type {KillZonePathSegment} from './killzonepathmapobjectgroup.ts';
 import type {EchoMessageUser, RemoteMapObject} from './mapobjectgroup.ts';
+
+interface MassSaveResponse {
+    enemy_forces: number;
+    /** Null for a pull the server does not have. */
+    killzone_ids?: (number | null)[];
+    killzone_order_revisions?: (number | null)[];
+    /** Only when the order changed. */
+    killzone_paths?: KillZonePathSegment[];
+}
 
 export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
     static SIGNALS = Object.freeze({
@@ -426,7 +436,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
             replaced.filter(killZone => !killZone._deleted).forEach(killZone => killZone.setSynced(true));
         };
 
-        $.ajax({
+        ajaxRequest<MassSaveResponse>({
             type: 'PUT',
             url: `/ajax/${getState().getMapContext().getPublicKey()}/${MAP_OBJECT_GROUP_KILLZONE}/mass`,
             dataType: 'json',
@@ -464,7 +474,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
                 // A new order runs the lines between other pulls. Lines to a deleted pull are older than the ones its
                 // delete has already drawn
-                let killZonePaths: KillZonePathSegment[] | undefined = json.killzone_paths;
+                let killZonePaths = json.killzone_paths;
                 if (killZonePaths !== undefined &&
                     !killZonePaths.some(path => !Array.isArray(path) && deletedIds.includes(path.to_kill_zone_id!))) {
                     self.manager.getKillZonePathMapObjectGroup()?.refresh(killZonePaths);
@@ -549,7 +559,7 @@ export class KillZoneMapObjectGroup extends MapObjectGroup<KillZone> {
 
         let self = this;
 
-        $.ajax({
+        ajaxRequest<Record<string, any>>({
             type: 'POST',
             url: `/ajax/${getState().getMapContext().getPublicKey()}/${MAP_OBJECT_GROUP_KILLZONE}`,
             dataType: 'json',

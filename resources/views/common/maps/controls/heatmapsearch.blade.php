@@ -102,6 +102,7 @@ $selectableSpellsByCategory = $selectableSpellsByCategory->mapWithKeys(static fn
     'hideOnMove' => $hideOnMove,
     'currentFiltersSelector' => '#heatmap_search_options_current_filters',
     'loaderSelector' => '#heatmap_search_loader',
+    'searchUrl' => route('ajax.heatmap.data'),
 
     // If the sidebar is hidden from view, ignore all UI options and just show the map
     'passThroughEverything' => !$showSidebar,

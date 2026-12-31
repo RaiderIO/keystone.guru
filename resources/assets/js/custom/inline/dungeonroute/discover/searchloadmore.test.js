@@ -11,7 +11,7 @@ globalThis.$ = globalThis.jQuery = require('jquery');
  */
 function buildLoadMore(dungeon, seasonId = null) {
     return new DungeonRouteDiscoverSearchLoadMore('dungeonroute/discover/searchloadmore', 'dungeonroute/discover/searchloadmore', {
-        category: 'new',
+        searchUrl: '/ajax/search/new',
         gameVersion: {id: 1},
         dungeon: dungeon,
         routeContainerListSelector: '#category_route_list',

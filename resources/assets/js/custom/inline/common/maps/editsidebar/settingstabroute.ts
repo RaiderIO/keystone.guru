@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../../ajaxrequest.ts';
 import {c} from '../../../../constants.ts';
 import {VanityKeyField} from '../../../../vanitykeyfield.ts';
 import {KeyLevelHandler} from '../../dungeonroute/handlers/keylevelhandler.ts';
@@ -9,6 +10,13 @@ export interface RouteParty {
     class: string[];
     specialization: string[];
     race: string[];
+}
+
+interface SavedRouteSettings {
+    public_key: string;
+    vanity_key: string | null;
+    title: string;
+    description: string;
 }
 
 export interface SettingsTabRouteOptions {
@@ -33,6 +41,7 @@ export interface SettingsTabRouteOptions {
     undoPartySelector: string;
     saveSelector: string;
     savingSelector: string;
+    saveUrl: string;
 }
 
 export class SettingsTabRoute extends SettingsTab {
@@ -167,14 +176,14 @@ export class SettingsTabRoute extends SettingsTab {
         // clears the setting
         data = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== undefined && value !== null));
 
-        $.ajax({
+        ajaxRequest<SavedRouteSettings>({
             type: 'POST',
-            url: `/ajax/${getState().getMapContext().getPublicKey()}`,
+            url: this.options.saveUrl,
             dataType: 'json',
             data: data,
-            beforeSend: () => {
-                $(this.options.saveSelector).hide();
-                $(this.options.savingSelector).show();
+            loading: {
+                hide: this.options.saveSelector,
+                show: this.options.savingSelector,
             },
             success: (json) => {
                 showSuccessNotification(lang.get('js.settings_saved'));
@@ -222,10 +231,6 @@ export class SettingsTabRoute extends SettingsTab {
                 mapContext.setDescription(json.description);
 
                 $('#killzones_description').html(json.description);
-            },
-            complete: () => {
-                $(this.options.saveSelector).show();
-                $(this.options.savingSelector).hide();
             }
         });
     }

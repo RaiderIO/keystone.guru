@@ -13,7 +13,8 @@ $publicKey    = $dungeonroute !== null ? $dungeonroute->public_key : 'auto';
 @auth
     @include('common.general.inline', ['path' => 'common/dungeonroute/report', 'options' => [
         'selectorRoot' => sprintf('.report_route_%s', $publicKey),
-        'publicKey' => $publicKey
+        'publicKey' => $publicKey,
+        'reportUrl' => route('ajax.userreport.dungeonroute', ['dungeonroute' => ':publicKey']),
     ]])
     <div class="report_route_{{ $publicKey }}">
         <div class="card-header">

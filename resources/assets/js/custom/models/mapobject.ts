@@ -6,6 +6,7 @@ import {getHandlebarsDefaultVariables, isNumeric} from '../util.ts';
 import {Attribute} from './attribute.ts';
 import type PickrModule from '@simonwep/pickr';
 import type {Floor} from '../../types/mapping.d.ts';
+import {ajaxRequest} from '../ajaxrequest.ts';
 
 export interface MapObjectOptions {
     name: string;
@@ -1209,7 +1210,7 @@ export class MapObject extends Signalable {
         let data = this.getSaveData();
         let onSaveEnded: ((json: Record<string, any> | null) => void) | null = this._onSaveSent(data);
 
-        $.ajax({
+        ajaxRequest<Record<string, any>>({
             type: self.id > 0 && has_route_model_binding ? 'PUT' : 'POST',
             url: (this.options.hasOwnProperty('save_url') ? this.options.save_url :
                     `/ajax/${getState().getMapContext().getPublicKey()}/${this.options.route_suffix}`) +
@@ -1258,6 +1259,8 @@ export class MapObject extends Signalable {
                 $(`#map_${mapObjectName}_edit_popup_submit_${self.id}`).removeAttr('disabled');
                 self.signal(MapObject.SIGNALS.SAVE_COMPLETE);
             },
+            // _onSaveFailed() tells the user, or the modal about the removed route does
+            notifyError: false,
             error: function (xhr, textStatus, errorThrown) {
                 // Even if we were synced, make sure user knows it's no longer / an error occurred
                 // (unless a newer save already succeeded, so the server holds a newer state than this request carried)
@@ -1299,7 +1302,7 @@ export class MapObject extends Signalable {
 
         this._isDeleteInFlight = true;
 
-        $.ajax({
+        ajaxRequest<Record<string, any>>({
             type: 'POST',
             url: this.options.hasOwnProperty('delete_url') ? this.options.delete_url :
                 `/ajax/${getState().getMapContext().getPublicKey()}/${this.options.route_suffix}/${this.id}`,
@@ -1314,6 +1317,8 @@ export class MapObject extends Signalable {
 
                 self.onDeleteSuccess(json);
             },
+            // _onDeleteFailed() tells the user
+            notifyError: false,
             error: function (xhr, textStatus, errorThrown) {
                 self._isDeleteInFlight = false;
 

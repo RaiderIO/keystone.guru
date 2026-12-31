@@ -1,5 +1,6 @@
 import {SearchHandler} from './searchhandler.ts';
 import type {SearchHandlerOptions} from './searchhandler.ts';
+import type {AjaxRequestOptions} from '../../../ajaxrequest.ts';
 
 export interface SearchHandlerDungeonRoutePickerOptions extends SearchHandlerOptions {
     /** Server-side paged route list (DataTables protocol). */
@@ -21,10 +22,12 @@ export class SearchHandlerDungeonRoutePicker extends SearchHandler<SearchHandler
         return this.options.listUrl;
     }
 
-    protected getAjaxOptions(): JQuery.AjaxSettings {
+    protected getAjaxOptions(): AjaxRequestOptions {
         return {
             dataType: 'json',
             cache: false,
+            // The dialog has an error state of its own
+            notifyError: false,
         };
     }
 

@@ -109,6 +109,7 @@ describe('SelectKillZoneEnemySelectionOverpull', () => {
         // Arrange
         const {selection, enemies, map, ajaxRequests} = arrangeSelection();
         selection.toggleOverpulled(enemies[1]);
+        vi.stubGlobal('defaultAjaxErrorFn', vi.fn());
 
         // Act
         selection.stop();
@@ -116,6 +117,7 @@ describe('SelectKillZoneEnemySelectionOverpull', () => {
 
         // Assert
         expect(map.liveSessionStateManager.applyCurrentState).toHaveBeenCalledTimes(1);
+        expect(defaultAjaxErrorFn).toHaveBeenCalledOnce();
     });
 
     test('stop_givenTheSaveSucceeded_marksTheRouteCorrectionsObsoleteEnemies', () => {

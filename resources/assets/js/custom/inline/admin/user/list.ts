@@ -1,4 +1,5 @@
 import type {Api} from 'datatables.net';
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {initDataTable} from '../../datatable.ts';
 import {InlineCode} from '../../inlinecode.ts';
@@ -24,6 +25,10 @@ type ShowModalEvent = JQuery.TriggeredEvent & {relatedTarget?: HTMLElement};
 
 export interface AdminUserListOptions {
     tableSelector: string;
+    listUrl: string;
+    /** With :id in place of the user's id, as is roleUrl. */
+    benefitsUrl: string;
+    roleUrl: string;
     ipAddressesModalSelector: string;
     ipAddressesTextareaSelector: string;
     grantAllBenefitsModalSelector: string;
@@ -71,7 +76,7 @@ export class AdminUserList extends InlineCode {
 
         initDataTable(this.options.tableSelector, {
             ajax: {
-                url: '/ajax/admin/user'
+                url: this.options.listUrl
             },
             drawCallback: function () {
                 self._onTableDrawn(this.api());
@@ -152,9 +157,9 @@ export class AdminUserList extends InlineCode {
         $('select.patreon_benefits').on('change', function () {
             let $select = $(this);
 
-            $.ajax({
+            ajaxRequest({
                 type: 'PUT',
-                url: `/ajax/user/${$select.data('userid')}/patreon/benefits`,
+                url: self.options.benefitsUrl.replace(':id', $select.data('userid')),
                 data: {
                     patreonBenefits: $select.val()
                 },
@@ -171,7 +176,7 @@ export class AdminUserList extends InlineCode {
 
         guardedAjaxClick($button, {
             type: 'POST',
-            url: `/ajax/admin/user/${$button.data('user-id')}/role`,
+            url: this.options.roleUrl.replace(':id', $button.data('user-id')),
             data: {
                 role: role.name,
                 grant: $button.data('grant')

@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_VIEW} from '../../../constants.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import type {InlineCodeOptions} from '../../inlinecode.ts';
@@ -119,11 +120,13 @@ export class CommonMapsCopyMdtString extends InlineCode {
         let self = this;
         let mapContext = (getState().getMapContext() as MapContextDungeonRoute);
         let promise = new Promise<MdtExportResponse>(function (resolve, reject) {
-            $.ajax({
+            ajaxRequest<MdtExportResponse>({
                 type: 'GET',
                 url: self.options.edit ? mapContext.getMdtExportUrlUncached() : mapContext.getMdtExportUrl(),
                 dataType: 'json',
                 success: resolve,
+                // mdtExportAjaxErrorFn() words an expired url itself
+                notifyError: false,
                 error: function (xhr, textStatus, errorThrown) {
                     mdtExportAjaxErrorFn(xhr, textStatus, errorThrown);
                     reject(xhr);

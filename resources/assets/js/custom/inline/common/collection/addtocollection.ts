@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import type {AddToCollectionRowJson} from './addtocollectionrow.ts';
 
@@ -61,12 +62,12 @@ export class CommonCollectionAddToCollection extends InlineCode {
 
         bootstrap.Modal.getOrCreateInstance($(this.options.modalSelector)[0]).show();
 
-        $.ajax({
+        ajaxRequest<AddToCollectionJson>({
             type: 'GET',
             url: this.options.forDungeonRouteUrl,
             dataType: 'json',
             data: {dungeon_route: publicKey},
-            success: function (json: AddToCollectionJson) {
+            success: function (json) {
                 // Another route may have been opened in the meantime
                 if (self._publicKey !== publicKey) {
                     return;
@@ -75,6 +76,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
                 self._rows = json.collections.map(collection => new AddToCollectionRow(collection));
                 self._render(json);
             },
+            notifyError: false,
             error: function () {
                 $(self.options.statusSelector).text(lang.get('js.add_to_collection_load_failed'));
             },
@@ -171,7 +173,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
         row.isSaving = true;
         this._replaceRow(row, publicKey);
 
-        $.ajax({
+        ajaxRequest({
             type: containsDungeonRoute ? 'POST' : 'DELETE',
             url: containsDungeonRoute ? row.storeUrl : row.deleteUrl,
             dataType: 'json',
@@ -183,6 +185,7 @@ export class CommonCollectionAddToCollection extends InlineCode {
                 self._replaceRow(row, publicKey);
                 onSaved();
             },
+            notifyError: false,
             error: function (xhr) {
                 row.isSaving = false;
                 showErrorNotification(self._escape(self._getErrorMessage(xhr)));

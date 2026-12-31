@@ -18,7 +18,7 @@ $dungeon ??= null;
 $season  ??= null;
 ?>
 @include('common.general.inline', ['path' => 'dungeonroute/discover/searchloadmore', 'options' => [
-        'category' => $category,
+        'searchUrl' => route('ajax.dungeonroute.search.category', ['category' => $category]),
         'gameVersion' => $gameVersion,
         'dungeon' => $dungeon,
         'seasonId' => $season?->id,

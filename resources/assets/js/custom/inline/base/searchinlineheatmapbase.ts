@@ -21,6 +21,7 @@ export interface HeatmapSearchBaseOptions {
     hideOnMove: boolean | null;
     currentFiltersSelector: string;
     loaderSelector: string;
+    searchUrl: string;
     passThroughEverything: boolean;
     showDataSourceSnackbar: boolean;
     minSamplesRequiredMin: number;

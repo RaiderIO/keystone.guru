@@ -24,6 +24,7 @@ $showLegalModal ??= true;
         @include('common.general.inline', ['path' => 'common/modal/legal', 'section' => false, 'options' => [
             'modalSelector' => '#legal_modal',
             'confirmSelector' => '#legal_confirm_btn',
+            'agreeUrl' => route('ajax.profile.legal'),
         ]])
     @endif
 @endauth

@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {HEAT_COMBINE_MODE_MAX} from '../../../constants.ts';
 import {StateManager} from '../../../statemanager.ts';
 import {SearchInlineBase} from '../../base/searchinlinebase.ts';
@@ -115,7 +116,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
         this._restoreSelectFromQueryParams(this.options.filterNpcIdSelector, 'npc_id');
 
         $(this.options.clearButtonSelector).on('click', () => {
-            $.ajax({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
+            ajaxRequest({type: 'DELETE', url: this.options.deleteUrl, data: {dungeon_id: this.options.dungeonId}})
                 .done(() => {
                     // The counts in both filters are rendered server-side - reload to reset them
                     this._reload();
@@ -180,7 +181,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
         // response is discarded when it returns
         let requestId = this._lineRequestId = (this._lineRequestId || 0) + 1;
 
-        $.ajax({type: 'GET', url: this.options.linesUrl, data: data, dataType: 'json'})
+        ajaxRequest<{data?: EnemyResolutionLine[]}>({type: 'GET', url: this.options.linesUrl, data: data, dataType: 'json'})
             .done((json) => {
                 if (requestId !== this._lineRequestId) {
                     return;
@@ -211,7 +212,7 @@ export class CommonMapsCombatLogRouteEnemyResolutions extends SearchInlineBase {
 
         let requestId = this._groupRequestId = (this._groupRequestId || 0) + 1;
 
-        $.ajax({type: 'GET', url: this.options.groupsUrl, data: data, dataType: 'json'})
+        ajaxRequest<{data?: EnemyResolutionGroup[]}>({type: 'GET', url: this.options.groupsUrl, data: data, dataType: 'json'})
             .done((json) => {
                 if (requestId !== this._groupRequestId) {
                     return;

@@ -8,6 +8,7 @@ import {MapContextLiveSession} from './mapcontext/mapcontextlivesession.ts';
 import {MapContextMappingVersionEdit} from './mapcontext/mapcontextmappingversionedit.ts';
 import {Signalable} from './signalable.ts';
 import type {Floor} from '../types/mapping.d.ts';
+import {ajaxRequest} from './ajaxrequest.ts';
 import type {MapContextDungeonExploreOptions} from './mapcontext/mapcontextdungeonexplore.ts';
 import type {MapContextDungeonRouteOptions} from './mapcontext/mapcontextdungeonroute.ts';
 import type {MapContextDungeonRouteCompareOptions} from './mapcontext/mapcontextdungeonroutecompare.ts';
@@ -872,7 +873,7 @@ export class StateManager extends Signalable {
     sendMetric(category: number, tag: string, value: number = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `/ajax/metric`,
             dataType: 'json',
@@ -896,7 +897,7 @@ export class StateManager extends Signalable {
     sendMetricForPublicKey(publicKey: string, category: number, tag: string, value: number = 1) {
         console.assert(this instanceof StateManager, 'this is not a StateManager', this);
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `/ajax/metric/route/${publicKey}`,
             dataType: 'json',

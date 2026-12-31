@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED} from '../../../constants.ts';
 import {copyToClipboard} from '../../../util.ts';
 import {InlineCode} from '../../inlinecode.ts';
@@ -52,24 +53,22 @@ export class CommonMapsEmbedTopBar extends InlineCode {
             return;
         }
 
-        $.ajax({
+        ajaxRequest<{mdt_string: string}>({
             type: 'GET',
             url: mdtExportUrl,
             dataType: 'json',
-            beforeSend: function () {
-                $('#embed_copy_mdt_string_loader').show();
-                $('#embed_copy_mdt_string').hide();
+            loading: {
+                show: '#embed_copy_mdt_string_loader',
+                hide: '#embed_copy_mdt_string',
             },
             success: function (json) {
                 copyToClipboard(json.mdt_string, null, 2000);
 
                 getState().sendMetricForDungeonRoute(METRIC_CATEGORY_DUNGEON_ROUTE_MDT_COPY, METRIC_TAG_MDT_COPY_EMBED);
             },
+            // mdtExportAjaxErrorFn() words an expired url itself
+            notifyError: false,
             error: mdtExportAjaxErrorFn,
-            complete: function () {
-                $('#embed_copy_mdt_string_loader').hide();
-                $('#embed_copy_mdt_string').show();
-            }
         });
     }
 }

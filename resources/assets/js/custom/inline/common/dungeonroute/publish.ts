@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {PUBLISHED_STATE_UNPUBLISHED} from '../../../constants.ts';
 import {KillZoneMapObjectGroup} from '../../../mapobjectgroups/killzonemapobjectgroup.ts';
 import {getKillZoneMapObjectGroup} from '../../../util.ts';
@@ -7,6 +8,7 @@ export interface CommonDungeonRoutePublishOptions {
     /** The server-rendered common.forms.publishedstate select. */
     publishSelector: string;
     publishStatesAvailable: string[];
+    publishUrl: string;
 }
 
 export class CommonDungeonRoutePublish extends InlineCode {
@@ -80,9 +82,9 @@ export class CommonDungeonRoutePublish extends InlineCode {
      * @private
      */
     _setPublished(value: string) {
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: `/ajax/${getState().getMapContext().getPublicKey()}/publishedState`,
+            url: this.options.publishUrl,
             dataType: 'json',
             data: {
                 published_state: value

@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../ajaxrequest.ts';
 import {InlineCode} from '../inlinecode.ts';
 import {refreshTooltips} from '../layouts/app.ts';
 
@@ -25,7 +26,7 @@ export class ModalLazy extends InlineCode {
             }
 
             // request the html from the server using ajax
-            $.ajax({
+            ajaxRequest<string>({
                 type: 'GET',
                 url: self.options.ajax_url,
                 dataType: 'html',

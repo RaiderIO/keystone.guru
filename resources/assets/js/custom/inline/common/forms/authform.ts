@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface CommonFormsAuthFormOptions {
@@ -43,7 +44,7 @@ export class CommonFormsAuthForm extends InlineCode {
 
         this._clearErrors($form);
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: $form.attr('action'),
             data: $form.serialize(),
@@ -56,6 +57,7 @@ export class CommonFormsAuthForm extends InlineCode {
                 this._navigate(this.options.successUrl);
             }.bind(this),
             error: this._onError.bind(this),
+            notifyError: (xhr) => !this._hasValidationErrors(xhr),
             complete: function (this: CommonFormsAuthForm) {
                 this._submitInFlight = false;
             }.bind(this),
@@ -86,13 +88,19 @@ export class CommonFormsAuthForm extends InlineCode {
     /**
      * @private
      */
-    _onError(xhr: JQuery.jqXHR, textStatus: string, errorThrown: string) {
-        if (xhr.status === 422 && typeof xhr.responseJSON === 'object' && typeof xhr.responseJSON.errors === 'object') {
+    _onError(xhr: JQuery.jqXHR) {
+        if (this._hasValidationErrors(xhr)) {
             this._renderErrors($(this.options.formSelector), xhr.responseJSON.errors);
-        } else {
-            // Throttled (429), expired session (419), server error - fall back to the default toast
-            defaultAjaxErrorFn(xhr, textStatus, errorThrown);
         }
+    }
+
+    /**
+     * Anything else - throttled (429), expired session (419), server error - gets the standard notification.
+     *
+     * @private
+     */
+    _hasValidationErrors(xhr: JQuery.jqXHR): boolean {
+        return xhr.status === 422 && typeof xhr.responseJSON === 'object' && typeof xhr.responseJSON.errors === 'object';
     }
 
     /**

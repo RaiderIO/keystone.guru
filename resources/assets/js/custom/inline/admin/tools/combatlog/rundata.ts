@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../../ajaxrequest.ts';
 import {InlineCodeAjaxBatchProcessor} from '../../../inlinecodeajaxbatchprocessor.ts';
 import type {InlineCodeAjaxBatchProcessorOptions} from '../../../inlinecodeajaxbatchprocessor.ts';
 
@@ -111,7 +112,7 @@ export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
         let percent = Math.round((this._currentIndex / this._chunks.length) * 100);
         this._setProgress(percent, this._currentIndex + ' / ' + this._chunks.length);
 
-        $.ajax({
+        ajaxRequest<{pruned: number}>({
             type: 'POST',
             url: this.options.pruneBatchUrl,
             dataType: 'json',
@@ -130,6 +131,7 @@ export class AdminToolsCombatLogRunData extends InlineCodeAjaxBatchProcessor {
                 self._currentIndex++;
                 self._runNext(seasons);
             },
+            notifyError: false,
             error: function (xhr) {
                 let msg = xhr.responseJSON ? (xhr.responseJSON.message || xhr.responseText) : xhr.responseText;
                 self._onError('chunk ' + (self._currentIndex + 1) + ': ' + msg);

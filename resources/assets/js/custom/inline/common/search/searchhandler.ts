@@ -1,6 +1,9 @@
+import {ajaxRequest, type AjaxRequestOptions} from '../../../ajaxrequest.ts';
+
 export interface SearchHandlerOptions {
     loaderFn?: (isLoading: boolean, response: string | null, jqXHR?: JQuery.jqXHR | null) => void;
     loaderSelector?: string;
+    searchUrl?: string;
     data?: Record<string, any>;
     offset?: number;
     limit?: number;
@@ -28,10 +31,10 @@ export class SearchHandler<T extends SearchHandlerOptions = SearchHandlerOptions
     }
 
     protected getSearchUrl(): string {
-        return ``;
+        return this.options.searchUrl ?? '';
     }
 
-    protected getAjaxOptions(): JQuery.AjaxSettings {
+    protected getAjaxOptions(): AjaxRequestOptions {
         return {};
     }
 
@@ -53,7 +56,7 @@ export class SearchHandler<T extends SearchHandlerOptions = SearchHandlerOptions
             self._activeXhr = null;
         }
 
-        self._activeXhr = $.ajax($.extend({}, {
+        self._activeXhr = ajaxRequest($.extend({}, {
             type: 'GET',
             url: this.getSearchUrl(),
             dataType: 'html',

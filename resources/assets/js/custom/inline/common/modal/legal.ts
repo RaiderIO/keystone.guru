@@ -1,8 +1,10 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 
 export interface CommonModalLegalOptions {
     modalSelector: string;
     confirmSelector: string;
+    agreeUrl: string;
 }
 
 /**
@@ -19,20 +21,13 @@ export class CommonModalLegal extends InlineCode {
     }
 
     _agree() {
-        let $confirm = $(this.options.confirmSelector);
-
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
-            url: '/ajax/profile/legal',
+            url: this.options.agreeUrl,
             dataType: 'json',
-            beforeSend: () => {
-                $confirm.attr('disabled', 'disabled');
-            },
+            loading: {disable: this.options.confirmSelector},
             success: () => {
                 bootstrap.Modal.getOrCreateInstance(document.querySelector(this.options.modalSelector)).hide();
-            },
-            complete: () => {
-                $confirm.removeAttr('disabled');
             }
         });
     }

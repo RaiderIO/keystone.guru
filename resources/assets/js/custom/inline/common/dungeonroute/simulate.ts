@@ -6,6 +6,7 @@ export interface SimulateOptions {
     keyLevelSelector: string;
     keyLevelMin: number;
     keyLevelMax: number;
+    simulateUrl: string;
 }
 
 interface SimulateData {
@@ -189,7 +190,7 @@ export class CommonDungeonRouteSimulate extends InlineCode {
     _fetchSimulationCraftString() {
         guardedAjaxClick('#simulate_get_string', {
             type: 'POST',
-            url: `/ajax/${getState().getMapContext().getPublicKey()}/simulate`,
+            url: this.options.simulateUrl,
             dataType: 'json',
             data: $.extend({
                 // This value is different per route - we don't want to save it to cookies nor have it be restored from cookies

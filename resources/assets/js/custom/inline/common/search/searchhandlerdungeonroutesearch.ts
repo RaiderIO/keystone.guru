@@ -1,18 +1,10 @@
 import {getHandlebarsDefaultVariables} from '../../../util.ts';
 import {SearchHandler} from './searchhandler.ts';
 import type {SearchHandlerOptions} from './searchhandler.ts';
-
-export interface SearchHandlerDungeonRouteSearchOptions extends SearchHandlerOptions {
-    /** Key of the game version. */
-    gameVersion: string;
-    /** Slug of the dungeon. */
-    dungeon: string;
-}
+import type {AjaxRequestOptions} from '../../../ajaxrequest.ts';
 
 export class SearchHandlerDungeonRouteSearch extends SearchHandler {
-    declare options: SearchHandlerDungeonRouteSearchOptions;
-
-    constructor(options: SearchHandlerDungeonRouteSearchOptions) {
+    constructor(options: SearchHandlerOptions) {
         let currentSnackbarId: string | null = null;
         super($.extend({}, {
             loaderFn: function (isLoading: boolean, response: string | null) {
@@ -37,12 +29,7 @@ export class SearchHandlerDungeonRouteSearch extends SearchHandler {
         }, options));
     }
 
-    protected getSearchUrl(): string {
-        console.assert(this instanceof SearchHandlerDungeonRouteSearch, 'this is not a SearchHandlerDungeonRouteSearch', this);
-        return `/ajax/dungeonroute/search/${this.options.gameVersion}/${this.options.dungeon}`;
-    }
-
-    protected getAjaxOptions(): JQuery.AjaxSettings {
+    protected getAjaxOptions(): AjaxRequestOptions {
         return {
             type: 'POST',
             dataType: 'json'

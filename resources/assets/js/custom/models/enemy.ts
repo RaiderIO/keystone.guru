@@ -14,6 +14,7 @@ import type {EnemyForcesCheckpoint} from './enemyforcescheckpoint.ts';
 import type {EnemyPatrol} from './enemypatrol.ts';
 import type {EnemyPack} from './enemypack.ts';
 import type {Floor, Npc} from '../../types/mapping.d.ts';
+import {ajaxRequest} from '../ajaxrequest.ts';
 
 // Default icon; placeholder while placing a new enemy. This can't really use the Visual system, it'd require
 // too much rewrites. Better to just make a small placeholder like this and assign it to the below constructs.
@@ -1450,7 +1451,7 @@ export class Enemy extends VersionableMapObject {
         console.assert(this instanceof Enemy, 'this was not an Enemy', this);
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: `/ajax/${getState().getMapContext().getPublicKey()}/raidmarker/${self.id}`,
             dataType: 'json',

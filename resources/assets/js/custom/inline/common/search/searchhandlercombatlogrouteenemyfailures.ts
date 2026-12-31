@@ -1,7 +1,9 @@
 import type {HeatmapFloorData} from '../../../mapplugins/heatplugin.ts';
 import {SearchHandler} from './searchhandler.ts';
+import type {AjaxRequestOptions} from '../../../ajaxrequest.ts';
 
 export interface CombatLogRouteEnemyFailuresSearchOptions {
+    searchUrl: string;
     routesContainerSelector: string;
     routesListSelector: string;
 }
@@ -19,6 +21,7 @@ export interface CombatLogRouteEnemyFailuresResponse {
 export class SearchHandlerCombatLogRouteEnemyFailures extends SearchHandler {
     constructor(options: CombatLogRouteEnemyFailuresSearchOptions) {
         super({
+            searchUrl: options.searchUrl,
             loaderFn: function (isLoading: boolean, responseText: string | null) {
                 if (isLoading || responseText === null) {
                     return;
@@ -61,12 +64,7 @@ export class SearchHandlerCombatLogRouteEnemyFailures extends SearchHandler {
         });
     }
 
-    protected getSearchUrl(): string {
-        console.assert(this instanceof SearchHandlerCombatLogRouteEnemyFailures, 'this is not a SearchHandlerCombatLogRouteEnemyFailures', this);
-        return `/ajax/admin/combatlogroute/enemy-failures`;
-    }
-
-    protected getAjaxOptions(): JQuery.AjaxSettings {
+    protected getAjaxOptions(): AjaxRequestOptions {
         return {
             type: 'GET',
             dataType: 'json',

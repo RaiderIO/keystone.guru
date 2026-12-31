@@ -40,8 +40,11 @@ $showAds                                   ??= true;
     'currentFiltersSelector' => '#dungeonroute_search_options_current_filters',
     'loaderSelector' => '#dungeonroute_search_loader',
 
-    'gameVersion' => $mappingVersion->gameVersion->key,
-    'dungeon' => $mappingVersion->dungeon->slug,
+    'searchUrl' => route('ajax.dungeonroute.search', [
+        'gameVersion' => $mappingVersion->gameVersion->key,
+        'dungeon' => $mappingVersion->dungeon->slug,
+    ]),
+    'mapContextUrl' => route('ajax.dungeonroute.mapcontext', ['dungeonRoute' => ':publicKey']),
 
     'keyLevelMin' => $keyLevelMin,
     'keyLevelMax' => $keyLevelMax,

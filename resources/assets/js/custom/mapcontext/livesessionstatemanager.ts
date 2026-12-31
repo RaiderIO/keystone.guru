@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../ajaxrequest.ts';
 import {MAP_FACADE_STYLE_FACADE, MAP_OBJECT_GROUP_ENEMY, MAP_OBJECT_GROUP_KILLZONE, MAP_OBJECT_GROUP_PLAYER_POSITION} from '../constants.ts';
 import {PlayerPositionMapObjectGroup} from '../mapobjectgroups/playerpositionmapobjectgroup.ts';
 import {Signalable} from '../signalable.ts';
@@ -74,7 +75,7 @@ export class LiveSessionStateManager extends Signalable {
         let refreshId = ++this._latestRefreshId;
         let receivedStateCount = this._receivedStateCount;
 
-        $.ajax({
+        ajaxRequest<LiveSessionStateData>({
             type: 'GET',
             url: `/ajax/${mapContext.getPublicKey()}/live/${mapContext.getLiveSessionPublicKey()}/state`,
             dataType: 'json',
@@ -85,6 +86,8 @@ export class LiveSessionStateManager extends Signalable {
 
                 self._storeAndApplyState(json);
             },
+            // Runs by itself each time the presence channel is joined
+            notifyError: false,
             error: function (xhr, textStatus, errorThrown) {
                 console.error('LiveSessionStateManager: unable to refresh the live session state', textStatus, errorThrown);
             }

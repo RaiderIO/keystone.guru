@@ -1,6 +1,7 @@
 import {CarouselHandler} from '../dungeonroute/handlers/carouselhandler.ts';
 import {SearchHandler} from './searchhandler.ts';
 import type {SearchHandlerOptions, SearchHandlerSearchOptions} from './searchhandler.ts';
+import type {AjaxRequestOptions} from '../../../ajaxrequest.ts';
 
 export class SearchHandlerDungeonRoute extends SearchHandler {
     declare targetContainerSelector: string;
@@ -31,6 +32,13 @@ export class SearchHandlerDungeonRoute extends SearchHandler {
                 self.searchMore();
             }
         });
+    }
+
+    protected getAjaxOptions(): AjaxRequestOptions {
+        return {
+            // Scrolling sends these, again on every scroll event while the loader stays in view
+            notifyError: false,
+        };
     }
 
     search(searchParams: SearchParams, options: SearchHandlerSearchOptions = {}) {

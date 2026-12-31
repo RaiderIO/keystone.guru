@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../../ajaxrequest.ts';
 import {InlineCode} from '../../../inlinecode.ts';
 import {showErrorNotification, showSuccessNotification} from '../../../layouts/app.ts';
 
@@ -6,6 +7,9 @@ export interface AdminToolsNpcDuplicateSpellsOptions {
     groupSelector: string;
     spellSelector: string;
     saveSelector: string;
+    /** With :id in place of the spell's id. */
+    spellUrl: string;
+    saveUrl: string;
 }
 
 export class AdminToolsNpcDuplicateSpells extends InlineCode {
@@ -31,9 +35,9 @@ export class AdminToolsNpcDuplicateSpells extends InlineCode {
     _showMissingSpell($button: JQuery) {
         $button.prop('disabled', true);
 
-        $.ajax({
+        ajaxRequest({
             type: 'PUT',
-            url: `/ajax/admin/spell/${$button.data('id')}`,
+            url: this.options.spellUrl.replace(':id', $button.data('id')),
             data: {
                 hidden_on_map: 0
             },
@@ -53,9 +57,9 @@ export class AdminToolsNpcDuplicateSpells extends InlineCode {
 
         $button.prop('disabled', true);
 
-        $.ajax({
+        ajaxRequest({
             type: 'PUT',
-            url: '/ajax/admin/duplicate-spells',
+            url: this.options.saveUrl,
             data: {
                 shown: getIds(`${this.options.spellSelector}:checked`),
                 hidden: getIds(`${this.options.spellSelector}:not(:checked)`)

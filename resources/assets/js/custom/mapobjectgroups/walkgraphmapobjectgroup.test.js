@@ -316,6 +316,7 @@ describe('WalkGraphMapObjectGroup', () => {
     it('fetchError_givenFailedRequest_fetchesAgainNextTime', () => {
         // Arrange
         const group = buildLoadedGroup();
+        vi.stubGlobal('defaultAjaxErrorFn', vi.fn());
         show(group);
         ajaxCalls[0].error();
 
@@ -324,6 +325,7 @@ describe('WalkGraphMapObjectGroup', () => {
 
         // Assert
         expect(ajaxCalls).toHaveLength(2);
+        expect(defaultAjaxErrorFn).toHaveBeenCalledOnce();
     });
 
     it('onBeforeRefresh_givenDrawnFloor_clearsItAndRedrawsIntoTheNextLayerGroup', () => {

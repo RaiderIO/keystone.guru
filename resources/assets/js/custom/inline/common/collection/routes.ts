@@ -1,3 +1,4 @@
+import {ajaxRequest} from '../../../ajaxrequest.ts';
 import {InlineCode} from '../../inlinecode.ts';
 import type {CommonDungeonRoutePickerResult} from '../dungeonroute/picker.ts';
 
@@ -146,7 +147,7 @@ export class CommonCollectionRoutes extends InlineCode {
         let publicKeys = dungeonRoutes.map(dungeonRoute => dungeonRoute.publicKey);
 
         this._showUndoableToast(text, function () {
-            $.ajax({
+            ajaxRequest({
                 type: 'DELETE',
                 url: self.options.deleteUrl!,
                 dataType: 'json',
@@ -155,6 +156,7 @@ export class CommonCollectionRoutes extends InlineCode {
                     publicKeys.forEach(publicKey => self._removeFromLists(publicKey));
                     showInfoNotification(lang.get('js.collection_dungeonroutes_undone'));
                 },
+                notifyError: false,
                 error: self._onSaveFailed.bind(self),
             });
         });
@@ -228,7 +230,7 @@ export class CommonCollectionRoutes extends InlineCode {
         let orderedSelect = this._getOrderedSelect(section);
         let previousSectionOrder = previousOrder.filter(id => id === publicKey || orderedSelect.getIds().includes(id));
 
-        $.ajax({
+        ajaxRequest({
             type: 'DELETE',
             url: this.options.deleteUrl!,
             dataType: 'json',
@@ -249,6 +251,7 @@ export class CommonCollectionRoutes extends InlineCode {
                     undo,
                 );
             },
+            notifyError: false,
             error: function () {
                 self._onSaveFailed();
 
@@ -267,7 +270,7 @@ export class CommonCollectionRoutes extends InlineCode {
     _undoRemoval(publicKey: string, orderedSelect: CommonFormsOrderedSelect, previousSectionOrder: string[]) {
         let self = this;
 
-        $.ajax({
+        ajaxRequest({
             type: 'POST',
             url: this.options.storeUrl!,
             dataType: 'json',
@@ -279,6 +282,7 @@ export class CommonCollectionRoutes extends InlineCode {
                     showInfoNotification(lang.get('js.collection_dungeonroutes_undone'));
                 });
             },
+            notifyError: false,
             error: this._onSaveFailed.bind(this),
         });
     }
@@ -326,7 +330,7 @@ export class CommonCollectionRoutes extends InlineCode {
 
         this._orderSaving = true;
 
-        $.ajax({
+        ajaxRequest({
             type: 'PUT',
             url: this.options.orderUrl!,
             dataType: 'json',
@@ -340,6 +344,7 @@ export class CommonCollectionRoutes extends InlineCode {
 
                 self._saveQueuedOrder();
             },
+            notifyError: false,
             error: function () {
                 self._onSaveFailed();
 

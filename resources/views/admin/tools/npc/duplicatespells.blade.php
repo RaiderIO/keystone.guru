@@ -24,6 +24,8 @@ use Illuminate\Support\Collection;
     'groupSelector' => '.duplicate_spell_group',
     'spellSelector' => '.duplicate_spell',
     'saveSelector' => '.duplicate_spell_save',
+    'spellUrl' => route('ajax.admin.spell.update', ['spell' => ':id']),
+    'saveUrl' => route('ajax.admin.duplicatespells.update'),
 ]])
 
 @section('content')
