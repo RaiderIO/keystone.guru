@@ -2,14 +2,6 @@ import path from 'node:path';
 import {API} from 'typescript/sync';
 import {findBladeInlinePaths, INLINE_INCLUDE, readSources, REGISTRY_FILE} from './inline-registry.mjs';
 
-/**
- * Inline classes that are still JavaScript, so their options have no type to compare with. An entry
- * whose class has a type fails the check.
- */
-export const UNTYPED_INLINE_PATHS = [
-    'common/general/menuitemsanchor',
-];
-
 /** Read by inlinemanager.ts for every class, so no class has to read them itself. */
 const COMMON_KEYS = ['dependencies', 'dependenciesById'];
 
@@ -278,10 +270,9 @@ export function readInlineOptionsTypes(rootDir, registryFile = REGISTRY_FILE, co
  *
  * @param {{includes: BladeInlineOptions[], errors: string[]}} bladeOptions
  * @param {Map<string, InlineOptionsType>} optionsTypes By Blade path.
- * @param {string[]} untypedPaths Blade paths to leave out.
  * @returns {string[]} One message per problem; empty when the two sides agree.
  */
-export function compareInlineOptions(bladeOptions, optionsTypes, untypedPaths = []) {
+export function compareInlineOptions(bladeOptions, optionsTypes) {
     const problems = [
         ...bladeOptions.errors,
         ...bladeOptions.includes.filter(include => !optionsTypes.has(include.path))
@@ -289,12 +280,6 @@ export function compareInlineOptions(bladeOptions, optionsTypes, untypedPaths = 
     ];
 
     for (const [bladePath, {className, isUntyped, anyKeys, required, optional}] of optionsTypes) {
-        if (untypedPaths.includes(bladePath)) {
-            if (!isUntyped) {
-                problems.push(`${className} types its options: remove '${bladePath}' from UNTYPED_INLINE_PATHS`);
-            }
-            continue;
-        }
         if (isUntyped) {
             problems.push(`${className} reads its options as any: give it a 'declare options: ...' that names every key`);
             continue;
@@ -334,6 +319,5 @@ export function checkInlineOptions(rootDir) {
     return compareInlineOptions(
         findBladeInlineOptions(readSources(rootDir, ['resources/views/**/*.blade.php'])),
         readInlineOptionsTypes(rootDir),
-        UNTYPED_INLINE_PATHS,
     );
 }

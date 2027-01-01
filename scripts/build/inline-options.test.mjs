@@ -174,14 +174,6 @@ describe('compareInlineOptions', () => {
         expect(anyKey).toEqual([`SomePage types its option 'a' as any`]);
     });
 
-    it('compareInlineOptions_givenUntypedPath_skipsItUntilTheClassIsTyped', () => {
-        const untyped = compareInlineOptions(bladeOptions(`['a' => 1]`), optionsTypes({isUntyped: true}), ['some/page']);
-        const typed = compareInlineOptions(bladeOptions(`['a' => 1]`), optionsTypes({required: ['a']}), ['some/page']);
-
-        expect(untyped).toEqual([]);
-        expect(typed).toEqual([`SomePage types its options: remove 'some/page' from UNTYPED_INLINE_PATHS`]);
-    });
-
     it('compareInlineOptions_givenPathWithoutClass_reportsTheView', () => {
         const result = compareInlineOptions(bladeOptions(`['a' => 1]`), new Map());
 

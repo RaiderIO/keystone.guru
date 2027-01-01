@@ -30,7 +30,7 @@ import {CommonFormsMdtImport} from './common/forms/mdtimport.ts';
 import {CommonFormsModalSwap} from './common/forms/modalswap.ts';
 import {CommonFormsOrderedSelect} from './common/forms/orderedselect.ts';
 import {CommonFormsPasswordInput} from './common/forms/passwordinput.ts';
-import {CommonGeneralMenuItemsAnchor} from './common/general/menuitemsanchor.js';
+import {CommonGeneralMenuItemsAnchor} from './common/general/menuitemsanchor.ts';
 import {CommonGeneralSiteHeader} from './common/general/siteheader.ts';
 import {CommonGroupAffixes} from './common/group/affixes.ts';
 import {CommonGroupComposition} from './common/group/composition.ts';
