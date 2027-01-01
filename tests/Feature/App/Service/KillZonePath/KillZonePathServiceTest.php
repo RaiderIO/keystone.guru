@@ -2,15 +2,20 @@
 
 namespace Tests\Feature\App\Service\KillZonePath;
 
+use App\Logic\Structs\IngameXY;
+use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
 use App\Models\DungeonFloorSwitchMarker;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonStart;
+use App\Models\DungeonTransport;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\KillZone\KillZone;
 use App\Models\Mapping\MappingVersion;
+use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\KillZonePath\KillZonePathServiceInterface;
+use App\Service\PathFinding\PathFindingServiceInterface;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,8 +23,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('KillZonePath')]
+#[Group(Tier::FULL)]
 final class KillZonePathServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
@@ -399,8 +406,8 @@ final class KillZonePathServiceTest extends PublicTestCase
             $service = app(KillZonePathServiceInterface::class);
             $result  = $service->findPathsToKillZones($dungeonRoute);
 
-            // Assert - all four kill zones took part, and their floors plus npcs were resolved in
-            // one query each rather than one per kill zone
+            // Assert - all four kill zones took part, and their floors were resolved in
+            // one query rather than one per kill zone
             $this->assertCount(4, $result);
 
             $floorQueries = array_values(array_filter(
@@ -423,11 +430,7 @@ final class KillZonePathServiceTest extends PublicTestCase
                 array_filter($floorQueries, static fn(string $sql): bool => str_contains($sql, '`floors`.`id` = ?')),
                 'A single-floor lookup means the dominant floor is resolved per kill zone again',
             );
-            $this->assertLessThanOrEqual(
-                1,
-                count($npcQueries),
-                sprintf('Expected npcs to be loaded once, got: %s', implode(' | ', $npcQueries)),
-            );
+            $this->assertSame([], $npcQueries, 'Where the enemies stand is all the path needs of them');
         } finally {
             foreach ($killZones as $killZone) {
                 $killZone->killZoneEnemies()->delete();
@@ -435,5 +438,125 @@ final class KillZonePathServiceTest extends PublicTestCase
             }
             $dungeonRoute->delete();
         }
+    }
+
+    #[Test]
+    public function calculateForRoute_givenThreePullsOnOneFloor_onlySearchesTheLegsBetweenConsecutivePulls(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion, $floor] = $this->createFreshMappingVersionWithTwoFloors();
+        $dungeonRoute                       = null;
+
+        try {
+            $this->deletePathNodesOfTheMapping($mappingVersion);
+            $dungeonRoute = DungeonRoute::factory()->create([
+                'dungeon_id'         => $dungeon->id,
+                'mapping_version_id' => $mappingVersion->id,
+            ]);
+            $killZones = [];
+            foreach ([100.0, 120.0, 140.0] as $index => $lng) {
+                $killZones[] = KillZone::factory()->create([
+                    'dungeon_route_id' => $dungeonRoute->id,
+                    'floor_id'         => $floor->id,
+                    'lat'              => -100.0,
+                    'lng'              => $lng,
+                    'index'            => $index + 1,
+                ]);
+            }
+
+            /** @var array<string, true> $searchedEdges */
+            $searchedEdges      = [];
+            $pathFindingService = $this->createStubPublic(PathFindingServiceInterface::class);
+            $pathFindingService->method('findShortestPathSteps')->willReturnCallback(
+                static function (array $nodes, array $edges) use (&$searchedEdges): array {
+                    foreach ($edges as $edge) {
+                        $searchedEdges[sprintf('%s-%s', $edge->fromNodeId, $edge->toNodeId)] = true;
+                    }
+
+                    return [];
+                },
+            );
+            $this->app->instance(PathFindingServiceInterface::class, $pathFindingService);
+
+            // Act
+            app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, false, false);
+
+            // Assert
+            [$first, $second, $third] = array_map(static fn(KillZone $killZone): string => sprintf('kz_%d', $killZone->id), $killZones);
+            $this->assertEqualsCanonicalizing([
+                sprintf('%s-%s', $first, $second),
+                sprintf('%s-%s', $second, $first),
+                sprintf('%s-%s', $second, $third),
+                sprintf('%s-%s', $third, $second),
+            ], array_keys($searchedEdges));
+        } finally {
+            $dungeonRoute?->killZones()->delete();
+            $dungeonRoute?->delete();
+            $mappingVersion->delete();
+        }
+    }
+
+    #[Test]
+    public function calculateForRoute_givenFacade_convertsThePointTwoSegmentsShareOnce(): void
+    {
+        // Arrange
+        [$dungeon, $mappingVersion, $floor] = $this->createFreshMappingVersionWithTwoFloors();
+        $dungeonRoute                       = null;
+
+        try {
+            $this->deletePathNodesOfTheMapping($mappingVersion);
+            $dungeonRoute = DungeonRoute::factory()->create([
+                'dungeon_id'         => $dungeon->id,
+                'mapping_version_id' => $mappingVersion->id,
+            ]);
+            foreach ([100.0, 120.0, 140.0] as $index => $lng) {
+                KillZone::factory()->create([
+                    'dungeon_route_id' => $dungeonRoute->id,
+                    'floor_id'         => $floor->id,
+                    'lat'              => -100.0,
+                    'lng'              => $lng,
+                    'index'            => $index + 1,
+                ]);
+            }
+
+            /** @var list<float> $convertedLngs */
+            $convertedLngs      = [];
+            $coordinatesService = $this->createStubPublic(CoordinatesServiceInterface::class);
+            $coordinatesService->method('calculateIngameLocationForMapLocation')
+                ->willReturnCallback(static fn(LatLng $latLng): IngameXY => new IngameXY($latLng->getLng(), $latLng->getLat(), $latLng->getFloor()));
+            $coordinatesService->method('distanceIngameXY')
+                ->willReturnCallback(static fn(IngameXY $a, IngameXY $b): float => abs($a->getX() - $b->getX()));
+            $coordinatesService->method('convertMapLocationToFacadeMapLocation')
+                ->willReturnCallback(static function (MappingVersion $mappingVersion, LatLng $latLng) use (&$convertedLngs, $floor): LatLng {
+                    $convertedLngs[] = $latLng->getLng();
+
+                    return new LatLng($latLng->getLat(), $latLng->getLng() + 1, $floor);
+                });
+            $this->app->instance(CoordinatesServiceInterface::class, $coordinatesService);
+
+            // Act
+            $result = app(KillZonePathServiceInterface::class)->calculateForRoute($dungeonRoute, true, false);
+
+            // Assert
+            $this->assertSame([[101.0, 121.0], [121.0, 141.0]], array_map(
+                static fn(array $segment): array => array_column($segment['points'], 'lng'),
+                $result,
+            ));
+            $this->assertSame([100.0, 120.0, 140.0], $convertedLngs);
+        } finally {
+            $dungeonRoute?->killZones()->delete();
+            $dungeonRoute?->delete();
+            $mappingVersion->delete();
+        }
+    }
+
+    /**
+     * A new mapping version starts as a copy of the dungeon's previous one: without these, only the pulls are on the path.
+     */
+    private function deletePathNodesOfTheMapping(MappingVersion $mappingVersion): void
+    {
+        DungeonStart::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+        DungeonFloorSwitchMarker::query()->where('mapping_version_id', $mappingVersion->id)->delete();
+        DungeonTransport::query()->where('mapping_version_id', $mappingVersion->id)->delete();
     }
 }

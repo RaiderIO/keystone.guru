@@ -873,7 +873,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
     public function mapContextKillZones(CoordinatesServiceInterface $coordinatesService, bool $useFacade): Collection
     {
         /** @var Collection<int, KillZone> $killZones */
-        $killZones = $this->loadMissing(['killZones.enemies.floor', 'killZones.enemies.npc', 'killZones.floor'])->killZones;
+        $killZones = $this->loadMissing(['killZones.enemies.floor', 'killZones.floor'])->killZones;
 
         if ($this->getMappingVersionOrFail()->facade_enabled && $useFacade) {
             // The facade conversion rewrites each kill zone's location - leave the route's own kill zones untouched

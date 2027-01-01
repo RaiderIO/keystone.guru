@@ -219,7 +219,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
             )
         )) {
             $floorTotals = [];
-            foreach ($this->getEnemies() as $enemy) {
+            foreach ($this->getEnemiesForLocation() as $enemy) {
                 if (!isset($floorTotals[$enemy->floor_id])) {
                     $floorTotals[$enemy->floor_id] = 0;
                 }
@@ -231,7 +231,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
                 // Will get a random floor if there's equal counts on multiple floors, that's ok
                 $floorId = array_search(max($floorTotals), $floorTotals, true);
 
-                $enemyOnFloor = $this->getEnemies()->firstWhere('floor_id', $floorId);
+                $enemyOnFloor = $this->getEnemiesForLocation()->firstWhere('floor_id', $floorId);
                 $result       = $enemyOnFloor !== null && $enemyOnFloor->relationLoaded('floor')
                     ? $enemyOnFloor->floor
                     : Floor::findOrFail($floorId);
@@ -246,7 +246,7 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         if (isset($this->lat) && isset($this->lng)) {
             return new LatLng($this->lat, $this->lng, $this->getDominantFloor(true));
         } else {
-            $enemies = $this->getEnemies();
+            $enemies = $this->getEnemiesForLocation();
 
             if ($enemies->isEmpty()) {
                 return null;
@@ -415,6 +415,20 @@ class KillZone extends Model implements BelongsToDungeonRouteInterface
         }
 
         return $relations;
+    }
+
+    /**
+     * The enemies when only where they stand matters: their npc is not loaded for it.
+     *
+     * @return EloquentCollection<int, Enemy>
+     */
+    private function getEnemiesForLocation(): EloquentCollection
+    {
+        if (!$this->relationLoaded('enemies')) {
+            $this->load('enemies');
+        }
+
+        return $this->getRelation('enemies');
     }
 
     #[Override]
