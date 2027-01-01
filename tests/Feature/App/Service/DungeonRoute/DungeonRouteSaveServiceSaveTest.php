@@ -1281,7 +1281,7 @@ final class DungeonRouteSaveServiceSaveTest extends DungeonRouteSaveServiceTestC
         $route = DungeonRoute::factory()->create(['season_id' => Season::SEASON_TWW_S2]);
 
         $otherDungeon = $this->getDungeonWithNonFacadeFloor(
-            static fn(Builder $query) => $query->whereNotNull('challenge_mode_id')->where('id', '!=', $route->dungeon_id),
+            static fn(Builder $query) => $query->whereNotNull('challenge_mode_id')->has('seasonDungeons')->where('id', '!=', $route->dungeon_id),
         );
 
         $season     = $this->loadTwwS3Season();
