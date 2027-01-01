@@ -40,17 +40,18 @@ class PageView extends Model
     /**
      * Tracks a view for this model. The view may not track if there's a recent view, and we're still in the same 'session'.
      *
-     * @param  User|null $user      The viewer, or null for a guest
-     * @param  string    $sessionId The viewer's session ID, which keeps track of guests
+     * @param  User|null $user         The viewer, or null for a guest
+     * @param  string    $sessionId    The viewer's session ID, which keeps track of guests
+     * @param  bool      $isNewSession True when this request started the session: it has no earlier view to look up
      * @return bool      True if the page view was tracked, false if it was not.
      */
-    public static function trackPageView(?User $user, string $sessionId, int $modelId, string $modelClass, ?int $source = null): bool
+    public static function trackPageView(?User $user, string $sessionId, int $modelId, string $modelClass, ?int $source = null, bool $isNewSession = false): bool
     {
         $result = false;
 
         $userId = $user === null ? -1 : $user->id;
 
-        $mostRecentPageView = PageView::getMostRecentPageView($userId, $sessionId, $modelId, $modelClass);
+        $mostRecentPageView = $isNewSession ? null : PageView::getMostRecentPageView($userId, $sessionId, $modelId, $modelClass);
 
         // Only if the view may be counted
         if ($mostRecentPageView === null || !$mostRecentPageView->isRecent()) {

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dungeon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Traits\TracksPageViews;
 use App\Http\Requests\Heatmap\HeatmapEmbedUrlFormRequest;
 use App\Http\Requests\Heatmap\HeatmapUrlFormRequest;
 use App\Models\Dungeon;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\App;
 
 class DungeonHeatmapController extends Controller
 {
+    use TracksPageViews;
+
     public function get(
         Request                     $request,
         GameVersionServiceInterface $gameVersionService,
@@ -155,7 +158,7 @@ class DungeonHeatmapController extends Controller
         } else {
             $floor = $resolvedFloor->floor;
 
-            $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
+            $this->trackPageViewAfterResponse($request, $dungeon, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
 
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
@@ -257,7 +260,7 @@ class DungeonHeatmapController extends Controller
 
         $heatmapActive = $dungeon->heatmap_enabled || isset($validated['token']);
 
-        $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED);
+        $this->trackPageViewAfterResponse($request, $dungeon, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_HEATMAP_EMBED);
 
         return view('dungeon.heatmap.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
             'gameVersion'             => $gameVersion,

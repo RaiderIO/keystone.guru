@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dungeon;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Traits\TracksPageViews;
 use App\Http\Requests\DungeonStart\DungeonStartNavigateFormRequest;
 use App\Http\Requests\DungeonTransport\DungeonTransportNavigateFormRequest;
 use App\Http\Requests\Heatmap\ExploreEmbedUrlFormRequest;
@@ -32,6 +33,8 @@ use Illuminate\Support\Facades\App;
 
 class DungeonExploreController extends Controller
 {
+    use TracksPageViews;
+
     public function get(
         Request                     $request,
         GameVersionServiceInterface $gameVersionService,
@@ -149,7 +152,7 @@ class DungeonExploreController extends Controller
 
             $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
-            $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
+            $this->trackPageViewAfterResponse($request, $dungeon, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON);
 
             /** @var \App\Models\User|null $user */
             $user = Auth::user();
@@ -282,7 +285,7 @@ class DungeonExploreController extends Controller
 
         $mostRecentSeason = $seasonService->getActiveSeasonForDungeon($dungeon, GameServerRegion::getUserOrDefaultRegion($request->user()));
 
-        $dungeon->trackPageView($request->user(), $request->session()->getId(), Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED);
+        $this->trackPageViewAfterResponse($request, $dungeon, Dungeon::PAGE_VIEW_SOURCE_VIEW_DUNGEON_EMBED);
 
         return view('dungeon.explore.gameversion.embed', array_merge($this->getFilterSettings($mostRecentSeason), [
             'gameVersion'             => $gameVersion,
