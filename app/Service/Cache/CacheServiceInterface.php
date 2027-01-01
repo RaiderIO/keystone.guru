@@ -48,6 +48,8 @@ interface CacheServiceInterface
 
     public function set(string $key, mixed $object, mixed $ttl = null): bool;
 
+    public function unset(string $key): bool;
+
     public function has(string $key): bool;
 
     public function dropCaches(): void;

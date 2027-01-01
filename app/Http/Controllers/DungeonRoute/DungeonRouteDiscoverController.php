@@ -94,9 +94,8 @@ class DungeonRouteDiscoverController extends Controller
             ->withGameVersion($gameVersion)
             ->withSeason($season);
 
-        $newDungeonRoutes     = $discoverService->new();
-        $popularDungeonRoutes = $discoverService->popularGroupedByDungeon();
-        $thumbnailService->dungeonRoutesDisplayed($newDungeonRoutes->merge($popularDungeonRoutes->flatten(1)));
+        $dungeonRoutes = $discoverService->overview();
+        $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes['new']->merge($dungeonRoutes['popular']->flatten(1)));
 
         return view('dungeonroute.discover.discover', [
             'breadcrumbs'       => 'dungeonroutes.season',
@@ -107,10 +106,7 @@ class DungeonRouteDiscoverController extends Controller
             'gridDungeons'  => $season->dungeons()->active()->get()->sortBy('id')->values(),
             'gameVersion'   => $gameVersion,
             'season'        => $season,
-            'dungeonroutes' => [
-                'new'     => $newDungeonRoutes,
-                'popular' => $popularDungeonRoutes,
-            ],
+            'dungeonroutes' => $dungeonRoutes,
         ]);
     }
 
@@ -202,9 +198,8 @@ class DungeonRouteDiscoverController extends Controller
 
         $gameVersion = $gameVersionService->getGameVersion(Auth::user(), app(GuestContext::class));
 
-        $newDungeonRoutes     = $discoverService->new();
-        $popularDungeonRoutes = $discoverService->popularGroupedByDungeon();
-        $thumbnailService->dungeonRoutesDisplayed($newDungeonRoutes->merge($popularDungeonRoutes->flatten(1)));
+        $dungeonRoutes = $discoverService->overview();
+        $thumbnailService->dungeonRoutesDisplayed($dungeonRoutes['new']->merge($dungeonRoutes['popular']->flatten(1)));
 
         return view('dungeonroute.discover.discover', [
             'breadcrumbs'       => 'dungeonroutes.expansion',
@@ -212,10 +207,7 @@ class DungeonRouteDiscoverController extends Controller
             'gridDungeons'      => $expansion->dungeonsAndRaids()->active()->get()->sortBy('id')->values(),
             'gameVersion'       => $gameVersion,
             'expansion'         => $expansion,
-            'dungeonroutes'     => [
-                'new'     => $newDungeonRoutes,
-                'popular' => $popularDungeonRoutes,
-            ],
+            'dungeonroutes'     => $dungeonRoutes,
         ]);
     }
 

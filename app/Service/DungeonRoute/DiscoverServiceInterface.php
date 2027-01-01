@@ -70,6 +70,13 @@ interface DiscoverServiceInterface
      */
     public function category(DiscoverCategory $category, ?Season $season = null): Collection;
 
+    /**
+     * The new() and the popularGroupedByDungeon() of an overview page, whose routes are read together.
+     *
+     * @return array{new: Collection<int, mixed>, popular: Collection<string, mixed>}
+     */
+    public function overview(): array;
+
     /** @return Collection<int, mixed> */
     public function popular(): Collection;
 

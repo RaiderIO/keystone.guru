@@ -149,6 +149,17 @@ abstract class BaseDiscoverService implements DiscoverServiceInterface
     /**
      * {@inheritDoc}
      */
+    public function overview(): array
+    {
+        return [
+            'new'     => $this->new(),
+            'popular' => $this->popularGroupedByDungeon(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
     public function heroRoutes(Season $season, GameServerRegion $region, int $topPerDungeon = self::HERO_TOP_ROUTES_PER_DUNGEON): Collection
     {
         /** @var Collection<int, DungeonRoute> $heroRoutes */

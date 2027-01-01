@@ -20,9 +20,17 @@ trait RemembersToFile
 
         // Use a local cache store to avoid issues with file names
         // This is useful for temporary or development purposes
-        // The key is prefixed with "local:" to avoid filename issues
-        $localKey = "local:$key";                     // avoids filename issues
+        return Cache::store('tmp_file')->remember($this->getLocalKey($key), $ttl, $compute);
+    }
 
-        return Cache::store('tmp_file')->remember($localKey, $ttl, $compute);
+    private function forgetLocal(string $key): void
+    {
+        Cache::store('tmp_file')->forget($this->getLocalKey($key));
+    }
+
+    private function getLocalKey(string $key): string
+    {
+        // The key is prefixed with "local:" to avoid filename issues
+        return sprintf('local:%s', $key);
     }
 }

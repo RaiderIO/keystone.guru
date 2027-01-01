@@ -105,6 +105,7 @@ class Cache extends SchedulerCommand
                     $discoverService->newBySeason($season);
 
                     $discoverService = $discoverService->withSeason($season);
+                    $discoverService->popularGroupedByDungeon();
                     foreach ($season->dungeons()->active()->get() as $dungeon) {
 //                        dump(sprintf('-- Dungeon %s', $dungeon->key));
                         $this->info(sprintf('-- Dungeon %s (%s)', __($dungeon->name), $dungeon->key));

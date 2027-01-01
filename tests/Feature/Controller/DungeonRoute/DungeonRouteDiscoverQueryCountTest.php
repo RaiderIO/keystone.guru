@@ -102,6 +102,23 @@ final class DungeonRouteDiscoverQueryCountTest extends PublicTestCase
         ];
     }
 
+    #[Test]
+    public function home_givenCardsInTheCardCache_doesNotReadTheDungeonsOfTheirRoutes(): void
+    {
+        // Arrange - the cache service of the local and testing environments never writes
+        $this->app->bind(CacheServiceInterface::class, CacheService::class);
+        $routes               = $this->createRoutes(1);
+        $isDungeonQuery       = static fn(string $sql): bool => str_contains($sql, 'from `dungeons` where `dungeons`.`id` in');
+        $queriesOfFirstRender = $this->getPageQueries(route('home'), $routes);
+
+        // Act
+        $queriesOfCachedCards = $this->getPageQueries(route('home'), $routes);
+
+        // Assert
+        $this->assertNotSame([], array_filter($queriesOfFirstRender, $isDungeonQuery), 'The card did not read its dungeon');
+        $this->assertSame([], array_filter($queriesOfCachedCards, $isDungeonQuery));
+    }
+
     private function getUrl(string $routeName, bool $season): string
     {
         $parameters = ['gameVersion' => GameVersion::getDefaultGameVersion()];
