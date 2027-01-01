@@ -13,6 +13,7 @@ use App\Models\User;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\CreatesDungeon;
+use Tests\Fixtures\Traits\RendersCachedRouteCards;
 use Tests\TestCases\AjaxPublicTestCase;
 use Tests\Tier\Tier;
 
@@ -25,6 +26,7 @@ use Tests\Tier\Tier;
 final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestCase
 {
     use CreatesDungeon;
+    use RendersCachedRouteCards;
 
     private User $owner;
 
@@ -91,6 +93,30 @@ final class AjaxDungeonRouteControllerPublishMigrateTest extends AjaxPublicTestC
         // Assert
         $response->assertNoContent();
         $this->assertSame(PublishedState::ALL[PublishedState::TEAM], $this->dungeonRoute->fresh()?->published_state_id);
+    }
+
+    #[Test]
+    public function publishedState_givenWorldAndACachedCard_marksTheCardAsNew(): void
+    {
+        // Arrange
+        $this->enableCardCache();
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->update(['published_at' => now()->subYear()]);
+
+        try {
+            $before = $this->renderCachedCard($this->dungeonRoute);
+
+            // Act
+            $response = $this->postJson(route('api.dungeonroute.publishedstate', ['dungeonRoute' => $this->dungeonRoute]), [
+                'published_state' => PublishedState::WORLD,
+            ]);
+
+            // Assert
+            $response->assertNoContent();
+            $this->assertStringNotContainsString('leaderboard_new', $before);
+            $this->assertStringContainsString('leaderboard_new', $this->renderCachedCard($this->dungeonRoute));
+        } finally {
+            DungeonRoute::dropCaches($this->dungeonRoute->id);
+        }
     }
 
     #[Test]

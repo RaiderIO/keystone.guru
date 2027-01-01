@@ -27,6 +27,7 @@ use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
 use Tests\Feature\Traits\ProvidesDungeon;
 use Tests\Fixtures\LoggingFixtures;
+use Tests\Fixtures\Traits\RendersCachedRouteCards;
 use Tests\TestCases\PublicTestCase;
 use Tests\Unit\App\Service\DungeonRoute\Logging\TestableThumbnailServiceLogging;
 use Throwable;
@@ -35,6 +36,7 @@ use Throwable;
 final class ThumbnailServiceTest extends PublicTestCase
 {
     use ProvidesDungeon;
+    use RendersCachedRouteCards;
 
     private function buildService(ThumbnailServiceLoggingInterface $log, bool $paused = false): ThumbnailService
     {
@@ -710,6 +712,36 @@ final class ThumbnailServiceTest extends PublicTestCase
                     ->count(),
             );
         } finally {
+            DungeonRouteThumbnail::where('dungeon_route_id', $dungeonRoute->id)->get()->each->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function attachThumbnailToDungeonRoute_givenACachedCard_showsTheNewThumbnail(): void
+    {
+        // Arrange
+        $disk = config('filesystems.default');
+        Storage::fake($disk);
+        $this->enableCardCache();
+
+        $dungeonRoute = DungeonRoute::factory()->create();
+        $floor        = $dungeonRoute->dungeon->floors()->firstOrFail();
+        $service      = $this->buildService($this->createStubPublic(ThumbnailServiceLoggingInterface::class));
+        $method       = new ReflectionMethod($service, 'attachThumbnailToDungeonRoute');
+
+        try {
+            $method->invoke($service, $dungeonRoute, $floor->index, 'thumbnails/old.jpg', 'fake-image-bytes', $disk);
+            $before = $this->renderCachedCard($dungeonRoute);
+
+            // Act
+            $method->invoke($service, $dungeonRoute, $floor->index, 'thumbnails/new.jpg', 'fake-image-bytes', $disk);
+
+            // Assert
+            $this->assertStringContainsString('thumbnails/old.jpg', $before);
+            $this->assertStringContainsString('thumbnails/new.jpg', $this->renderCachedCard($dungeonRoute));
+        } finally {
+            DungeonRoute::dropCaches($dungeonRoute->id);
             DungeonRouteThumbnail::where('dungeon_route_id', $dungeonRoute->id)->get()->each->delete();
             $dungeonRoute->delete();
         }

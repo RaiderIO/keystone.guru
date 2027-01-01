@@ -198,6 +198,12 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
     public const int AI_MODEL_MAX_LENGTH = 100;
 
+    /** Shown on the route's card and saved on their own; saving a change of one drops the cached cards. */
+    private const array CARD_ATTRIBUTES = [
+        'enemy_forces',
+        'published_at',
+    ];
+
     /** The published states in which anyone, not only the author and their team, can open the route. */
     public const array OPEN_TO_ANYONE_PUBLISHED_STATE_IDS = [
         PublishedState::ALL[PublishedState::WORLD_WITH_LINK],
@@ -1580,6 +1586,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
         $this->update(['enemy_forces' => $this->getEnemyForces()]);
 
+        self::dropCaches($this->id);
+
         return true;
     }
 
@@ -1946,10 +1954,14 @@ class DungeonRoute extends Model implements TracksPageViewInterface
      *
      * All card variants of a route live as fields in a single Redis hash, so every variant is dropped in one
      * bounded operation regardless of how many orientation/locale/flag combinations exist.
+     *
+     * Every write that changes what a card shows must call this, unless it saves the model with one of
+     * CARD_ATTRIBUTES changed.
      */
     public static function dropCaches(int $dungeonRouteId): void
     {
-        resolve(CacheServiceInterface::class)->dropHashCache(self::getCardCacheKey($dungeonRouteId));
+        // afterCommit: a page that renders the card before the commit would cache the old one again
+        DB::afterCommit(static fn() => resolve(CacheServiceInterface::class)->dropHashCache(self::getCardCacheKey($dungeonRouteId)));
     }
 
     /**
@@ -2110,6 +2122,10 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         static::updated(static function (DungeonRoute $dungeonRoute): void {
             if ($dungeonRoute->wasChanged(['team_id', 'dungeon_id'])) {
                 $dungeonRoute->deleteMismatchedTeamAssignedRoutes();
+            }
+
+            if ($dungeonRoute->wasChanged(self::CARD_ATTRIBUTES)) {
+                self::dropCaches($dungeonRoute->id);
             }
         });
 

@@ -805,6 +805,9 @@ class ThumbnailService implements ThumbnailServiceInterface
 
             Storage::disk($disk)->put($target, $thumbnailData);
 
+            // The cached cards point at the file that was just deleted
+            DungeonRoute::dropCaches($dungeonRoute->id);
+
             $this->log->attachThumbnailToDungeonRouteSuccess(target: $target, fileExists: Storage::disk($disk)->exists($target));
 
             return $dungeonRouteThumbnail;

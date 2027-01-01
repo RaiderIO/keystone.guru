@@ -102,9 +102,10 @@ final class CacheServiceHashTest extends PublicTestCase
         $this->assertSame('<div>card</div>', unserialize($hsetCalls[0][2]), 'HSET must store the serialized value');
 
         $expireCalls = $this->paramsForCommand($recordedCommands, 'EXPIRE');
-        $this->assertCount(1, $expireCalls, 'A cache miss with a TTL must refresh the hash TTL via EXPIRE');
+        $this->assertCount(1, $expireCalls, 'A cache miss with a TTL must set the hash TTL via EXPIRE');
         $this->assertSame($this->prefix() . 'dungeonroute_card:123', $expireCalls[0][0], 'EXPIRE must target the prefixed hash key');
         $this->assertSame((string)(60 * 60), $expireCalls[0][1], 'A "1 hour" TTL must expire the hash after 3600 seconds');
+        $this->assertSame('NX', $expireCalls[0][2], 'EXPIRE must leave the TTL of an existing hash alone');
     }
 
     #[Test]

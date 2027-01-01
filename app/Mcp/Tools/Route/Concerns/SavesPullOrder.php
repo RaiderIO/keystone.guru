@@ -47,6 +47,8 @@ trait SavesPullOrder
                     // Deleted in the meantime: the order of the other pulls still stands
                 }
             }
+
+            DungeonRoute::dropCaches($dungeonRoute->id);
         }, 3);
     }
 }

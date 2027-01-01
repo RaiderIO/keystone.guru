@@ -183,11 +183,11 @@ class CacheService implements CacheServiceInterface
         if (!$this->isBypassCache()) {
             $this->redisService->rawCommand($redis, 'HSET', $prefixedKey, $field, serialize($value));
 
-            // Redis can only expire a hash as a whole, so refresh the TTL of the entire hash on every write.
-            // A frequently viewed route thus keeps all of its cached variants warm together.
+            // Redis can only expire a hash as a whole. NX leaves the TTL of an existing hash alone: renewing it
+            // on every new field would keep the older fields past their TTL for as long as new ones arrive.
             $ttlSeconds = $this->ttlToSeconds($ttl);
             if ($ttlSeconds !== null) {
-                $this->redisService->rawCommand($redis, 'EXPIRE', $prefixedKey, (string)$ttlSeconds);
+                $this->redisService->rawCommand($redis, 'EXPIRE', $prefixedKey, (string)$ttlSeconds, 'NX');
             }
         }
 
