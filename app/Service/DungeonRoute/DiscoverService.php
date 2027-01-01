@@ -175,7 +175,9 @@ class DiscoverService extends BaseDiscoverService
                 )) as weightedPopularity',
             )
             ->reorder()
-            ->orderByRaw('weightedPopularity DESC');
+            ->orderByRaw('weightedPopularity DESC')
+            // Many routes share a popularity of 0
+            ->orderByDesc('dungeon_routes.id');
     }
 
     /**

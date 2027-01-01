@@ -158,25 +158,69 @@ final class DungeonRouteServiceUpdatePopularityTest extends PublicTestCase
     }
 
     #[Test]
-    public function updatePopularity_givenRouteWithoutRecentPageViews_keepsItsPopularity(): void
+    public function updatePopularity_givenRoutesWithoutRecentPageViews_resetsOnlyTheirPopularity(): void
     {
         // Arrange
-        $viewedRoute   = null;
-        $unviewedRoute = null;
+        $viewedRoute       = null;
+        $neverViewedRoute  = null;
+        $formerViewedRoute = null;
 
         try {
-            $dungeon       = $this->createDungeon();
-            $viewedRoute   = $this->createViewedRoute($dungeon->id, $dungeon->mappingVersions()->firstOrFail()->id);
-            $unviewedRoute = $this->createRoute($dungeon->id, $dungeon->mappingVersions()->firstOrFail()->id, 7);
+            $dungeon          = $this->createDungeon();
+            $mappingVersionId = $dungeon->mappingVersions()->firstOrFail()->id;
+            $viewedRoute      = $this->createRoute($dungeon->id, $mappingVersionId, 7);
+            $this->createPageViews($viewedRoute, self::VIEW_COUNT);
+            $neverViewedRoute  = $this->createRoute($dungeon->id, $mappingVersionId, 7);
+            $formerViewedRoute = $this->createRoute($dungeon->id, $mappingVersionId, 7);
+            $this->createPageViews(
+                $formerViewedRoute,
+                self::VIEW_COUNT,
+                now()->subDays(config('keystoneguru.discover.service.popular_days') + 1),
+            );
+            $updatedAt = now()->subDays(3)->toDateTimeString();
+            DungeonRoute::query()->whereKey($neverViewedRoute->id)->toBase()->update(['updated_at' => $updatedAt]);
 
             // Act
             app(DungeonRouteServiceInterface::class)->updatePopularity();
 
             // Assert
             $this->assertSame(self::VIEW_COUNT, $viewedRoute->refresh()->popularity);
-            $this->assertSame(7, $unviewedRoute->refresh()->popularity);
+            $this->assertSame(0, $neverViewedRoute->refresh()->popularity);
+            $this->assertSame(0, $formerViewedRoute->refresh()->popularity);
+            $this->assertSame($updatedAt, $neverViewedRoute->updated_at->toDateTimeString());
         } finally {
-            $this->deleteRoutesAndTheirPageViews([$viewedRoute, $unviewedRoute]);
+            $this->deleteRoutesAndTheirPageViews([$viewedRoute, $neverViewedRoute, $formerViewedRoute]);
+        }
+    }
+
+    #[Test]
+    public function updatePopularity_givenRouteAlreadyAtZero_writesOnlyTheRouteThatHasPopularity(): void
+    {
+        // Arrange
+        $popularRoute = null;
+        $zeroRoute    = null;
+
+        try {
+            $dungeon          = $this->createDungeon();
+            $mappingVersionId = $dungeon->mappingVersions()->firstOrFail()->id;
+            $popularRoute     = $this->createRoute($dungeon->id, $mappingVersionId, 7);
+            $zeroRoute        = $this->createRoute($dungeon->id, $mappingVersionId, 0);
+
+            $writtenIds = collect();
+            DB::listen(static function (QueryExecuted $query) use ($writtenIds): void {
+                if (preg_match('/^\s*UPDATE\b/i', $query->sql)) {
+                    $writtenIds->push(...$query->bindings);
+                }
+            });
+
+            // Act
+            app(DungeonRouteServiceInterface::class)->updatePopularity();
+
+            // Assert
+            $this->assertContains($popularRoute->id, $writtenIds->all());
+            $this->assertNotContains($zeroRoute->id, $writtenIds->all());
+        } finally {
+            $this->deleteRoutesAndTheirPageViews([$popularRoute, $zeroRoute]);
         }
     }
 

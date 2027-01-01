@@ -50,6 +50,14 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     }
 
     /**
+     * @param Collection<int, int> $exceptDungeonRouteIds
+     */
+    public function resetPopularityExcept(Collection $exceptDungeonRouteIds, int $chunkSize): int
+    {
+        return 0;
+    }
+
+    /**
      * @param Collection<int, int> $dungeonRouteIds
      */
     public function stampLastHeroAt(Collection $dungeonRouteIds): int

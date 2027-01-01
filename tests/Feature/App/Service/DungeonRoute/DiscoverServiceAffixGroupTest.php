@@ -165,6 +165,29 @@ final class DiscoverServiceAffixGroupTest extends PublicTestCase
     }
 
     #[Test]
+    public function popularByDungeonAndAffixGroup_givenRoutesWithoutPopularity_returnsTheNewestFirst(): void
+    {
+        // Arrange
+        [$dungeon]    = $this->getSeasonDungeons();
+        [$affixGroup] = $this->getAffixGroups();
+        $routes       = [];
+
+        try {
+            $routes[] = $oldest = $this->createRoute($dungeon, [$affixGroup], ['popularity' => 0]);
+            $routes[] = $popular = $this->createRoute($dungeon, [$affixGroup], ['popularity' => 1]);
+            $routes[] = $newest = $this->createRoute($dungeon, [$affixGroup], ['popularity' => 0]);
+
+            // Act
+            $result = $this->discoverService($routes)->popularByDungeonAndAffixGroup($dungeon, $affixGroup);
+
+            // Assert
+            $this->assertSame([$popular->id, $newest->id, $oldest->id], $result->pluck('id')->all());
+        } finally {
+            $this->deleteRoutes($routes);
+        }
+    }
+
+    #[Test]
     public function popularGroupedByDungeonByAffixGroup_givenSeasonRoutes_returnsEverySeasonDungeonWithItsMatchingRoutes(): void
     {
         // Arrange

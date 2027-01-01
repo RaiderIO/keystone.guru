@@ -44,6 +44,7 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
     public function updatePopularity(): int
     {
         $updatedRouteCount = 0;
+        $resetRouteCount   = 0;
 
         try {
             $this->log->updatePopularityStart();
@@ -57,11 +58,17 @@ readonly class DungeonRouteService implements DungeonRouteServiceInterface
             foreach ($viewCountsByRouteId->chunk(self::POPULARITY_UPDATE_CHUNK_SIZE) as $chunk) {
                 $updatedRouteCount += $this->updatePopularityFromViewCounts($chunk);
             }
+
+            // The popularity is a multiple of the recent views, so without any it is 0
+            $resetRouteCount = $this->dungeonRouteRepository->resetPopularityExcept(
+                $viewCountsByRouteId->keys(),
+                self::POPULARITY_UPDATE_CHUNK_SIZE,
+            );
         } finally {
-            $this->log->updatePopularityEnd(updatedRouteCount: $updatedRouteCount);
+            $this->log->updatePopularityEnd(updatedRouteCount: $updatedRouteCount, resetRouteCount: $resetRouteCount);
         }
 
-        return $updatedRouteCount;
+        return $updatedRouteCount + $resetRouteCount;
     }
 
     public function updateRating(): int

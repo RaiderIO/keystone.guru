@@ -12,7 +12,9 @@ use App\Repositories\Database\DungeonRoute\Dtos\KillZoneEnemyForces;
 use App\Repositories\Database\DungeonRoute\DungeonRouteRepository;
 use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Service\Season\SeasonServiceInterface;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -211,6 +213,40 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
             $this->assertSame([$dungeonRoute->id], $result->pluck('id')->all());
         } finally {
             $excludedRoutes->each(static fn(DungeonRoute $excludedRoute) => $excludedRoute->delete());
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    public function findRoutes_givenRoutesWithTheSamePopularity_returnsTheNewestFirst(): void
+    {
+        // Arrange
+        $title        = 'UniqueSamePopularityRouteTitle86420';
+        $dungeonRoute = DungeonRoute::factory()->create(['title' => $title, 'expires_at' => null, 'popularity' => 0]);
+        $attributes   = [
+            'dungeon_id'         => $dungeonRoute->dungeon_id,
+            'mapping_version_id' => $dungeonRoute->mapping_version_id,
+            'title'              => $title,
+            'expires_at'         => null,
+        ];
+        $popularRoute = DungeonRoute::factory()->create([...$attributes, 'popularity' => 1]);
+        $newestRoute  = DungeonRoute::factory()->create([...$attributes, 'popularity' => 0]);
+
+        try {
+            $this->assertNotNull($dungeonRoute->mappingVersion);
+
+            // Act
+            $result = $this->repository->findRoutes(new DungeonRouteSearchFilter(
+                mappingVersion: $dungeonRoute->mappingVersion,
+                title: $title,
+            ));
+
+            // Assert
+            $this->assertSame([$popularRoute->id, $newestRoute->id, $dungeonRoute->id], $result->pluck('id')->all());
+        } finally {
+            $newestRoute->delete();
+            $popularRoute->delete();
             $dungeonRoute->delete();
         }
     }
@@ -559,6 +595,37 @@ final class DungeonRouteRepositoryTest extends PublicTestCase
 
         // Assert
         $this->assertSame(0, $result);
+    }
+
+    #[Test]
+    #[Group(Tier::FULL)]
+    public function resetPopularityExcept_givenMoreRoutesThanTheChunkSize_resetsAllOfThemInChunks(): void
+    {
+        // Arrange
+        $otherRouteIds = DungeonRoute::query()->where('popularity', '>', 0)->pluck('id');
+        $dungeonRoutes = DungeonRoute::factory()->count(4)->create(['popularity' => 7]);
+
+        try {
+            $keptRoute = $dungeonRoutes->firstOrFail();
+            $chunks    = [];
+            DB::listen(static function (QueryExecuted $query) use (&$chunks): void {
+                if (str_starts_with($query->sql, 'update')) {
+                    $chunks[] = array_slice($query->bindings, 1);
+                }
+            });
+
+            // Act
+            $result = $this->repository->resetPopularityExcept($otherRouteIds->push($keptRoute->id), 2);
+
+            // Assert
+            $resetIds = $dungeonRoutes->skip(1)->pluck('id')->all();
+            $this->assertSame(3, $result);
+            $this->assertSame([2, 1], array_map('count', $chunks));
+            $this->assertEqualsCanonicalizing($resetIds, array_merge(...$chunks));
+            $this->assertSame([7, 0, 0, 0], $dungeonRoutes->map(static fn(DungeonRoute $dungeonRoute): int => $dungeonRoute->refresh()->popularity)->all());
+        } finally {
+            $dungeonRoutes->each(static fn(DungeonRoute $dungeonRoute) => $dungeonRoute->delete());
+        }
     }
 
     #[Test]
