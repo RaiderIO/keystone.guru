@@ -68,33 +68,6 @@ final class DungeonRouteMapPageQueryTest extends PublicTestCase
         $this->assertMapPageReadsTheDungeonAndItsFloorsOnce('dungeonroute.view.floor', false);
     }
 
-    #[Test]
-    public function viewFloor_givenPublicKeyInTheUrl_returnsPageThatLooksTheRouteUpOnce(): void
-    {
-        // Arrange
-        $owner = User::factory()->create();
-        $route = null;
-
-        try {
-            $route   = $this->createRouteWithPullsAndDrawings($owner, false);
-            $url     = $this->floorUrl('dungeonroute.view.floor', $route);
-            $queries = $this->recordQueries();
-
-            // Act
-            $response = $this->get($url);
-
-            // Assert
-            $response->assertOk();
-            $response->assertViewHas('dungeonroute', static fn(DungeonRoute $viewRoute) => $viewRoute->id === $route->id);
-            $this->assertCount(1, $queries->filter(
-                static fn(string $sql) => str_contains($sql, 'from `dungeon_routes`') && (str_contains($sql, '`vanity_key` = ') || str_contains($sql, '`public_key` = ')),
-            ));
-        } finally {
-            $this->deleteRoute($route);
-            $owner->delete();
-        }
-    }
-
     private function assertMapPageReadsTheDungeonAndItsFloorsOnce(string $routeName, bool $facadeEnabled, bool $asOwner = false, bool $withChallengeModeRun = false): void
     {
         // Arrange

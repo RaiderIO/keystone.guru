@@ -347,17 +347,8 @@ class DungeonRoute extends Model implements TracksPageViewInterface
             return parent::resolveRouteBinding($value, $field);
         }
 
-        // One round trip for both keys: each half of the union keeps its own index, and a custom URL wins from the
-        // public key of another route
-        $matches = $this->newQuery()->select('id')->selectRaw('0 as precedence')->where('vanity_key', $value)->limit(1)
-            ->unionAll($this->newQuery()->select('id')->selectRaw('1 as precedence')->where('public_key', $value)->limit(1));
-
         /** @var static|null */
-        return $this->newQuery()
-            ->joinSub($matches, 'matches', 'matches.id', '=', $this->qualifyColumn('id'))
-            ->orderBy('matches.precedence')
-            ->select($this->qualifyColumn('*'))
-            ->first();
+        return $this->where('vanity_key', $value)->first() ?? $this->where('public_key', $value)->first();
     }
 
     /**
