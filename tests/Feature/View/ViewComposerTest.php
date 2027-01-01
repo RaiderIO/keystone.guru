@@ -157,6 +157,7 @@ final class ViewComposerTest extends PublicTestCase
     {
         $this->assertComposerSetsKeys(DungeonSelectComposer::class, 'common.dungeon.select', [
             'currentSeason', 'nextSeason', 'allExpansions', 'allDungeons', 'allRaids', 'allActiveDungeons', 'allActiveRaids', 'siegeOfBoralus',
+            'gameVersionIdsByDungeonId', 'dungeonIdsBySeasonId',
         ]);
     }
 

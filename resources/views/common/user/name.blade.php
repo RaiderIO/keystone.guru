@@ -14,7 +14,7 @@ $link                   ??= false;
 $showAnonIcon           ??= true;
 $showRaiderIOStaffImage ??= true;
 // hasRole() queries per user, also when the roles are eager loaded
-$isRaiderIOStaff        = $showRaiderIOStaffImage && isset($user) && $user->loadMissing('roles')->roles->contains('name', Role::ROLE_INTERNAL_TEAM);
+$isRaiderIOStaff        = $showRaiderIOStaffImage && isset($user) && $user->loadMissingUnlessAutoloaded('roles')->roles->contains('name', Role::ROLE_INTERNAL_TEAM);
 ?>
 
 @isset($user)

@@ -16,9 +16,11 @@ use App\Models\Expansion;
 use App\Models\Faction;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
+use App\Models\Mapping\MappingVersion;
 use App\Models\PublishedState;
 use App\Models\RouteAttribute;
 use App\Models\Season;
+use App\Models\SeasonDungeon;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\User;
@@ -383,6 +385,38 @@ class ViewService implements ViewServiceInterface
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function getGameVersionIdsByDungeonId(): Collection
+    {
+        /** @var Collection<int, array<int, int>> $gameVersionIdsByDungeonId */
+        $gameVersionIdsByDungeonId = $this->cachedGlobal('game_version_ids_by_dungeon_id', static fn() => MappingVersion::query()
+            ->toBase()
+            ->distinct()
+            ->get(['dungeon_id', 'game_version_id'])
+            ->groupBy('dungeon_id')
+            ->map(static fn(Collection $rows) => $rows->pluck('game_version_id')->all()), 3600);
+
+        return $gameVersionIdsByDungeonId;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function getDungeonIdsBySeasonId(): Collection
+    {
+        /** @var Collection<int, array<int, int>> $dungeonIdsBySeasonId */
+        $dungeonIdsBySeasonId = $this->cachedGlobal('dungeon_ids_by_season_id', static fn() => SeasonDungeon::query()
+            ->toBase()
+            ->orderBy('id')
+            ->get(['season_id', 'dungeon_id'])
+            ->groupBy('season_id')
+            ->map(static fn(Collection $rows) => $rows->pluck('dungeon_id')->all()), 3600);
+
+        return $dungeonIdsBySeasonId;
+    }
+
+    /**
      * Recomputes every cached global getter without reading it from Redis, and writes it there. A value that is still
      * in this machine's own file cache is not recomputed and not written, so most runs do nothing for most values.
      */
@@ -416,6 +450,8 @@ class ViewService implements ViewServiceInterface
         $this->getDungeonExpansions();
         $this->getAllSpeedrunDungeons();
         $this->getDungeonStartsByDungeonId();
+        $this->getGameVersionIdsByDungeonId();
+        $this->getDungeonIdsBySeasonId();
 
         $this->forceRefresh = false;
     }

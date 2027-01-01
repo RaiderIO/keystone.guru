@@ -177,7 +177,9 @@ class Season extends Model
 
     public function hasDungeon(Dungeon $dungeon): bool
     {
-        return $this->seasonDungeons()->where('dungeon_id', $dungeon->id)->exists();
+        return $this->relationLoaded('dungeons')
+            ? $this->dungeons->contains('id', $dungeon->id)
+            : $this->seasonDungeons()->where('dungeon_id', $dungeon->id)->exists();
     }
 
     /**

@@ -153,6 +153,20 @@ interface ViewServiceInterface
      */
     public function getDungeonStartsByDungeonId(): Collection;
 
+    /**
+     * The game versions that each dungeon has a mapping version of.
+     *
+     * @return Collection<int, array<int, int>>
+     */
+    public function getGameVersionIdsByDungeonId(): Collection;
+
+    /**
+     * The dungeons of each season, in the order of the season.
+     *
+     * @return Collection<int, array<int, int>>
+     */
+    public function getDungeonIdsBySeasonId(): Collection;
+
     public function warmGlobalCaches(): void;
 
     public function getCurrentExpansionForRegion(GameServerRegion $gameServerRegion): Expansion;

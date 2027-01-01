@@ -23,7 +23,7 @@ use Laravel\Pennant\Feature;
  */
 
 if (!isset($affixgroups)) {
-    $affixgroups = $seasonService->getCurrentSeason($userOrDefaultRegion)?->affixGroups()->with('affixes')->get() ?? collect();
+    $affixgroups = $seasonService->getCurrentSeason($userOrDefaultRegion)->affixGroups ?? collect();
 }
 
 // Ok if it's not set - it's just a random default then

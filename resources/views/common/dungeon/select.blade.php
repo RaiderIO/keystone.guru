@@ -3,10 +3,8 @@
 use App\Models\Dungeon;
 use App\Models\Expansion;
 use App\Models\GameVersion\GameVersion;
-use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,6 +15,8 @@ use Illuminate\Support\Collection;
  * @var Collection<int, Dungeon>   $allActiveDungeons
  * @var Collection<int, Dungeon>   $allActiveRaids
  * @var EloquentCollection<int, Expansion> $allExpansions
+ * @var Collection<int, array<int, int>> $gameVersionIdsByDungeonId
+ * @var Collection<int, array<int, int>> $dungeonIdsBySeasonId
  * @var Dungeon                    $siegeOfBoralus
  * @var Season                     $currentSeason
  * @var Season|null                $nextSeason
@@ -41,6 +41,11 @@ $multiple          ??= false;
 $showAllOfGiven   ??= false;
 $dungeonsSelect   = [];
 $seasonDungeonIds = collect();
+
+$isListed = static fn(Dungeon $dungeon): bool => $ignoreGameVersion || array_intersect(
+    $gameVersionIdsByDungeonId->get($dungeon->id, []),
+    $selectGameVersion->getMappingVersionGameVersionIds(),
+) !== [];
 
 // If we didn't get any specific dungeons to display, resort to some defaults we may have set
 if (!isset($dungeons)) {
@@ -73,12 +78,9 @@ if (!isset($dungeons)) {
     }
 
     if ($showExpansions) {
-        // Loaded for every expansion at once; hasDungeonForGameVersion() would otherwise query once per expansion
-        $allExpansions->loadMissing([
-            'dungeons.mappingVersions' => fn(HasMany $query) => $query->without('dungeon'),
-        ]);
-
-        $validExpansions = $allExpansions->when(!$ignoreGameVersion, static fn(Collection $collection) => $collection->filter(static fn(\App\Models\Expansion $expansion) => $expansion->hasDungeonForGameVersion($selectGameVersion)));
+        $validExpansions = $ignoreGameVersion
+            ? $allExpansions
+            : $allExpansions->filter(static fn(Expansion $expansion) => $expansion->dungeons->contains($isListed));
 
         foreach ($validExpansions as $expansion) {
             $key                                                        = sprintf('expansion-%d', $expansion->id);
@@ -92,12 +94,17 @@ if (!isset($dungeons)) {
     }
 
     if ($showSeasons) {
+        $dungeonsById = $allDungeons->concat($allRaids)->keyBy('id');
         foreach ($seasons as $season) {
-            $dungeonsSelect[$showLongName && $season->id === $nextSeason->id ? $season->name_long : $season->name] = $season->dungeons
+            $dungeonsOfSeason = collect($dungeonIdsBySeasonId->get($season->id, []))
+                ->map(static fn(int $dungeonId) => $dungeonsById->get($dungeonId))
+                ->filter();
+
+            $dungeonsSelect[$showLongName && $season->id === $nextSeason->id ? $season->name_long : $season->name] = $dungeonsOfSeason
                 ->mapWithKeys(static fn(Dungeon $dungeon) => [$dungeon->id => __($dungeon->name)])
                 ->toArray();
 
-            $seasonDungeonIds = $seasonDungeonIds->merge($season->dungeons->pluck('id'));
+            $seasonDungeonIds = $seasonDungeonIds->merge($dungeonsOfSeason->pluck('id'));
         }
     }
 
@@ -106,9 +113,7 @@ if (!isset($dungeons)) {
     $dungeonsSelect[__('view_common.dungeon.select.all')] = [-1 => __('view_common.dungeon.select.all_dungeons')];
 }
 
-$dungeonsByExpansion = $dungeons->load([
-    'mappingVersions' => fn(HasMany $query) => $query->without('dungeon'),
-])->groupBy('expansion_id');
+$dungeonsByExpansion = $dungeons->groupBy('expansion_id');
 
 
 // Group the dungeons by expansion
@@ -121,14 +126,7 @@ foreach ($dungeonsByExpansion as $expansionId => $dungeonsOfExpansion) {
 
     if ($expansion->active || !$activeOnly) {
         $dungeonsOfExpansionFiltered = $dungeonsOfExpansion
-            ->when(
-                !$ignoreGameVersion,
-                static fn(Collection $collection) => $collection->filter(
-                    static fn(Dungeon $dungeon) => $dungeon->mappingVersions->contains(
-                        static fn(MappingVersion $mappingVersion) => $selectGameVersion->listsDungeonOfMappingVersion($mappingVersion)
-                    )
-                )
-            )
+            ->filter($isListed)
             ->when(
                 $seasonDungeonIds->isNotEmpty(),
                 static fn(Collection $collection) => $collection->reject(

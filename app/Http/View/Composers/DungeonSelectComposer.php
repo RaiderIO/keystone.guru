@@ -24,6 +24,8 @@ readonly class DungeonSelectComposer implements ViewComposerInterface
         $view->with('allRaids', $this->viewService->getRaidsByExpansionIdDesc());
         $view->with('allActiveDungeons', $this->viewService->getActiveDungeonsByExpansionIdDesc());
         $view->with('allActiveRaids', $this->viewService->getActiveRaidsByExpansionIdDesc());
+        $view->with('gameVersionIdsByDungeonId', $this->viewService->getGameVersionIdsByDungeonId());
+        $view->with('dungeonIdsBySeasonId', $this->viewService->getDungeonIdsBySeasonId());
         $view->with('siegeOfBoralus', $this->viewService->getSiegeOfBoralus());
     }
 }

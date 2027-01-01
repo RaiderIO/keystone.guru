@@ -78,16 +78,16 @@ class DevDiscoverService extends BaseDiscoverService
     /**
      * {@inheritDoc}
      */
-    public function popularGroupedByDungeon(): Collection
+    public function popularGroupedByDungeon(?int $routesPerDungeon = null): Collection
     {
         return $this->popularBuilder()
             ->get()
             ->groupBy('dungeon_id')
-            ->mapWithKeys(function (Collection $routes, int $dungeonId) {
+            ->mapWithKeys(function (Collection $routes, int $dungeonId) use ($routesPerDungeon) {
                 /** @var DungeonRoute $firstRoute */
                 $firstRoute = $routes->first();
 
-                return [__($firstRoute->dungeon->name) => $routes->take(4)];
+                return [__($firstRoute->dungeon->name) => $routes->take($routesPerDungeon ?? 4)];
             });
     }
 

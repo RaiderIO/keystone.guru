@@ -23,7 +23,6 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use Teapot\StatusCode;
 
@@ -62,14 +61,13 @@ class SiteController extends Controller
             ->withSeason($season)
             ->withGameVersion($userOrDefaultGameVersion)
             ->excludeTeam(Team::getRaiderIOTeam())
-            ->popularGroupedByDungeon()
-            ->map(static fn(Collection $routes) => $routes->take(1))
+            ->popularGroupedByDungeon(1)
             ->flatten();
         $thumbnailService->dungeonRoutesDisplayed($popularDungeonRoutesByDungeon);
 
         return view('home.layout', [
             'currentSeason'                 => $season,
-            'weeklyRouteDungeons'           => Dungeon::whereIn('key', $weeklyRoutes->keys())->orderBy('id')->get(),
+            'weeklyRouteDungeons'           => $weeklyRoutes->isEmpty() ? collect() : Dungeon::whereIn('key', $weeklyRoutes->keys())->orderBy('id')->get(),
             'weeklyRoutes'                  => $weeklyRoutes,
             'popularDungeonRoutesByDungeon' => $popularDungeonRoutesByDungeon,
             'userOrDefaultGameVersion'      => $userOrDefaultGameVersion,
