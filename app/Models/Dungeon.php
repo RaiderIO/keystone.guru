@@ -362,6 +362,38 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
             ->orderBy('index');
     }
 
+    /**
+     * @return EloquentCollection<int, Floor> Every floor in the order a floor list shows them, from the loaded floors
+     */
+    public function getDisplayOrderedFloors(): EloquentCollection
+    {
+        // Explicitly load the relation so this also works on dungeons hydrated in a collection (preventLazyLoading)
+        $this->loadMissing('floors');
+
+        return $this->floors->sortBy([['display_order', 'asc'], ['index', 'asc']])->values();
+    }
+
+    /**
+     * The active floors of floorsForMapFacade() in display order, from the loaded floors instead of a query of its own.
+     *
+     * @param  bool                           $withFacadeNavigation Also return the non-facade floors when the facade floor offers facade navigation
+     * @return EloquentCollection<int, Floor>
+     */
+    public function getActiveFloorsForMapFacade(MappingVersion $mappingVersion, ?bool $useFacade = null, bool $withFacadeNavigation = false): EloquentCollection
+    {
+        $useFacade ??= $mappingVersion->facade_enabled;
+
+        $activeFloors = $this->getDisplayOrderedFloors()->filter(static fn(Floor $floor): bool => (bool)$floor->active);
+
+        if ($useFacade && $withFacadeNavigation && User::shouldUseFacadeNavigation($mappingVersion, MapFacadeStyle::Facade)) {
+            return $activeFloors->values();
+        }
+
+        $facade = $useFacade && $mappingVersion->facade_enabled;
+
+        return $activeFloors->filter(static fn(Floor $floor): bool => (bool)$floor->facade === $facade)->values();
+    }
+
     /** @return HasMany<DungeonRoute, $this> */
     public function dungeonRoutes(): HasMany
     {

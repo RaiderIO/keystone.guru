@@ -4,6 +4,7 @@ namespace App\Logic\MapContext\Map;
 
 use App\Logic\MapContext\MapContextDungeonRouteProperties;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
@@ -36,11 +37,12 @@ class MapContextDungeonRoute extends MapContextBase
      */
     public function getVisibleFloors(): array
     {
-        return $this->dungeonRoute->dungeon->floorsForMapFacade(
+        // The dungeon's floors are shared with the rest of the page: leave out whatever relations it loaded on them
+        return $this->dungeonRoute->dungeon->getActiveFloorsForMapFacade(
             $this->dungeonRoute->getMappingVersionOrFail(),
             $this->mapFacadeStyle === MapFacadeStyle::Facade,
             true,
-        )->active()->displayOrdered()->get()->toArray();
+        )->map(static fn(Floor $floor): array => $floor->attributesToArray())->all();
     }
 
     public function getType(): string

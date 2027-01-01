@@ -23,7 +23,7 @@ if (count($affixes) == 0) {
 $useFacade       = app(RequestViewContextInterface::class)->getMapFacadeStyle() === MapFacadeStyle::Facade;
 $showEmbedHeader = !isset($embedOptions['show']['header']) || $embedOptions['show']['header'];
 
-if ($dungeon->floorsForMapFacade($dungeonroute->getMappingVersionOrFail(), $useFacade, true)->active()->count() === 1) {
+if ($dungeon->getActiveFloorsForMapFacade($dungeonroute->getMappingVersionOrFail(), $useFacade, true)->count() === 1) {
     $embedOptions['show']['floorSelection'] = false;
 }
 ?>

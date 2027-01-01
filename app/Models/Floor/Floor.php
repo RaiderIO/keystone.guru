@@ -572,4 +572,46 @@ class Floor extends Model implements MappingModelInterface
     {
         return in_array($uiMapId, self::UI_MAP_ID_OPEN_WORLD);
     }
+
+    /**
+     * Gives every model its $relation floor out of $floors instead of querying it. A floor that $floors does not hold
+     * is still queried, and without $floors all of them are.
+     *
+     * @param EloquentCollection<int, covariant Model> $models all of one class, $relation a BelongsTo to a floor
+     * @param Collection<int, Floor>|null              $floors
+     */
+    public static function fillRelation(EloquentCollection $models, ?Collection $floors, string $relation = 'floor'): void
+    {
+        $first = $models->first();
+        if ($first === null) {
+            return;
+        }
+
+        if ($floors === null) {
+            $models->load($relation);
+
+            return;
+        }
+
+        /** @var BelongsTo<Floor, Model> $belongsTo */
+        $belongsTo  = $first->{$relation}();
+        $foreignKey = $belongsTo->getForeignKeyName();
+        $floorsById = $floors->keyBy('id');
+
+        $unresolved = $models->filter(static function (Model $model) use ($floorsById, $foreignKey, $relation): bool {
+            $floorId = $model->getAttribute($foreignKey);
+            $floor   = $floorId === null ? null : $floorsById->get($floorId);
+            if ($floorId !== null && $floor === null) {
+                return true;
+            }
+
+            $model->setRelation($relation, $floor);
+
+            return false;
+        });
+
+        if ($unresolved->isNotEmpty()) {
+            $unresolved->values()->load($relation);
+        }
+    }
 }

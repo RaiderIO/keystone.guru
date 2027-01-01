@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Rules\VanityKeyRule;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fixtures\Traits\GrantsPatreonBenefits;
@@ -85,6 +86,56 @@ final class DungeonRouteVanityKeyTest extends PublicTestCase
             // Assert
             $this->assertNotNull($resolved);
             $this->assertSame($route->id, $resolved->id);
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function resolveRouteBinding_givenVanityKeyThatIsAnotherRoutesPublicKey_resolvesTheRouteWithTheVanityKey(): void
+    {
+        // Arrange - VanityKeyRule refuses such a key; the lookup still has one answer for a row that slipped past it
+        $owner        = User::factory()->create();
+        $sharedKey    = Str::lower(Str::random(7));
+        $publicKeyHit = null;
+        $vanityKeyHit = null;
+
+        try {
+            // Created first, so it also has the lower id: neither insert order nor id may decide the outcome
+            $publicKeyHit = $this->createRoute($owner, null);
+            $publicKeyHit->forceFill(['public_key' => $sharedKey])->save();
+            $vanityKeyHit = $this->createRoute($owner, $sharedKey);
+
+            // Act
+            $resolved = new DungeonRoute()->resolveRouteBinding($sharedKey);
+
+            // Assert
+            $this->assertNotNull($resolved);
+            $this->assertSame($vanityKeyHit->id, $resolved->id);
+            $this->assertSame($vanityKeyHit->fresh()?->getAttributes(), $resolved->getAttributes());
+        } finally {
+            $vanityKeyHit?->delete();
+            $publicKeyHit?->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
+    public function resolveRouteBinding_givenKeyOfNoRoute_returnsNull(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+        $route = $this->createRoute($owner, self::VANITY_KEY);
+
+        try {
+            // Act
+            $resolved = new DungeonRoute()->resolveRouteBinding(sprintf('%s-not-a-route', self::VANITY_KEY));
+            $control  = new DungeonRoute()->resolveRouteBinding(self::VANITY_KEY);
+
+            // Assert
+            $this->assertNull($resolved);
+            $this->assertSame($route->id, $control?->id);
         } finally {
             $route->delete();
             $owner->delete();
