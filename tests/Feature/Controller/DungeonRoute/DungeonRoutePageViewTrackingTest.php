@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Controller\DungeonRoute;
 
+use App\Jobs\ProcessRouteFloorThumbnail;
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\PageView;
@@ -28,6 +29,10 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class DungeonRoutePageViewTrackingTest extends PublicTestCase
 {
+    private const string BROWSER_USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36';
+
+    private const string CRAWLER_USER_AGENT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
+
     private DungeonRoute $dungeonRoute;
 
     #[\Override]
@@ -93,6 +98,95 @@ final class DungeonRoutePageViewTrackingTest extends PublicTestCase
             'present' => ['dungeonroute.present', DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE],
             'embed'   => ['dungeonroute.embed', DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED],
         ];
+    }
+
+    #[Test]
+    #[DataProvider('page_givenACrawler_countsNoViewWhereABrowserCountsOne_dataProvider')]
+    public function page_givenACrawler_countsNoViewWhereABrowserCountsOne(string $routeName, int $source, int $views, int $viewsEmbed): void
+    {
+        // Arrange
+        $url = $this->url($routeName);
+
+        // Act
+        $this->get($url, ['User-Agent' => self::CRAWLER_USER_AGENT])->assertOk();
+        $sourcesAfterCrawler  = $this->pageViews()->pluck('source')->all();
+        $countersAfterCrawler = $this->dungeonRoute->refresh()->only(['views', 'views_embed']);
+
+        $this->get($url, ['User-Agent' => self::BROWSER_USER_AGENT])->assertOk();
+        $sourcesAfterBrowser  = $this->pageViews()->pluck('source')->all();
+        $countersAfterBrowser = $this->dungeonRoute->refresh()->only(['views', 'views_embed']);
+
+        // Assert
+        $this->assertSame([], $sourcesAfterCrawler);
+        $this->assertSame(['views' => 0, 'views_embed' => 0], $countersAfterCrawler);
+        $this->assertSame([$source], $sourcesAfterBrowser);
+        $this->assertSame(['views' => $views, 'views_embed' => $viewsEmbed], $countersAfterBrowser);
+    }
+
+    /**
+     * @return array<string, array{string, int, int, int}>
+     */
+    public static function page_givenACrawler_countsNoViewWhereABrowserCountsOne_dataProvider(): array
+    {
+        return [
+            'view' => ['dungeonroute.view', DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE, 1, 0],
+            // A presentation has no counter of its own
+            'present' => ['dungeonroute.present', DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE, 0, 0],
+            'embed'   => ['dungeonroute.embed', DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED, 0, 1],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('page_givenAFloorThatDoesNotExist_countsOnlyThePageItRedirectsTo_dataProvider')]
+    public function page_givenAFloorThatDoesNotExist_countsOnlyThePageItRedirectsTo(string $routeName, int $source): void
+    {
+        // Arrange
+        $url = route($routeName, [
+            'dungeon'      => $this->dungeonRoute->dungeon,
+            'dungeonroute' => $this->dungeonRoute,
+            'title'        => $this->dungeonRoute->getTitleSlug(),
+            'floorIndex'   => 99,
+        ]);
+
+        // Act
+        $target               = (string)$this->get($url)->assertRedirect()->headers->get('Location');
+        $sourcesAfterRedirect = $this->pageViews()->pluck('source')->all();
+        $this->get($target)->assertOk();
+        $sourcesAfterTarget = $this->pageViews()->pluck('source')->all();
+
+        // Assert
+        $this->assertSame([], $sourcesAfterRedirect);
+        $this->assertSame([$source], $sourcesAfterTarget);
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function page_givenAFloorThatDoesNotExist_countsOnlyThePageItRedirectsTo_dataProvider(): array
+    {
+        return [
+            'view'    => ['dungeonroute.view.floor', DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE],
+            'present' => ['dungeonroute.present.floor', DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE],
+        ];
+    }
+
+    #[Test]
+    public function viewFloor_givenACrawler_stampsTheRouteAndQueuesItsMissingThumbnail(): void
+    {
+        // Arrange
+        $url = $this->url('dungeonroute.view');
+        DungeonRoute::query()->whereKey($this->dungeonRoute->id)->toBase()->update([
+            'last_accessed_at' => now()->subDay()->toDateTimeString(),
+            'updated_at'       => now()->subDay()->toDateTimeString(),
+        ]);
+
+        // Act
+        $response = $this->get($url, ['User-Agent' => self::CRAWLER_USER_AGENT]);
+
+        // Assert
+        $response->assertOk();
+        $this->assertTrue($this->dungeonRoute->refresh()->isAccessedToday());
+        Queue::assertPushed(ProcessRouteFloorThumbnail::class);
     }
 
     #[Test]

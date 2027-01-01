@@ -143,8 +143,6 @@ class DungeonRouteController extends Controller
                 ->first();
         }
 
-        $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
-
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
@@ -157,7 +155,10 @@ class DungeonRouteController extends Controller
         } else {
             $floor = $resolvedFloor->floor;
 
-            // If we viewed a route, then there should also be a thumbnail for it
+            $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
+
+            // If we viewed a route, then there should also be a thumbnail for it. A crawler's visit counts here too:
+            // without a display for keystoneguru.thumbnail.expire_inactive_days the thumbnail is deleted
             defer(static fn(): bool => $thumbnailService->dungeonRoutesDisplayed(collect([$dungeonroute])));
 
             return view('dungeonroute.view', [
@@ -213,8 +214,6 @@ class DungeonRouteController extends Controller
             ] + $request->validated());
         }
 
-        $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
-
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
         if (!$resolvedFloor->isCanonical) {
@@ -225,6 +224,8 @@ class DungeonRouteController extends Controller
                 'floorIndex'   => $resolvedFloor->floor->index,
             ] + $request->validated());
         } else {
+            $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
+
             return view('dungeonroute.present', [
                 'dungeon'      => $dungeonroute->dungeon,
                 'dungeonroute' => $dungeonroute,
