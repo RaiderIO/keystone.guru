@@ -508,7 +508,9 @@ class ThumbnailService implements ThumbnailServiceInterface
 
         // Best-effort: a lock wait or deadlock while stamping must not fail the page that displays the routes
         try {
-            $this->dungeonRouteRepository->stampLastAccessedAt($dungeonRoutes->pluck('id'));
+            $this->dungeonRouteRepository->stampLastAccessedAt(
+                $dungeonRoutes->reject(static fn(DungeonRoute $dungeonRoute): bool => $dungeonRoute->isAccessedToday())->pluck('id'),
+            );
         } catch (QueryException $exception) {
             $this->log->dungeonRoutesDisplayedStampLastAccessedAtException(exception: $exception);
         }

@@ -15,6 +15,7 @@ use App\Service\DungeonRoute\ThumbnailService;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Exception;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Imagick;
@@ -1269,6 +1270,32 @@ final class ThumbnailServiceTest extends PublicTestCase
         // Assert
         $this->assertFalse($result);
         $this->assertSame(1, $events->count('dungeonRoutesDisplayedStampLastAccessedAtException'));
+    }
+
+    #[Test]
+    public function dungeonRoutesDisplayed_givenRouteAlreadyStampedToday_stampsOnlyTheOtherRoutes(): void
+    {
+        // Arrange
+        $stampedToday     = new DungeonRoute()->forceFill(['id' => 1, 'last_accessed_at' => now()]);
+        $stampedYesterday = new DungeonRoute()->forceFill(['id' => 2, 'last_accessed_at' => now()->subDay()]);
+        $neverStamped     = new DungeonRoute()->forceFill(['id' => 3]);
+
+        $dungeonRouteRepository = $this->createMockPublic(DungeonRouteRepositoryInterface::class);
+        $dungeonRouteRepository->expects($this->once())
+            ->method('stampLastAccessedAt')
+            ->with($this->callback(static fn(Collection $ids): bool => $ids->values()->all() === [2, 3]))
+            ->willReturn(2);
+        $dungeonRouteRepository->method('getDungeonRoutesWithExpiredThumbnails')->willReturn(collect());
+
+        $service = new ThumbnailService(
+            $dungeonRouteRepository,
+            app()->make(DungeonRouteThumbnailRepositoryInterface::class),
+            $this->createStubPublic(ThumbnailServiceLoggingInterface::class),
+            $this->buildThumbnailGenerationToggleService(false),
+        );
+
+        // Act
+        $service->dungeonRoutesDisplayed(collect([$stampedToday, $stampedYesterday, $neverStamped]));
     }
 
     #[Test]

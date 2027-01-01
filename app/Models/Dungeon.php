@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\DB;
 use Override;
 use UnexpectedValueException;
 
@@ -731,17 +732,21 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         return $this->id;
     }
 
-    public function trackPageView(?User $user, string $sessionId, int $source = 0): bool
+    public function trackPageView(?User $user, string $sessionId, int $source = 0, bool $isNewSession = false): bool
     {
-        // Handle route views counting
-        if ($result = PageView::trackPageView($user, $sessionId, $this->id, Dungeon::class, $source)) {
+        // One transaction, so the view and its counter cost a single commit
+        return DB::transaction(function () use ($user, $sessionId, $source, $isNewSession): bool {
+            if (!PageView::trackPageView($user, $sessionId, $this->id, Dungeon::class, $source, $isNewSession)) {
+                return false;
+            }
+
             // Do not update the updated_at time - triggering a refresh of the thumbnails
             $this->timestamps = false;
 
-            $this->update(['views' => ++$this->views]);
-        }
+            $this->increment('views');
 
-        return $result;
+            return true;
+        });
     }
 
     private function getCurrentMappingVersionForGameVersionId(int $gameVersionId): ?MappingVersion

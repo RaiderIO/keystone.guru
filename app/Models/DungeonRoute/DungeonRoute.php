@@ -1859,24 +1859,36 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $subTitle;
     }
 
-    public function trackPageView(?User $user, string $sessionId, int $source): bool
+    public function trackPageView(?User $user, string $sessionId, int $source, bool $isNewSession = false): bool
     {
-        // Handle route views counting
-        if ($result = PageView::trackPageView($user, $sessionId, $this->id, DungeonRoute::class, $source)) {
+        // One transaction, so the view and its counter cost a single commit
+        return DB::transaction(function () use ($user, $sessionId, $source, $isNewSession): bool {
+            if (!PageView::trackPageView($user, $sessionId, $this->id, DungeonRoute::class, $source, $isNewSession)) {
+                return false;
+            }
+
             // Do not update the updated_at time - triggering a refresh of the thumbnails
             $this->timestamps = false;
+
             if ($source === self::PAGE_VIEW_SOURCE_VIEW_ROUTE) {
-                $this->views++;
+                $this->increment('views', 1, $this->isAccessedToday() ? [] : ['last_accessed_at' => now()]);
             }
 
             if ($source === self::PAGE_VIEW_SOURCE_VIEW_EMBED) {
-                $this->views_embed++;
+                $this->increment('views_embed');
             }
 
-            $this->save();
-        }
+            return true;
+        });
+    }
 
-        return $result;
+    /**
+     * Whether `last_accessed_at` already has today's stamp. It may be stamped in the database while a model that was
+     * loaded earlier does not know yet, never the other way around.
+     */
+    public function isAccessedToday(): bool
+    {
+        return $this->last_accessed_at?->isToday() ?? false;
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DungeonRoute;
 use App\Exceptions\Model\ModelNotPersistedException;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\HandlesMDTStringExceptions;
+use App\Http\Controllers\Traits\TracksPageViews;
 use App\Http\Requests\DungeonRoute\DungeonRouteApplyUpgradeFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteClaimFormRequest;
 use App\Http\Requests\DungeonRoute\DungeonRouteCloneFormRequest;
@@ -49,6 +50,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Redirector;
+use function Illuminate\Support\defer;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
@@ -61,6 +63,7 @@ use Throwable;
 class DungeonRouteController extends Controller
 {
     use HandlesMDTStringExceptions;
+    use TracksPageViews;
 
     public function create(): View
     {
@@ -140,7 +143,7 @@ class DungeonRouteController extends Controller
                 ->first();
         }
 
-        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
+        $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_ROUTE);
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
@@ -155,7 +158,7 @@ class DungeonRouteController extends Controller
             $floor = $resolvedFloor->floor;
 
             // If we viewed a route, then there should also be a thumbnail for it
-            $thumbnailService->dungeonRoutesDisplayed(collect([$dungeonroute]));
+            defer(static fn(): bool => $thumbnailService->dungeonRoutesDisplayed(collect([$dungeonroute])));
 
             return view('dungeonroute.view', [
                 'dungeon'        => $dungeonroute->dungeon,
@@ -210,7 +213,7 @@ class DungeonRouteController extends Controller
             ] + $request->validated());
         }
 
-        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
+        $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_PRESENT_ROUTE);
 
         $resolvedFloor = $floorResolutionService->resolveRequestedFloor($dungeonroute->dungeon, $dungeonroute->getMappingVersionOrFail(), $floorIndex, app(RequestViewContextInterface::class)->getMapFacadeStyle());
 
@@ -489,7 +492,7 @@ class DungeonRouteController extends Controller
         ?string                         $title = null,
         string                          $floorIndex = '1',
     ) {
-        $dungeonroute->trackPageView($request->user(), $request->session()->getId(), DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
+        $this->trackPageViewAfterResponse($request, $dungeonroute, DungeonRoute::PAGE_VIEW_SOURCE_VIEW_EMBED);
 
         $locale = $request->get('locale', App::getLocale());
         App::setLocale(
