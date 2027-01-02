@@ -84,21 +84,12 @@ function stopLaravelEcho() {
 window.startLaravelEcho = startLaravelEcho;
 window.stopLaravelEcho = stopLaravelEcho;
 
-/**
- * We'll load the axios HTTP library which allows us to easily issue requests
- * to our Laravel back-end. This library automatically handles sending the
- * CSRF token as a header based on the value of the "XSRF" token cookie.
- */
-
-window.axios = require('axios');
-
 window.datatables = require('datatables.net');
 window.leaflet = require('leaflet');
 // Null-guards the raw DOM 'focus' listener leaflet leaks on every unbindTooltip() (#128)
 applyLeafletTooltipFocusFix(window.leaflet);
 window.leafletdraw = require('leaflet-draw');
 applyLeafletDrawFlatFix(window.leaflet);
-// window.leafleteditable = require('leaflet-editable');
 window.leafletcontextmenu = require('leaflet-contextmenu');
 window.edgeBuffer = require('leaflet-edgebuffer');
 window.GestureHandling = require('leaflet-gesture-handling');
@@ -140,9 +131,6 @@ registerLeavingLinks(document);
 // The header bell fetches its notifications into its dropdown each time it opens
 registerNotificationBell(document);
 
-window.axios.defaults.headers.common = {
-    'X-Requested-With': 'XMLHttpRequest'
-};
 // Initialize with empty messages; language bundles (public/js/lang-<locale>-<version>.js)
 // will populate messages at runtime via window.lang.setMessages(...)
 window.lang = new Lang({messages: {}}) as typeof lang;
