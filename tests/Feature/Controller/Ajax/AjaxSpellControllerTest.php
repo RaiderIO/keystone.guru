@@ -35,6 +35,22 @@ final class AjaxSpellControllerTest extends AjaxPublicTestCase
     }
 
     #[Test]
+    public function update_givenSpellNotLinkedToAnyDungeon_persistsItsVisibility(): void
+    {
+        // Arrange
+        $spell = $this->createSpell(['hidden_on_map' => false]);
+
+        // Act
+        $response = $this->put(sprintf('/ajax/admin/spell/%s', $spell->getRouteKey()), [
+            'hidden_on_map' => 1,
+        ]);
+
+        // Assert
+        $response->assertOk();
+        $this->assertTrue(Spell::query()->findOrFail($spell->id)->hidden_on_map);
+    }
+
+    #[Test]
     public function update_givenUnknownDispelType_returnsValidationErrorAndKeepsTheSpell(): void
     {
         // Arrange

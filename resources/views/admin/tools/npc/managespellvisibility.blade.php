@@ -7,9 +7,8 @@ use App\Models\Spell\Spell;
 use Illuminate\Support\Collection;
 
 /**
- * @var Collection<int, Npc>   $npcs
- * @var Collection<int, Spell> $spells
- * @var Dungeon|null           $dungeon
+ * @var Collection<int, Npc> $npcs
+ * @var Dungeon|null         $dungeon
  */
 ?>
 @extends('layouts.sitepage', ['showAds' => false, 'title' => __('view_admin.tools.npc.managespellvisibility.title')])
@@ -73,16 +72,16 @@ use Illuminate\Support\Collection;
                 {{ __($npc->name) }} ({{ __($npc->id) }})
             </h4>
             <?php
-                $sortedNpcSpells = $npc->npcSpells->sortBy(function(NpcSpell $npcSpell) use($spells) {
+                $sortedNpcSpells = $npc->npcSpells->sortBy(function(NpcSpell $npcSpell) {
                     /** @var Spell|null $spell */
-                    $spell = $spells->get($npcSpell->spell_id);
+                    $spell = $npcSpell->spell;
                     return $spell === null ? (string)$npcSpell->spell_id : __($spell->name);
                 })->values();
                 ?>
             @foreach($sortedNpcSpells as $npcSpell)
                     <?php
                     /** @var Spell|null $spell */
-                    $spell = $spells->get($npcSpell->spell_id);
+                    $spell = $npcSpell->spell;
                     ?>
                 <div class="row">
                     @if($spell === null)
