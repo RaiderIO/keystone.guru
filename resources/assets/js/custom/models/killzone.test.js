@@ -726,7 +726,10 @@ describe('KillZone redraws on zoom and number style changes', () => {
     it.each([
         ['zooming in onto the percentage zoom level', 2, 3, 1],
         ['zooming out from the percentage zoom level', 3, 2, 1],
+        ['zooming in across the percentage zoom level in one step', 2, 4, 1],
+        ['zooming out across the percentage zoom level in one step', 5, 1, 1],
         ['zooming in past the percentage zoom level', 3, 4, 0],
+        ['zooming out towards the percentage zoom level', 5, 3, 0],
         ['zooming in below the percentage zoom level', 1, 2, 0],
     ])('redraws only when %s', (label, previousMapZoomLevel, mapZoomLevel, expectedRedraws) => {
         const killZone = makeRedrawableKillZone();
