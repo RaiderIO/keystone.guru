@@ -28,4 +28,12 @@ interface CharacterClassRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, CharacterClass>
      */
     public function getAllWithSpecializationsOrderedById(): Collection;
+
+    /**
+     * Those of the given ids that exist, keyed by themselves.
+     *
+     * @param  array<int, int|string> $characterClassIds
+     * @return Collection<int, int>
+     */
+    public function getExistingIdsKeyedById(array $characterClassIds): Collection;
 }

@@ -22,4 +22,14 @@ class MDTImportRepository extends DatabaseRepository implements MDTImportReposit
             ->orderByDesc('created_at')
             ->paginate($perPage);
     }
+
+    public function deleteByDungeonRouteId(int $dungeonRouteId): int
+    {
+        return MDTImport::query()->where('dungeon_route_id', $dungeonRouteId)->delete();
+    }
+
+    public function updateDungeonRouteId(int $oldDungeonRouteId, int $newDungeonRouteId): int
+    {
+        return MDTImport::query()->where('dungeon_route_id', $oldDungeonRouteId)->update(['dungeon_route_id' => $newDungeonRouteId]);
+    }
 }

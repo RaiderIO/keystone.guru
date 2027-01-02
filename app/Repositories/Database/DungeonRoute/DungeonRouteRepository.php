@@ -830,6 +830,31 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         DungeonRoute::query()->whereKey($dungeonRoute->id)->lockForUpdate()->first();
     }
 
+    public function findByIdForUpdate(int $dungeonRouteId): ?DungeonRoute
+    {
+        return DungeonRoute::query()->whereKey($dungeonRouteId)->lockForUpdate()->first();
+    }
+
+    public function updateById(int $dungeonRouteId, array $attributes): int
+    {
+        return DungeonRoute::query()->whereKey($dungeonRouteId)->update($attributes);
+    }
+
+    public function findUpgradeDraftOf(int $originalDungeonRouteId): ?DungeonRoute
+    {
+        return DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $originalDungeonRouteId)->first();
+    }
+
+    public function findUpgradeDraftOfOrFail(int $originalDungeonRouteId): DungeonRoute
+    {
+        return DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $originalDungeonRouteId)->firstOrFail();
+    }
+
+    public function findUpgradeDraftIdOf(int $originalDungeonRouteId): ?int
+    {
+        return DungeonRoute::query()->where('upgrade_of_dungeon_route_id', $originalDungeonRouteId)->value('id');
+    }
+
     public function getTeamClonesInSeason(int $teamId, int $seasonId, Collection $publicKeys): Collection
     {
         return DungeonRoute::query()

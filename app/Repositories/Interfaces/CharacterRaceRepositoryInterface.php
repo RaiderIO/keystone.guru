@@ -23,4 +23,12 @@ interface CharacterRaceRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, CharacterRace>
      */
     public function getAllWithFactionOrderedById(): Collection;
+
+    /**
+     * Those of the given ids that exist, keyed by themselves.
+     *
+     * @param  array<int, int|string> $characterRaceIds
+     * @return Collection<int, int>
+     */
+    public function getExistingIdsKeyedById(array $characterRaceIds): Collection;
 }

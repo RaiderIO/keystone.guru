@@ -26,4 +26,13 @@ interface MDTImportRepositoryInterface extends BaseRepositoryInterface
      * @return LengthAwarePaginator<int, MDTImport>
      */
     public function paginateFailedNewestFirst(int $perPage): LengthAwarePaginator;
+
+    public function deleteByDungeonRouteId(int $dungeonRouteId): int;
+
+    /**
+     * Makes the imports of one route those of another.
+     *
+     * @return int The amount of imports that got the new route.
+     */
+    public function updateDungeonRouteId(int $oldDungeonRouteId, int $newDungeonRouteId): int;
 }

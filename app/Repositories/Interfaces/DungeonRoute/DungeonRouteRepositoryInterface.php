@@ -227,6 +227,33 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function lockForUpdate(DungeonRoute $dungeonRoute): void;
 
     /**
+     * The route with the values under the lock, which is held until the surrounding transaction ends.
+     */
+    public function findByIdForUpdate(int $dungeonRouteId): ?DungeonRoute;
+
+    /**
+     * Writes columns of one route by its id and touches updated_at. The query builder writes them, so a column that is
+     * not fillable is written as well, no model event fires and no value is cast. Correct in a retried transaction,
+     * where saving a model that outlives the closure would write nothing.
+     *
+     * @param  array<string, mixed> $attributes
+     * @return int                  The amount of routes that were updated.
+     */
+    public function updateById(int $dungeonRouteId, array $attributes): int;
+
+    /**
+     * The route's upgrade draft, whatever created it. A route has at most one.
+     */
+    public function findUpgradeDraftOf(int $originalDungeonRouteId): ?DungeonRoute;
+
+    /**
+     * @throws ModelNotFoundException When the route has no upgrade draft.
+     */
+    public function findUpgradeDraftOfOrFail(int $originalDungeonRouteId): DungeonRoute;
+
+    public function findUpgradeDraftIdOf(int $originalDungeonRouteId): ?int;
+
+    /**
      * The team's own copies of these routes that are for this season, published or not.
      *
      * @param  Collection<int, string>       $publicKeys Of the routes that were copied

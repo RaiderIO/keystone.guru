@@ -20,4 +20,12 @@ use Illuminate\Support\Collection;
 interface CharacterClassSpecializationRepositoryInterface extends BaseRepositoryInterface
 {
     public function getCharacterClassIdById(int $characterClassSpecializationId): ?int;
+
+    /**
+     * The class id of each of the given specializations that exist, keyed by specialization id.
+     *
+     * @param  array<int, int|string> $characterClassSpecializationIds
+     * @return Collection<int, int>
+     */
+    public function getCharacterClassIdsByIds(array $characterClassSpecializationIds): Collection;
 }

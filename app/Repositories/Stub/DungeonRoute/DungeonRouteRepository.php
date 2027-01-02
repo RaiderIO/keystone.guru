@@ -228,6 +228,31 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     {
     }
 
+    public function findByIdForUpdate(int $dungeonRouteId): ?DungeonRoute
+    {
+        return null;
+    }
+
+    public function updateById(int $dungeonRouteId, array $attributes): int
+    {
+        return 0;
+    }
+
+    public function findUpgradeDraftOf(int $originalDungeonRouteId): ?DungeonRoute
+    {
+        return null;
+    }
+
+    public function findUpgradeDraftOfOrFail(int $originalDungeonRouteId): DungeonRoute
+    {
+        throw new ModelNotFoundException();
+    }
+
+    public function findUpgradeDraftIdOf(int $originalDungeonRouteId): ?int
+    {
+        return null;
+    }
+
     public function updatePublishedStateAndAiProvider(
         DungeonRoute           $dungeonRoute,
         int                    $publishedStateId,

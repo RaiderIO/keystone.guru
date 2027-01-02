@@ -25,4 +25,9 @@ class CharacterClassRepository extends DatabaseRepository implements CharacterCl
     {
         return CharacterClass::query()->with('specializations')->orderBy('id')->get();
     }
+
+    public function getExistingIdsKeyedById(array $characterClassIds): Collection
+    {
+        return CharacterClass::whereIn('id', $characterClassIds)->pluck('id', 'id');
+    }
 }

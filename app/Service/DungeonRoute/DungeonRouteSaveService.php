@@ -2,29 +2,31 @@
 
 namespace App\Service\DungeonRoute;
 
-use App\Models\CharacterClass;
-use App\Models\CharacterClassSpecialization;
-use App\Models\CharacterRace;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\DungeonRoute\DungeonRouteAffixGroup;
-use App\Models\DungeonRoute\DungeonRouteAttribute;
-use App\Models\DungeonRoute\DungeonRoutePlayerClass;
-use App\Models\DungeonRoute\DungeonRoutePlayerRace;
-use App\Models\DungeonRoute\DungeonRoutePlayerSpecialization;
 use App\Models\GameServerRegion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Laratrust\Role;
 use App\Models\PublishedState;
-use App\Models\RouteAttribute;
 use App\Models\Season;
-use App\Models\Team;
 use App\Models\User;
+use App\Repositories\Interfaces\CharacterClassRepositoryInterface;
+use App\Repositories\Interfaces\CharacterClassSpecializationRepositoryInterface;
+use App\Repositories\Interfaces\CharacterRaceRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteAttributeRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteChildRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerClassRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerRaceRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRoutePlayerSpecializationRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\RouteAttributeRepositoryInterface;
+use App\Repositories\Interfaces\TeamRepositoryInterface;
 use App\Service\DungeonRoute\Logging\DungeonRouteSaveServiceLoggingInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Exception;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,10 +35,22 @@ use Random\RandomException;
 readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterface
 {
     public function __construct(
-        private SeasonServiceInterface                  $seasonService,
-        private ThumbnailServiceInterface               $thumbnailService,
-        private DungeonRouteSaveServiceLoggingInterface $log,
-        private DungeonStartRepositoryInterface         $dungeonStartRepository,
+        private SeasonServiceInterface                              $seasonService,
+        private ThumbnailServiceInterface                           $thumbnailService,
+        private DungeonRouteSaveServiceLoggingInterface             $log,
+        private DungeonStartRepositoryInterface                     $dungeonStartRepository,
+        private DungeonRouteRepositoryInterface                     $dungeonRouteRepository,
+        private DungeonRepositoryInterface                          $dungeonRepository,
+        private TeamRepositoryInterface                             $teamRepository,
+        private RouteAttributeRepositoryInterface                   $routeAttributeRepository,
+        private CharacterClassRepositoryInterface                   $characterClassRepository,
+        private CharacterClassSpecializationRepositoryInterface     $characterClassSpecializationRepository,
+        private CharacterRaceRepositoryInterface                    $characterRaceRepository,
+        private DungeonRouteAffixGroupRepositoryInterface           $dungeonRouteAffixGroupRepository,
+        private DungeonRouteAttributeRepositoryInterface            $dungeonRouteAttributeRepository,
+        private DungeonRoutePlayerClassRepositoryInterface          $dungeonRoutePlayerClassRepository,
+        private DungeonRoutePlayerSpecializationRepositoryInterface $dungeonRoutePlayerSpecializationRepository,
+        private DungeonRoutePlayerRaceRepositoryInterface           $dungeonRoutePlayerRaceRepository,
     ) {
     }
 
@@ -91,7 +105,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $thumbnailsCopied = false;
 
         $clone = DB::transaction(function () use ($source, $author, $unpublished, &$thumbnailsCopied): DungeonRoute {
-            $clone = DungeonRoute::create([
+            $clone = $this->dungeonRouteRepository->create([
                 'public_key'         => DungeonRoute::generateRandomPublicKey(),
                 'clone_of'           => $source->public_key,
                 'ai_client_name'     => $source->ai_client_name,
@@ -170,7 +184,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      */
     private function persist(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, bool $new, User $user): bool
     {
-        $dungeon = Dungeon::findOrFail($dungeonId);
+        $dungeon = $this->dungeonRepository->findOrFail($dungeonId);
 
         $userGameVersion = GameVersion::getUserOrDefaultGameVersion($user);
         $hasBeenInSeason = $dungeon->hasBeenInSeason();
@@ -273,7 +287,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
      */
     private function persistTemporary(DungeonRoute $dungeonRoute, array $validated, int $dungeonId, ?User $user, GameVersion $gameVersion): bool
     {
-        $dungeon = Dungeon::findOrFail($dungeonId);
+        $dungeon = $this->dungeonRepository->findOrFail($dungeonId);
 
         $userOrDefaultRegion = GameServerRegion::getUserOrDefaultRegion($user);
         // Can still be null if there are no seasons for this dungeon, like in Classic
@@ -346,7 +360,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $author = $dungeonRoute->exists && !$dungeonRoute->isSandbox() ? $dungeonRoute->author : $user;
 
         $mayAssign = ($author?->is($user) || $user->hasRole(Role::ROLE_ADMIN)) &&
-            ($requestedTeamId === null || ($author !== null && (Team::find($requestedTeamId)?->canAddRoute($author) ?? false)));
+            ($requestedTeamId === null || ($author !== null && ($this->teamRepository->find($requestedTeamId)?->canAddRoute($author) ?? false)));
 
         if (!$mayAssign) {
             $this->log->saveTeamAssignmentDenied(dungeonRouteId: $dungeonRoute->id ?? null, currentTeamId: $currentTeamId, requestedTeamId: $requestedTeamId, userId: $user->id);
@@ -369,8 +383,8 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
             $this->syncChildModels(
                 $dungeonRoute,
                 $new,
-                DungeonRouteAttribute::class,
-                RouteAttribute::whereIn('id', $newAttributes)->pluck('id')->map(static fn($id): array => ['route_attribute_id' => (int)$id])->all(),
+                $this->dungeonRouteAttributeRepository,
+                $this->routeAttributeRepository->getExistingIds($newAttributes)->map(static fn($id): array => ['route_attribute_id' => (int)$id])->all(),
             );
         }
 
@@ -389,9 +403,9 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         $submittedSpecializations = (array)($validated['specialization'] ?? []);
         $submittedRaces           = (array)($validated['race'] ?? []);
 
-        $knownClassIds           = CharacterClass::whereIn('id', $submittedClasses)->pluck('id', 'id');
-        $classIdBySpecialization = CharacterClassSpecialization::whereIn('id', $submittedSpecializations)->pluck('character_class_id', 'id');
-        $knownRaceIds            = CharacterRace::whereIn('id', $submittedRaces)->pluck('id', 'id');
+        $knownClassIds           = $this->characterClassRepository->getExistingIdsKeyedById($submittedClasses);
+        $classIdBySpecialization = $this->characterClassSpecializationRepository->getCharacterClassIdsByIds($submittedSpecializations);
+        $knownRaceIds            = $this->characterRaceRepository->getExistingIdsKeyedById($submittedRaces);
 
         $classRows          = [];
         $specializationRows = [];
@@ -414,32 +428,31 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
         }
 
         if ($submittedClasses !== []) {
-            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerClass::class, $classRows);
+            $this->syncChildModels($dungeonRoute, $new, $this->dungeonRoutePlayerClassRepository, $classRows);
         }
         if ($submittedSpecializations !== []) {
-            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerSpecialization::class, $specializationRows);
+            $this->syncChildModels($dungeonRoute, $new, $this->dungeonRoutePlayerSpecializationRepository, $specializationRows);
         }
         if ($submittedRaces !== []) {
-            $this->syncChildModels($dungeonRoute, $new, DungeonRoutePlayerRace::class, $raceRows);
+            $this->syncChildModels($dungeonRoute, $new, $this->dungeonRoutePlayerRaceRepository, $raceRows);
         }
     }
 
     /**
      * Replaces all of a route's rows in a child table with the given ones.
      *
-     * @param class-string<Model>       $childModel
-     * @param array<array<string, int>> $rows       Without the dungeon_route_id
+     * @param array<array<string, int>> $rows Without the dungeon_route_id
      */
-    private function syncChildModels(DungeonRoute $dungeonRoute, bool $new, string $childModel, array $rows): void
+    private function syncChildModels(DungeonRoute $dungeonRoute, bool $new, DungeonRouteChildRepositoryInterface $childRepository, array $rows): void
     {
         // A new route has no child rows, and deleting by its id only takes gap locks that deadlock
         // against concurrent route creations
         if (!$new) {
-            $childModel::where('dungeon_route_id', $dungeonRoute->id)->delete();
+            $childRepository->deleteByDungeonRouteId($dungeonRoute->id);
         }
 
         if ($rows !== []) {
-            $childModel::insert(array_map(static fn(array $row): array => ['dungeon_route_id' => $dungeonRoute->id] + $row, $rows));
+            $childRepository->insert(array_map(static fn(array $row): array => ['dungeon_route_id' => $dungeonRoute->id] + $row, $rows));
         }
     }
 
@@ -471,7 +484,7 @@ readonly class DungeonRouteSaveService implements DungeonRouteSaveServiceInterfa
 
         $dungeonRoute->affixgroups()->delete();
         foreach ($affixGroupIds as $affixGroupId) {
-            DungeonRouteAffixGroup::create([
+            $this->dungeonRouteAffixGroupRepository->create([
                 'dungeon_route_id' => $dungeonRoute->id,
                 'affix_group_id'   => $affixGroupId,
             ]);
