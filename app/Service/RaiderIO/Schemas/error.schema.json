@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Error",
+  "type": "object",
+  "properties": {
+    "statusCode": { "description": "Any type: the HTTP status takes its place when it is not an integer, and the message still counts." },
+    "message": { "type": ["string", "null"] }
+  }
+}

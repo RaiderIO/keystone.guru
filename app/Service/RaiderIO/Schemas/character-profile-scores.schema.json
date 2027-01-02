@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scores of a character profile",
+  "description": "Only an answer to a request for scores has them.",
+  "type": "object",
+  "required": ["mythic_plus_scores_by_season"],
+  "properties": {
+    "mythic_plus_scores_by_season": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["season", "segments"],
+        "properties": {
+          "season": { "type": "string" },
+          "segments": {
+            "type": "object",
+            "required": ["all"],
+            "properties": {
+              "all": {
+                "type": "object",
+                "required": ["score", "color"],
+                "properties": {
+                  "score": { "type": "number" },
+                  "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

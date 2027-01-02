@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run of a character profile",
+  "type": "object",
+  "required": ["map_challenge_mode_id", "mythic_level", "num_keystone_upgrades", "completed_at"],
+  "properties": {
+    "map_challenge_mode_id": { "type": "integer" },
+    "mythic_level": { "type": "integer" },
+    "num_keystone_upgrades": { "type": "integer" },
+    "completed_at": { "type": "string" }
+  }
+}

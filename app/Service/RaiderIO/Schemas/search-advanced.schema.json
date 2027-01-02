@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Search for runs",
+  "type": "object",
+  "required": ["matches"],
+  "properties": {
+    "total": {
+      "description": "An empty result has a plain 0.",
+      "type": ["object", "integer", "string", "null"],
+      "pattern": "^[0-9]+$",
+      "properties": {
+        "value": { "$ref": "#/$defs/number" }
+      }
+    },
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": ["object", "null"],
+            "required": ["id", "challengeModeId", "dungeonZoneId", "mythicLevel"],
+            "properties": {
+              "id": { "$ref": "#/$defs/number" },
+              "challengeModeId": { "$ref": "#/$defs/number" },
+              "dungeonZoneId": { "$ref": "#/$defs/number" },
+              "mythicLevel": { "$ref": "#/$defs/number" },
+              "faction": { "$ref": "#/$defs/number" },
+              "memberSpecIds": { "$ref": "#/$defs/numbers" },
+              "affixes": { "$ref": "#/$defs/numbers" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "number": {
+      "type": ["integer", "string", "null"],
+      "pattern": "^[0-9]+$"
+    },
+    "numbers": {
+      "type": ["array", "null"],
+      "items": { "$ref": "#/$defs/number" }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Character profile",
+  "description": "A run that cannot be read is left out, so the runs have a schema of their own: character-profile-run.schema.json.",
+  "type": "object",
+  "required": ["class", "mythic_plus_best_runs"],
+  "properties": {
+    "class": { "type": "string" },
+    "mythic_plus_best_runs": { "type": "array" },
+    "mythic_plus_highest_level_runs": { "description": "Any type: without a list of them, the best runs still count." }
+  }
+}

@@ -5,6 +5,8 @@ namespace App\Service\RaiderIO;
 use App\Logging\SensitiveDataRedactor;
 use App\Models\Dungeon;
 use App\Service\Cache\CacheServiceInterface;
+use App\Service\RaiderIO\Dtos\RaiderIOResponse;
+use App\Service\RaiderIO\Enums\RaiderIOResponseSchema;
 use App\Service\RaiderIO\Exceptions\InvalidApiResponseException;
 use App\Service\RaiderIO\Logging\RaiderIOApiServiceLoggingInterface;
 use Illuminate\Http\Client\ConnectionException;
@@ -56,19 +58,19 @@ class RaiderIOHeatmapGridService implements RaiderIOHeatmapGridServiceInterface
             throw new InvalidApiResponseException('Unable to get a response from the Raider.IO API', $url);
         }
 
-        $body = $response->body();
-        $json = json_decode($body, true);
+        $grid = RaiderIOResponse::fromBody($response->body(), RaiderIOResponseSchema::HeatmapGrid);
 
-        if (!$response->successful() || !is_array($json) || !isset($json['gridsByFloor'], $json['numRuns'], $json['maxSamplesInGrid'])) {
+        if (!$response->successful() || $grid->mismatch !== null) {
             $this->log->getHeatmapDataInvalidResponse(
                 dungeonName: __($dungeon->name, [], 'en_US'),
                 url: $url,
-                response: $body,
+                response: $grid->getErrorBody(),
+                mismatch: $grid->mismatch,
             );
 
-            throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $body);
+            throw new InvalidApiResponseException('Invalid response from Raider.IO API', $url, $grid->getErrorBody(), $grid->mismatch);
         }
 
-        return $body;
+        return $response->body();
     }
 }
