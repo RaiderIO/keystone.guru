@@ -129,6 +129,8 @@ abstract class TestCase extends BaseTestCase
             return;
         }
 
+        $chainedRowCounts = $this->takeChainedRowCounts();
+
         $parallelTestToken = self::parallelTestToken();
         if ($parallelTestToken !== null) {
             $this->prepareParallelProcessEnvironment($parallelTestToken);
@@ -181,7 +183,7 @@ abstract class TestCase extends BaseTestCase
         }
 
         // Last, so both schemas are the ones the test will actually write to
-        $this->snapshotRowCountsForLeakGuard();
+        $this->snapshotRowCountsForLeakGuard($chainedRowCounts);
     }
 
     /**
