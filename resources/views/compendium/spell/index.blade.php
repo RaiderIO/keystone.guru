@@ -21,6 +21,8 @@ use Illuminate\Support\Collection;
     {{ __('view_compendium.spell.index.header') }}
 @endsection
 
+@section('lang-names', true)
+
 @section('scripts')
     @parent
 

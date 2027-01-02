@@ -4,7 +4,44 @@ import parser from 'php-array-parser';
 import {transformSync} from 'esbuild';
 
 /**
- * Builds the per-locale translation bundles (public/js/lang-{locale}-{version}.js).
+ * The translation groups (lang/<locale>/<group>.php) every page gets. A lookup of a group that is
+ * neither here nor in LANG_NAME_GROUPS renders the raw key. lang.test.mjs finds the literal
+ * lang.get() calls only: add the group by hand when a key comes from PHP or the database, such as
+ * the name of a model.
+ */
+export const LANG_GROUPS = [
+    'affixes',
+    'classes',
+    'combatlogdatatypes',
+    'combatlogeventtypes',
+    'datatables',
+    'dungeons',
+    'enemies',
+    'factions',
+    'gameserverregions',
+    'gameversions',
+    'js',
+    'leafletdraw',
+    'mapicontypes',
+    'mapping',
+    'npcclassifications',
+    'races',
+    'specializations',
+    'spelldispeltype',
+    'spellmechanic',
+    'spellmisstypes',
+    'spellschools',
+];
+
+/**
+ * The groups of the second bundle, for the pages with the `lang-names` section: those with a map
+ * and the npc and spell tables of the compendium.
+ */
+export const LANG_NAME_GROUPS = ['npcs', 'spells'];
+
+/**
+ * Builds the per-locale translation bundles: public/js/lang-{locale}-{version}.js with
+ * LANG_GROUPS and public/js/lang-names-{locale}-{version}.js with LANG_NAME_GROUPS.
  *
  * Replaces the old webpack-only mechanism (generated require.context entries +
  * laravel-localization-loader). laravel-localization-loader is a thin wrapper around
@@ -59,18 +96,13 @@ export function buildLangBundles(rootDir, version, production) {
                 getFallbackGroups(),
             );
 
-        const messages = {};
-        for (const [group, value] of Object.entries(groups)) {
-            messages[`${locale}.${group}`] = value;
-        }
-
         // Same runtime behavior as the old generated bundles: populate the Lang instance that
         // bootstrap.ts (app-{version}.js) created with empty messages.
         // The locale is set explicitly: Lang.js otherwise infers it from <html lang>, which drops
         // the `_ai` suffix the message keys carry, so every lookup in an *_ai locale misses (#4566)
-        let code = `(function () {
+        const code = `(function () {
     var locale = ${JSON.stringify(locale)};
-    var messages = ${JSON.stringify(messages)};
+    var messages = ${JSON.stringify(getMessages(locale, groups, LANG_GROUPS))};
     if (typeof window !== 'undefined' && window.Lang) {
         if (window.lang && typeof window.lang.setMessages === 'function') {
             window.lang.setMessages(messages);
@@ -82,11 +114,18 @@ export function buildLangBundles(rootDir, version, production) {
 })();
 `;
 
-        if (production) {
-            code = transformSync(code, {minify: true}).code;
-        }
+        // Loads after the bundle above, whose setMessages() replaces every message
+        const namesCode = `if (window.lang) {
+    Object.assign(window.lang.messages, ${JSON.stringify(getMessages(locale, groups, LANG_NAME_GROUPS))});
+}
+`;
 
-        fs.writeFileSync(path.join(outDir, `lang-${locale}-${version}.js`), code);
+        for (const [name, source] of [[`lang-${locale}`, code], [`lang-names-${locale}`, namesCode]]) {
+            fs.writeFileSync(
+                path.join(outDir, `${name}-${version}.js`),
+                production ? transformSync(source, {minify: true}).code : source,
+            );
+        }
         built.push(locale);
     }
 
@@ -146,7 +185,19 @@ export function parsePhpTranslationFile(source) {
 }
 
 /**
- * Parses every `lang/<locale>/*.php` file into a map of group name (the file's basename) to its
+ * @param {string} locale
+ * @param {Object<string, *>} groups
+ * @param {string[]} names The groups to take; one the locale does not have is left out.
+ * @returns {Object<string, *>} The groups keyed the way Lang.js looks them up.
+ */
+function getMessages(locale, groups, names) {
+    return Object.fromEntries(
+        names.filter(name => name in groups).map(name => [`${locale}.${name}`, groups[name]]),
+    );
+}
+
+/**
+ * Parses the `lang/<locale>/*.php` files that ship into a map of group name (the file's basename) to its
  * parsed translations. Returns an empty map when the locale has no lang/ directory.
  *
  * @param {string} langRoot
@@ -160,11 +211,11 @@ function readLocaleGroups(langRoot, locale) {
     }
 
     const groups = {};
-    const files  = fs.readdirSync(localeDir).filter(file => file.endsWith('.php')).sort();
-    for (const file of files) {
-        const source = fs.readFileSync(path.join(localeDir, file), 'utf8');
-
-        groups[path.basename(file, '.php')] = parsePhpTranslationFile(source);
+    for (const group of [...LANG_GROUPS, ...LANG_NAME_GROUPS]) {
+        const file = path.join(localeDir, `${group}.php`);
+        if (fs.existsSync(file)) {
+            groups[group] = parsePhpTranslationFile(fs.readFileSync(file, 'utf8'));
+        }
     }
 
     return groups;

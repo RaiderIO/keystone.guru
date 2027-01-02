@@ -115,6 +115,10 @@ $rootClass ??= '';
 <!-- Scripts -->
 <script src="{{ ksgCompiledAsset(sprintf('js/app-%s.js', $revision)) . $devCacheBuster }}"></script>
 <script src="{{ ksgCompiledAsset(sprintf('js/lang-%s-%s.js', app()->getLocale(), $revision)) . $devCacheBuster }}"></script>
+{{-- The npc and spell names are most of the translations: a view whose JavaScript looks them up sets this section --}}
+@hasSection('lang-names')
+<script src="{{ ksgCompiledAsset(sprintf('js/lang-names-%s-%s.js', app()->getLocale(), $revision)) . $devCacheBuster }}"></script>
+@endif
 <?php // Compiled only in production, otherwise include all files as-is to prevent having to recompile everything all the time ?>
 <script src="{{ ksgCompiledAsset(sprintf('js/custom-modules-%s.js', $revision)) . $devCacheBuster }}"></script>
 <script src="{{ ksgCompiledAsset(sprintf('js/handlebars-%s.js', $revision)) . $devCacheBuster }}"></script>
