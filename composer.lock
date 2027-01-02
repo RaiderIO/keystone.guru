@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ea6f34300c177abf7d292434b24e1a8",
+    "content-hash": "1087894e986b895c0d632a49250978d4",
     "packages": [
         {
             "name": "akaunting/laravel-language",
@@ -6774,46 +6774,6 @@
                 "source": "https://github.com/paragonie/random_compat"
             },
             "time": "2020-10-15T08:29:30+00:00"
-        },
-        {
-            "name": "patreon/patreon",
-            "version": "1.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Patreon/patreon-php.git",
-                "reference": "206575a16ce9a447b79b2367e1d4991ce76202d2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Patreon/patreon-php/zipball/206575a16ce9a447b79b2367e1d4991ce76202d2",
-                "reference": "206575a16ce9a447b79b2367e1d4991ce76202d2",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.3.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Patreon\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Patreon",
-                    "email": "platform-team@patreon.com"
-                }
-            ],
-            "description": "Interact with the Patreon API via OAuth.",
-            "support": {
-                "issues": "https://github.com/Patreon/patreon-php/issues",
-                "source": "https://github.com/Patreon/patreon-php/tree/1.0.0"
-            },
-            "time": "2019-08-21T20:25:53+00:00"
         },
         {
             "name": "phlak/semver",
@@ -18482,5 +18442,5 @@
         "ext-zlib": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

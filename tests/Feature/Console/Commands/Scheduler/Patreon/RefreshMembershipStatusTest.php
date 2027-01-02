@@ -13,14 +13,17 @@ use App\Service\Patreon\Dtos\ApplyPaidBenefitsForMemberResult;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use App\Service\Patreon\PatreonApiServiceInterface;
+use App\Service\Patreon\PatreonClient;
 use App\Service\Patreon\PatreonService;
 use App\Service\Patreon\PatreonServiceInterface;
+use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
+use Tests\Fixtures\Traits\StallsHttpConnections;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -30,6 +33,8 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class RefreshMembershipStatusTest extends PublicTestCase
 {
+    use StallsHttpConnections;
+
     private int $lastPatreonSyncRunIdBeforeTheTest;
 
     /** @var array<int, PatreonUserLink> */
@@ -347,6 +352,102 @@ final class RefreshMembershipStatusTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenPatreonDoesNotAnswer_failsAfterOneTimeoutAndKeepsEveryBenefit(): void
+    {
+        // Arrange
+        $patronLink = $this->createLinkedUserWithBenefit();
+        config([
+            'keystoneguru.patreon.api_url' => $this->openStalledServer(),
+            'keystoneguru.patreon.timeout' => 0.3,
+        ]);
+
+        // Act
+        $this->withLinkedAdmin(fn() => $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::FAILURE));
+
+        // Assert
+        $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
+        $this->assertFalse($syncRun->successful);
+        $this->assertSame('Unable to load the campaign benefits', $syncRun->failure_reason);
+        $this->assertNotNull($syncRun->finished_at);
+        $this->assertSame(1, $this->countStalledConnections());
+        $this->assertSame(1, PatreonUserBenefit::query()->where('patreon_user_link_id', $patronLink->id)->count());
+    }
+
+    #[Test]
+    public function handle_givenAnExpiredAdminToken_waitsLongerForTheNewOneAndSyncsWithIt(): void
+    {
+        // Arrange
+        $patreonClient = $this->createMockPublic(PatreonClient::class);
+        $patreonClient->expects($this->once())
+            ->method('getTokensFromRefreshToken')
+            ->with('admin-refresh-token', 60)
+            ->willReturn(['access_token' => 'new-access-token', 'refresh_token' => 'new-refresh-token', 'expires_in' => 3600]);
+        $patreonClient->method('get')->willReturnCallback(static fn(string $accessToken, string $path): array => match (true) {
+            $accessToken !== 'new-access-token' => ['errors' => [['detail' => 'Unauthorized']]],
+            str_contains($path, '/members')     => ['data' => []],
+            default                             => ['data' => ['id' => '1', 'type' => 'campaign'], 'included' => []],
+        });
+        $this->app->instance(PatreonClient::class, $patreonClient);
+
+        // Act & Assert
+        $this->withLinkedAdmin(function (PatreonUserLink $adminLink): void {
+            $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::SUCCESS);
+
+            $this->assertSame('new-refresh-token', $adminLink->refresh()->refresh_token);
+        }, isTokenExpired: true);
+    }
+
+    #[Test]
+    public function handle_givenNoAnswerForTheAdminToken_failsWithoutTryingAgainAndKeepsEveryBenefit(): void
+    {
+        // Arrange
+        $patronLink    = $this->createLinkedUserWithBenefit();
+        $patreonClient = $this->createMockPublic(PatreonClient::class);
+        $patreonClient->expects($this->once())->method('getTokensFromRefreshToken')->willReturn(false);
+        $patreonClient->expects($this->never())->method('get');
+        $this->app->instance(PatreonClient::class, $patreonClient);
+
+        // Act
+        $this->withLinkedAdmin(
+            fn() => $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::FAILURE),
+            isTokenExpired: true,
+        );
+
+        // Assert
+        $this->assertFalse(PatreonSyncRun::query()->latest('id')->firstOrFail()->successful);
+        $this->assertSame(1, PatreonUserBenefit::query()->where('patreon_user_link_id', $patronLink->id)->count());
+    }
+
+    #[Test]
+    public function handle_givenNoAnswerForTheSecondMembersPage_recordsATruncatedRunAndKeepsEveryBenefit(): void
+    {
+        // Arrange - the first page holds the patron without a tier, which on its own revokes everything they have
+        $patronLink = $this->createLinkedUserWithBenefit();
+        $firstPage  = [
+            'data'  => [['id' => 'member-1', 'type' => 'member', 'attributes' => ['email' => $patronLink->email]]],
+            'links' => ['next' => 'https://patreon.test/next'],
+            'meta'  => ['pagination' => ['cursors' => ['next' => 'cursor-2']]],
+        ];
+        $patreonClient = $this->createStubPublic(PatreonClient::class);
+        $patreonClient->method('get')->willReturnCallback(static fn(string $accessToken, string $path): array|false => match (true) {
+            !str_contains($path, '/members') => ['data' => ['id' => '1', 'type' => 'campaign'], 'included' => []],
+            !str_contains($path, 'cursor')   => $firstPage,
+            default                          => false,
+        });
+        $this->app->instance(PatreonClient::class, $patreonClient);
+
+        // Act
+        $this->withLinkedAdmin(fn() => $this->artisan(RefreshMembershipStatus::class)->assertExitCode(Command::FAILURE));
+
+        // Assert
+        $syncRun = PatreonSyncRun::query()->latest('id')->firstOrFail();
+        $this->assertFalse($syncRun->successful);
+        $this->assertTrue($syncRun->truncated);
+        $this->assertSame(2, $syncRun->pages_fetched);
+        $this->assertSame(1, PatreonUserBenefit::query()->where('patreon_user_link_id', $patronLink->id)->count());
+    }
+
+    #[Test]
     public function handle_givenMembersThatCannotBeLoadedAtAll_recordsTheRunAsFailed(): void
     {
         // Arrange - null means the fetch could not even be attempted (no usable admin token)
@@ -493,6 +594,39 @@ final class RefreshMembershipStatusTest extends PublicTestCase
         $this->createdLinks[] = $patreonUserLink;
 
         return $patreonUserLink;
+    }
+
+    private function createLinkedUserWithBenefit(): PatreonUserLink
+    {
+        $patreonUserLink = $this->createLinkedUser();
+        PatreonUserBenefit::create([
+            'patreon_user_link_id' => $patreonUserLink->id,
+            'patreon_benefit_id'   => PatreonBenefit::ALL[PatreonBenefit::AD_FREE],
+        ]);
+
+        return $patreonUserLink;
+    }
+
+    /**
+     * Runs the callback with a Patreon link on the admin user, whose token every campaign request is sent with.
+     */
+    private function withLinkedAdmin(Closure $callback, bool $isTokenExpired = false): void
+    {
+        $admin          = User::findOrFail(1);
+        $previousLinkId = $admin->patreon_user_link_id;
+        $adminLink      = PatreonUserLink::factory()->create([
+            'user_id'       => $admin->id,
+            'refresh_token' => 'admin-refresh-token',
+            'expires_at'    => $isTokenExpired ? now()->subDay() : now()->addDay(),
+        ]);
+
+        try {
+            $admin->update(['patreon_user_link_id' => $adminLink->id]);
+            $callback($adminLink);
+        } finally {
+            $admin->update(['patreon_user_link_id' => $previousLinkId]);
+            PatreonUserLink::query()->whereKey($adminLink->id)->delete();
+        }
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Service\Patreon\Dtos\ApplyPaidBenefitsForMemberResult;
 use App\Service\Patreon\Dtos\LinkToUserIdResult;
 use App\Service\Patreon\Dtos\PatreonCampaignMembers;
 use App\Service\Patreon\Dtos\PatreonMemberSyncPlan;
+use App\Service\Patreon\Dtos\PatreonPagedResponse;
 use App\Service\Patreon\Logging\PatreonServiceLoggingInterface;
 use Exception;
 use Illuminate\Support\Carbon;
@@ -24,11 +25,21 @@ class PatreonService implements PatreonServiceInterface
 {
     private ?User $cachedAdminUser = null;
 
+    private bool $adminTokenRefreshFailed = false;
+
+    /** The campaign's tiers and benefits come in one answer, which both loadCampaignBenefits() and loadCampaignTiers() read. */
+    private ?PatreonPagedResponse $cachedTiersAndBenefits = null;
+
     public function __construct(
         private readonly PatreonApiServiceInterface            $patreonApiService,
         private readonly PatreonManualGrantRepositoryInterface $patreonManualGrantRepository,
         private readonly PatreonServiceLoggingInterface        $log,
     ) {
+    }
+
+    public function refreshExpiredAdminToken(int $timeoutSeconds): void
+    {
+        $this->loadAdminUser($timeoutSeconds);
     }
 
     /**
@@ -50,7 +61,7 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignBenefitsStart();
 
             // Fetch the tiers and benefits of a campaign
-            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $pagedResponse            = $this->getCampaignTiersAndBenefits($adminUser);
             $tiersAndBenefitsResponse = $pagedResponse->response;
             $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
@@ -77,14 +88,10 @@ class PatreonService implements PatreonServiceInterface
     }
 
     /**
-     * @param-out bool $requestFailed Whether Patreon refused the campaign request, as opposed to an answer that makes no sense
-     *
      * @return array<int, array<string, mixed>>|null
      */
-    public function loadCampaignTiers(?bool &$requestFailed = null): ?array
+    public function loadCampaignTiers(): ?array
     {
-        $requestFailed = false;
-
         if (($adminUser = $this->loadAdminUser()) === null) {
             $this->log->loadCampaignTiersAdminUserNull();
 
@@ -95,9 +102,8 @@ class PatreonService implements PatreonServiceInterface
             $this->log->loadCampaignTiersStart();
 
             // Fetch the tiers and benefits of a campaign
-            $pagedResponse            = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+            $pagedResponse            = $this->getCampaignTiersAndBenefits($adminUser);
             $tiersAndBenefitsResponse = $pagedResponse->response;
-            $requestFailed            = $pagedResponse->requestFailed;
             if (isset($tiersAndBenefitsResponse['errors'])) {
                 $this->log->loadCampaignTiersRetrieveTiersAndBenefitsErrors(errors: $tiersAndBenefitsResponse['errors']);
 
@@ -406,10 +412,6 @@ class PatreonService implements PatreonServiceInterface
                     $patreonUserLinkAttributes['email'] = 'admin@app.com';
                     $this->createPatreonUserLink($patreonUserLinkAttributes, $user);
                 } else {
-                    // Fetch info we need to construct the PatreonData object/be able to link paid benefits
-                    $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
-                    $campaignTiers    = $this->loadCampaignTiers($tiersRequestFailed);
-
                     $identityResponse = $this->patreonApiService->getIdentity($tokens['access_token']);
                     $this->log->linkToUserAccountIdentityResponse(responseKeys: array_keys($identityResponse ?? []));
                     if (isset($identityResponse['errors'])) {
@@ -435,13 +437,15 @@ class PatreonService implements PatreonServiceInterface
                         $identityResponseIncluded = $identityResponse['included'] ?? [];
                         $member                   = $this->findCampaignMember($identityResponseIncluded);
 
-                        // Before the link is created, so a campaign that did not load leaves an existing link as it was
+                        // Before the link is created, so a campaign that did not load leaves an existing link as it was.
                         if ($member !== null) {
-                            if ($benefitsRequestFailed || $tiersRequestFailed) {
+                            $campaignBenefits = $this->loadCampaignBenefits($benefitsRequestFailed);
+                            if ($benefitsRequestFailed) {
                                 return $result = LinkToUserIdResult::PatreonErrorOccurred;
                             }
-
                             $campaignBenefits ?? throw new RuntimeException('Unable to load the Patreon campaign benefits');
+
+                            $campaignTiers = $this->loadCampaignTiers();
                             $campaignTiers ?? throw new RuntimeException('Unable to load the Patreon campaign tiers');
                         }
 
@@ -622,6 +626,20 @@ class PatreonService implements PatreonServiceInterface
             ]);
     }
 
+    private function getCampaignTiersAndBenefits(User $adminUser): PatreonPagedResponse
+    {
+        if ($this->cachedTiersAndBenefits !== null) {
+            return $this->cachedTiersAndBenefits;
+        }
+
+        $pagedResponse = $this->patreonApiService->getCampaignTiersAndBenefits($this->getAdminAccessToken($adminUser));
+        if (!$pagedResponse->hasErrors()) {
+            $this->cachedTiersAndBenefits = $pagedResponse;
+        }
+
+        return $pagedResponse;
+    }
+
     /**
      * loadAdminUser() only returns a user whose Patreon link is set.
      */
@@ -630,12 +648,16 @@ class PatreonService implements PatreonServiceInterface
         return $adminUser->patreonUserLink->access_token ?? throw new RuntimeException('The admin user has no Patreon link');
     }
 
-    private function loadAdminUser(): ?User
+    private function loadAdminUser(?int $tokenRefreshTimeoutSeconds = null): ?User
     {
         if (isset($this->cachedAdminUser)) {
             $this->log->loadAdminUserIsCached(id: $this->cachedAdminUser->id);
 
             return $this->cachedAdminUser;
+        }
+
+        if ($this->adminTokenRefreshFailed) {
+            return null;
         }
 
         try {
@@ -661,33 +683,11 @@ class PatreonService implements PatreonServiceInterface
             // Check if token is expired, if so refresh it
             if ($adminUser->patreonUserLink->isExpired()) {
                 $this->log->loadAdminUserTokenExpired();
-                $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminUser->patreonUserLink->refresh_token);
 
-                if (isset($tokens['errors'])) {
-                    $this->log->loadAdminUserTokenRefreshError(errors: $tokens['errors']);
-
-                    return null;
-                } elseif (!isset($tokens['access_token'])) {
-                    $error = $tokens['error'] ?? null;
-                    $this->log->loadAdminUserAccessTokenNotSet(responseKeys: array_keys($tokens), error: is_string($error) ? $error : null);
+                if (!$this->refreshAdminToken($adminUser->patreonUserLink, $tokenRefreshTimeoutSeconds)) {
+                    $this->adminTokenRefreshFailed = true;
 
                     return null;
-                } elseif (!isset($tokens['refresh_token'])) {
-                    $this->log->loadAdminUserRefreshTokenNotSet(responseKeys: array_keys($tokens));
-
-                    return null;
-                } elseif (!isset($tokens['expires_in'])) {
-                    $this->log->loadAdminUserExpiresInNotSet(responseKeys: array_keys($tokens));
-
-                    return null;
-                } else {
-                    $adminUser->patreonUserLink->update([
-                        'access_token'  => $tokens['access_token'],
-                        'refresh_token' => $tokens['refresh_token'],
-                        'expires_at'    => date('Y-m-d H:i:s', time() + $tokens['expires_in']),
-                    ]);
-
-                    $this->log->loadAdminUserUpdatedTokenSuccessfully(expiresAt: date('Y-m-d H:i:s', time() + $tokens['expires_in']));
                 }
             }
 
@@ -695,6 +695,55 @@ class PatreonService implements PatreonServiceInterface
         } finally {
             $this->log->loadAdminUserEnd();
         }
+    }
+
+    private function refreshAdminToken(PatreonUserLink $adminLink, ?int $timeoutSeconds): bool
+    {
+        $tokens = $this->patreonApiService->getAccessTokenFromRefreshToken($adminLink->refresh_token, $timeoutSeconds);
+
+        if (isset($tokens['errors'])) {
+            $this->log->loadAdminUserTokenRefreshError(errors: $tokens['errors']);
+
+            return false;
+        }
+
+        if (($tokens['error'] ?? null) === 'invalid_grant') {
+            $this->log->loadAdminUserRefreshTokenRejected(
+                adminUserId: $adminLink->user_id,
+                action: 'Patreon no longer accepts the refresh token of the admin account. Log in as this account and link Patreon again; until then no Patreon sync can run.',
+            );
+
+            return false;
+        }
+
+        if (!isset($tokens['access_token'])) {
+            $error = $tokens['error'] ?? null;
+            $this->log->loadAdminUserAccessTokenNotSet(responseKeys: array_keys($tokens), error: is_string($error) ? $error : null);
+
+            return false;
+        }
+
+        if (!isset($tokens['refresh_token'])) {
+            $this->log->loadAdminUserRefreshTokenNotSet(responseKeys: array_keys($tokens));
+
+            return false;
+        }
+
+        if (!isset($tokens['expires_in'])) {
+            $this->log->loadAdminUserExpiresInNotSet(responseKeys: array_keys($tokens));
+
+            return false;
+        }
+
+        $expiresAt = date('Y-m-d H:i:s', time() + $tokens['expires_in']);
+        $adminLink->update([
+            'access_token'  => $tokens['access_token'],
+            'refresh_token' => $tokens['refresh_token'],
+            'expires_at'    => $expiresAt,
+        ]);
+        $this->log->loadAdminUserUpdatedTokenSuccessfully(expiresAt: $expiresAt);
+
+        return true;
     }
 
     /**

@@ -104,7 +104,6 @@
         "nnoggie/mythicdungeontools": "^6.0@alpha",
         "opis/json-schema": "^2.4",
         "paquettg/php-html-parser": "dev-master#5d1c017c916f6ce8991442f1bead60729919ed8d",
-        "patreon/patreon": "^1.0.0",
         "phlak/semver": "^6.1",
         "santigarcor/laratrust": "^9.0",
         "sentry/sentry-laravel": "^4.18",
