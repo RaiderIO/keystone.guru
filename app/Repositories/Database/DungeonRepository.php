@@ -135,6 +135,15 @@ class DungeonRepository extends DatabaseRepository implements DungeonRepositoryI
         return Dungeon::with(['mappingVersions', 'mappingVersions.dungeon'])->get();
     }
 
+    public function getActiveWithMappingVersions(): Collection
+    {
+        return Dungeon::query()
+            ->active()
+            ->with('mappingVersions')
+            ->orderBy('id')
+            ->get();
+    }
+
     public function getActiveInActiveExpansions(?string $expansionKey = null, ?GameVersion $gameVersion = null): Collection
     {
         return Dungeon::query()

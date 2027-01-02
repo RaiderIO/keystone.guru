@@ -14,6 +14,7 @@ use App\Service\DungeonRoute\DiscoverServiceInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use App\Service\Expansion\ExpansionService;
 use App\Service\Health\HealthCheckServiceInterface;
+use App\Service\Mapping\MappingProgressServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use App\Service\Season\SeasonService;
 use App\Service\Season\SeasonServiceInterface;
@@ -161,9 +162,13 @@ class SiteController extends Controller
     /**
      * @return View
      */
-    public function mapping(Request $request): View
-    {
-        return view('misc.mapping');
+    public function mapping(
+        MappingProgressServiceInterface $mappingProgressService,
+        RequestViewContextInterface     $requestViewContext,
+    ): View {
+        return view('misc.mapping', [
+            'dungeonMappingProgress' => $mappingProgressService->getActiveDungeonProgress($requestViewContext->getCurrentUserGameVersion()),
+        ]);
     }
 
     /**

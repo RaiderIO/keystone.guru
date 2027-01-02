@@ -183,6 +183,8 @@ use App\Service\MapContext\MapContextService;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Mapping\MappingExportService;
 use App\Service\Mapping\MappingExportServiceInterface;
+use App\Service\Mapping\MappingProgressService;
+use App\Service\Mapping\MappingProgressServiceInterface;
 use App\Service\Mapping\MappingService;
 use App\Service\Mapping\MappingServiceInterface;
 use App\Service\MDT\MDTAddonVersionService;
@@ -509,6 +511,7 @@ class KeystoneGuruServiceProvider extends ServiceProvider
         $this->app->bind(SeasonAffixGroupServiceInterface::class, SeasonAffixGroupService::class);
         $this->app->bind(MappingServiceInterface::class, MappingService::class);
         $this->app->bind(MappingExportServiceInterface::class, MappingExportService::class);
+        $this->app->bind(MappingProgressServiceInterface::class, MappingProgressService::class);
         $this->app->bind(CoverageServiceInterface::class, CoverageService::class);
 
         // Depends on SeasonService

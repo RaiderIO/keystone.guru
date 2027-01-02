@@ -15,7 +15,6 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClassification;
-use App\Models\Npc\NpcEnemyForces;
 use App\Models\Npc\NpcType;
 use App\Models\Speedrun\DungeonSpeedrunDifficulty;
 use App\Models\Speedrun\DungeonSpeedrunRequiredNpc;
@@ -168,46 +167,6 @@ class Dungeon extends Model implements CombatLogCriterionModelInterface, Mapping
         }
 
         return $this->floors->count();
-    }
-
-    /**
-     * Gets the amount of enemy forces that this dungeon has mapped (non-zero enemy_forces on NPCs)
-     *
-     * @return array<string, int|array<int, bool>|float>
-     */
-    public function getEnemyForcesMappedStatusAttribute(): array
-    {
-        $result = [];
-        $npcs   = [];
-
-        $this->npcs->load('npcEnemyForces');
-
-        // Loop through all floors
-        foreach ($this->npcs as $npc) {
-            /** @var Npc $npc */
-            if ($npc->classification_id < NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_BOSS]) {
-                /** @var NpcEnemyForces|null $npcEnemyForces */
-                $npcEnemyForces = $npc->enemyForcesByMappingVersion();
-
-                $npcs[$npc->id] = ($npcEnemyForces?->enemy_forces ?? -1) >= 0; // @phpstan-ignore nullsafe.neverNull
-            }
-        }
-
-        // Calculate which ones are unmapped
-        $unmappedCount = 0;
-        foreach ($npcs as $id => $npc) {
-            if (!$npc) {
-                $unmappedCount++;
-            }
-        }
-
-        $total              = count($npcs);
-        $result['npcs']     = $npcs;
-        $result['unmapped'] = $unmappedCount;
-        $result['total']    = $total;
-        $result['percent']  = $total <= 0 ? 0 : 100 - (($unmappedCount / $total) * 100);
-
-        return $result;
     }
 
     /** @return BelongsTo<Expansion, $this> */

@@ -31,4 +31,19 @@ interface NpcDungeonRepositoryInterface extends BaseRepositoryInterface
      * Link an NPC to a dungeon, unless the link exists already.
      */
     public function firstOrCreateLink(int $npcId, int $dungeonId): NpcDungeon;
+
+    /**
+     * How many NPCs that are not a boss occur in each dungeon; a dungeon without any is left out.
+     *
+     * @return Collection<int, int> dungeon id => count
+     */
+    public function getNonBossNpcCounts(): Collection;
+
+    /**
+     * As {@see self::getNonBossNpcCounts()}, of only the NPCs whose enemy forces are unknown: they have none on any
+     * mapping version, or the newest mapping version that lists them has -1.
+     *
+     * @return Collection<int, int> dungeon id => count
+     */
+    public function getNonBossNpcCountsWithoutEnemyForces(): Collection;
 }

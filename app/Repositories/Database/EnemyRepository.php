@@ -4,11 +4,13 @@ namespace App\Repositories\Database;
 
 use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
+use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcClassification;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use stdClass;
 
 class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInterface
 {
@@ -89,6 +91,31 @@ class EnemyRepository extends DatabaseRepository implements EnemyRepositoryInter
 
         /** @var Collection<int, array<int, int>> $result */
         $result = collect($bossNpcIdsPerMappingVersion)->map(static fn(array $npcIds): array => array_values($npcIds));
+
+        return $result;
+    }
+
+    public function getAssignmentCountsPerMappingVersion(Collection $mappingVersionIds): Collection
+    {
+        /** @var Collection<int, array{total: int, without_npc: int, only_visible_teeming: int}> $result */
+        $result = Enemy::query()
+            ->whereIn('enemies.mapping_version_id', $mappingVersionIds)
+            ->whereHas('floor.dungeon.mappingVersions', static fn(Builder $mappingVersionQuery) => $mappingVersionQuery
+                ->whereColumn('mapping_versions.id', 'enemies.mapping_version_id'))
+            ->toBase()
+            ->selectRaw(
+                'enemies.mapping_version_id, COUNT(*) AS total, COUNT(*) - COUNT(enemies.npc_id) AS without_npc, COUNT(IF(enemies.teeming = ?, 1, NULL)) AS only_visible_teeming',
+                [MapObjectTeeming::Visible->value],
+            )
+            ->groupBy('enemies.mapping_version_id')
+            ->get()
+            ->mapWithKeys(static fn(stdClass $row) => [
+                (int)$row->mapping_version_id => [
+                    'total'                => (int)$row->total,
+                    'without_npc'          => (int)$row->without_npc,
+                    'only_visible_teeming' => (int)$row->only_visible_teeming,
+                ],
+            ]);
 
         return $result;
     }

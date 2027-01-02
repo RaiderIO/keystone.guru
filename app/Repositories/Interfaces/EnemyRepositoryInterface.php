@@ -45,4 +45,13 @@ interface EnemyRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, array<int, int>> mapping_version_id => npc_ids
      */
     public function getBossNpcIdsPerMappingVersion(array $mappingVersionIds): Collection;
+
+    /**
+     * How many enemies each of the given mapping versions has on its own dungeon's floors, how many of those have no
+     * NPC and how many only appear with the Teeming affix; a mapping version without enemies is left out.
+     *
+     * @param  Collection<int, int>                                                            $mappingVersionIds
+     * @return Collection<int, array{total: int, without_npc: int, only_visible_teeming: int}> By mapping version id
+     */
+    public function getAssignmentCountsPerMappingVersion(Collection $mappingVersionIds): Collection;
 }
