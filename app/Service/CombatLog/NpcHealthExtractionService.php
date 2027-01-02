@@ -5,7 +5,7 @@ namespace App\Service\CombatLog;
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Npc\Npc;
-use App\Models\Npc\NpcHealth;
+use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
 use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthChange;
 use App\Service\CombatLog\Dtos\DataExtraction\NpcHealthObservation;
 use Illuminate\Support\Collection;
@@ -18,6 +18,11 @@ use Illuminate\Support\Collection;
  */
 class NpcHealthExtractionService implements NpcHealthExtractionServiceInterface
 {
+    public function __construct(
+        private readonly NpcHealthRepositoryInterface $npcHealthRepository,
+    ) {
+    }
+
     public function compareNpcHealths(Collection $observations, Dungeon $dungeon, GameVersion $gameVersion): Collection
     {
         /** @var Collection<int, Npc> $npcs */
@@ -80,7 +85,7 @@ class NpcHealthExtractionService implements NpcHealthExtractionServiceInterface
             }
 
             if ($change->existingNpcHealth === null) {
-                NpcHealth::create([
+                $this->npcHealthRepository->create([
                     'npc_id'          => $change->npc->id,
                     'game_version_id' => $gameVersion->id,
                     'health'          => $change->newHealth,

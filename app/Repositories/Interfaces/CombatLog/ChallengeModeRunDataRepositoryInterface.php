@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\CombatLog;
 
 use App\Models\CombatLog\ChallengeModeRunData;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,4 +20,15 @@ use Illuminate\Support\Collection;
  */
 interface ChallengeModeRunDataRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * How many rows {@see self::chunkForConversion()} goes through.
+     */
+    public function countForConversion(bool $includeProcessed): int;
+
+    /**
+     * Chunks the rows that still have to be converted to combat log events, or every row when $includeProcessed is set.
+     *
+     * @param Closure(Collection<int, ChallengeModeRunData>): bool $callback Returns false to stop
+     */
+    public function chunkForConversion(bool $includeProcessed, int $chunkSize, Closure $callback): void;
 }

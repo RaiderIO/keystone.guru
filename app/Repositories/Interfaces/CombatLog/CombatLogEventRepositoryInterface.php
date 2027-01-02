@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\CombatLog;
 
 use App\Models\CombatLog\CombatLogEvent;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,4 +20,20 @@ use Illuminate\Support\Collection;
  */
 interface CombatLogEventRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @return Collection<int, CombatLogEvent>
+     */
+    public function getByRunId(string $runId): Collection;
+
+    /**
+     * The most recently inserted events, newest first.
+     *
+     * @return Collection<int, CombatLogEvent>
+     */
+    public function getNewest(int $limit): Collection;
+
+    /**
+     * @param Closure(Collection<int, CombatLogEvent>): void $callback
+     */
+    public function chunkAll(int $chunkSize, Closure $callback): void;
 }

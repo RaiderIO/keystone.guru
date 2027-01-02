@@ -2,6 +2,7 @@
 
 namespace App\Service\CombatLog\Filters\DungeonRoute;
 
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\Filters\BaseCombatFilter;
 use App\Service\CombatLog\Filters\BaseCombatLogFilter;
 use Illuminate\Support\Collection;
@@ -18,13 +19,13 @@ class CombatLogDungeonRouteFilter extends BaseCombatLogFilter
 
     private readonly SpellFilter $spellFilter;
 
-    public function __construct()
+    public function __construct(SpellRepositoryInterface $spellRepository)
     {
         parent::__construct();
 
         $this->specialEventsFilter = new SpecialEventsFilter($this->resultEvents);
         $this->combatFilter        = new CombatFilter($this->resultEvents);
-        $this->spellFilter         = new SpellFilter($this->resultEvents);
+        $this->spellFilter         = new SpellFilter($this->resultEvents, $spellRepository);
 
         $this->addFilter($this->specialEventsFilter);
         $this->addFilter($this->combatFilter);

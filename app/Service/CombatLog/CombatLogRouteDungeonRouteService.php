@@ -14,19 +14,21 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteSettingsRequestDto;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteSpellRequestDto;
 use App\Logic\Structs\IngameXY;
 use App\Models\Brushline;
-use App\Models\CombatLog\ChallengeModeRun;
-use App\Models\CombatLog\ChallengeModeRunData;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteDraftSource;
 use App\Models\Floor\Floor;
 use App\Models\GameServerRegion;
-use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Polyline;
 use App\Models\Season;
 use App\Models\User;
+use App\Repositories\Interfaces\BrushlineRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunDataRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\CombatLog\Builders\CombatLogRouteCombatLogEventsBuilder;
 use App\Service\CombatLog\Builders\CombatLogRouteCorrectionBuilder;
 use App\Service\CombatLog\Builders\CombatLogRouteDungeonRouteBuilder;
@@ -91,6 +93,11 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
         protected readonly SeasonAffixGroupServiceInterface                  $seasonAffixGroupService,
         protected readonly DungeonRouteUpgradeDraftServiceInterface          $dungeonRouteUpgradeDraftService,
         protected readonly CombatLogRouteEnemyRecordingsBuilder              $combatLogRouteEnemyRecordingsBuilder,
+        protected readonly ChallengeModeRunRepositoryInterface               $challengeModeRunRepository,
+        protected readonly ChallengeModeRunDataRepositoryInterface           $challengeModeRunDataRepository,
+        protected readonly MapIconRepositoryInterface                        $mapIconRepository,
+        protected readonly BrushlineRepositoryInterface                      $brushlineRepository,
+        protected readonly PolylineRepositoryInterface                       $polylineRepository,
         protected readonly CombatLogRouteDungeonRouteServiceLoggingInterface $log,
     ) {
     }
@@ -258,7 +265,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
 
         // settings->temporary applies to the route that comes out of this regeneration, exactly as it did when that
         // route was a brand new row. apply() preserves the original's own expiry, so it is assigned here instead.
-        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['expires_at' => $draft->expires_at]);
+        $this->routeRepositoryFactory->databaseWriters()->dungeonRouteRepository->updateExpiresAt($dungeonRoute, $draft->expires_at);
         $dungeonRoute->expires_at = $draft->expires_at;
 
         $this->combatLogRouteEnemyRecordingsBuilder->replace($dungeonRoute, $enemyRecordings);
@@ -610,8 +617,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
     {
         $now = Carbon::now();
 
-        /** @var ChallengeModeRun $challengeModeRun */
-        $challengeModeRun = ChallengeModeRun::create([
+        $challengeModeRun = $this->challengeModeRunRepository->create([
             'dungeon_id'       => $dungeonRoute->dungeon_id,
             'dungeon_route_id' => $dungeonRoute->id,
             'level'            => $combatLogRoute->getChallengeMode()->level,
@@ -620,7 +626,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             'created_at'       => $now,
         ]);
 
-        ChallengeModeRunData::create([
+        $this->challengeModeRunDataRepository->create([
             'challenge_mode_run_id' => $challengeModeRun->id,
             'run_id'                => $combatLogRoute->getMetadata()->runId,
             'correlation_id'        => correlationId(),
@@ -712,8 +718,8 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $previousFloor = $currentFloor;
         }
 
-        MapIcon::insert($mapIconAttributes);
-        Brushline::insert($brushlineAttributes);
+        $this->mapIconRepository->insert($mapIconAttributes);
+        $this->brushlineRepository->insert($brushlineAttributes);
 
         $this->mapDrawingService->drawConnections(
             $dungeonRoute,
@@ -730,7 +736,7 @@ class CombatLogRouteDungeonRouteService implements CombatLogRouteDungeonRouteSer
             $index++;
         }
 
-        Polyline::insert($polylineAttributes);
+        $this->polylineRepository->insert($polylineAttributes);
 
         // Assign the polylines back to the brushlines/paths
         $polyLines = Polyline::where(static function (Builder $builder) use ($dungeonRoute) {

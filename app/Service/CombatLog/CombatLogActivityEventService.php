@@ -9,6 +9,8 @@ use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\SpellProperty;
 use App\Repositories\Interfaces\CombatLog\CombatLogNpcCharacteristicObservationRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
 use App\Repositories\Interfaces\CombatLog\CombatLogSpellPropertyObservationRepositoryInterface;
 use App\Service\CombatLog\Dtos\ObservationDensity;
 use App\Service\CombatLog\Logging\CombatLogActivityEventServiceLoggingInterface;
@@ -19,6 +21,8 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
     public function __construct(
         private readonly CombatLogSpellPropertyObservationRepositoryInterface     $spellPropertyObservationRepository,
         private readonly CombatLogNpcCharacteristicObservationRepositoryInterface $npcCharacteristicObservationRepository,
+        private readonly CombatLogSpellEventRepositoryInterface                   $combatLogSpellEventRepository,
+        private readonly CombatLogNpcEventRepositoryInterface                     $combatLogNpcEventRepository,
         private readonly CombatLogActivityEventServiceLoggingInterface            $log,
     ) {
     }
@@ -119,7 +123,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         ?int                    $gameVersionId,
         ?ObservationDensity     $density,
     ): CombatLogSpellEvent {
-        return CombatLogSpellEvent::create([
+        return $this->combatLogSpellEventRepository->create([
             'spell_id'        => $spellId,
             'event_type'      => $eventType,
             'property'        => $property,
@@ -138,7 +142,7 @@ class CombatLogActivityEventService implements CombatLogActivityEventServiceInte
         ?int                  $gameVersionId,
         ?ObservationDensity   $density,
     ): CombatLogNpcEvent {
-        return CombatLogNpcEvent::create([
+        return $this->combatLogNpcEventRepository->create([
             'npc_id'          => $npcId,
             'event_type'      => $eventType,
             'model_class'     => Characteristic::class,

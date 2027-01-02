@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\App\Service\CombatLog\Filters\DungeonRoute;
 
+use App\Repositories\Database\SpellRepository;
 use App\Service\CombatLog\Filters\DungeonRoute\SpellFilter;
 use App\Service\CombatLog\ResultEvents\BaseResultEvent;
 use App\Service\CombatLog\ResultEvents\SpellCast;
@@ -32,7 +33,7 @@ final class SpellFilterTest extends PublicTestCase
         // Arrange
         $spell        = $this->createSpell(['selectable' => true]);
         $resultEvents = collect();
-        $spellFilter  = new SpellFilter($resultEvents);
+        $spellFilter  = new SpellFilter($resultEvents, new SpellRepository());
 
         // Act
         $result = $spellFilter->parse($this->parseLine(sprintf(self::SPELL_CAST_SUCCESS, $spell->id)), 1);
@@ -51,7 +52,7 @@ final class SpellFilterTest extends PublicTestCase
         $spell = $this->createSpell(['selectable' => false]);
         /** @var Collection<int, BaseResultEvent> $resultEvents */
         $resultEvents = collect();
-        $spellFilter  = new SpellFilter($resultEvents);
+        $spellFilter  = new SpellFilter($resultEvents, new SpellRepository());
 
         // Act
         $result = $spellFilter->parse($this->parseLine(sprintf(self::SPELL_CAST_SUCCESS, $spell->id)), 1);
@@ -68,7 +69,7 @@ final class SpellFilterTest extends PublicTestCase
         $spell = $this->createSpell(['selectable' => true]);
         /** @var Collection<int, BaseResultEvent> $resultEvents */
         $resultEvents = collect();
-        $spellFilter  = new SpellFilter($resultEvents);
+        $spellFilter  = new SpellFilter($resultEvents, new SpellRepository());
 
         // Act
         $result = $spellFilter->parse($this->parseLine(sprintf(self::SPELL_DAMAGE, $spell->id)), 1);

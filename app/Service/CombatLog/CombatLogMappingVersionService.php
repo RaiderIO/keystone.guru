@@ -5,15 +5,17 @@ namespace App\Service\CombatLog;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\Dungeon;
-use App\Models\Enemy;
 use App\Models\EnemyPatrol;
 use App\Models\Floor\Floor;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcType;
-use App\Models\Polyline;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\CombatLog\Dtos\ChallengeMode;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
 use App\Service\CombatLog\Exceptions\DungeonHasNoNpcsException;
@@ -41,6 +43,10 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         private readonly CombatLogServiceInterface                      $combatLogService,
         private readonly CoordinatesServiceInterface                    $coordinatesService,
         private readonly FloorRepositoryInterface                       $floorRepository,
+        private readonly MappingVersionRepositoryInterface              $mappingVersionRepository,
+        private readonly EnemyRepositoryInterface                       $enemyRepository,
+        private readonly EnemyPatrolRepositoryInterface                 $enemyPatrolRepository,
+        private readonly PolylineRepositoryInterface                    $polylineRepository,
         private readonly CombatLogMappingVersionServiceLoggingInterface $log,
     ) {
     }
@@ -125,7 +131,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         $hasExistingMappingVersion = $mappingVersion !== null;
 
         $now = Carbon::now();
-        $mappingVersion ??= MappingVersion::create([
+        $mappingVersion ??= $this->mappingVersionRepository->create([
             'dungeon_id'      => -1,
             'game_version_id' => $gameVersion->id,
             'version'         => 1,
@@ -213,10 +219,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
 
                         // If the dungeon was found, update the mapping version - scoped by game_version_id,
                         // since `version` is only unique per game version (see #3720)
-                        $mostRecentMappingVersion = MappingVersion::where('dungeon_id', $dungeon->id)
-                            ->where('game_version_id', $mappingVersion->game_version_id)
-                            ->orderByDesc('version')
-                            ->first();
+                        $mostRecentMappingVersion = $this->mappingVersionRepository->findNewestInGameVersion($dungeon->id, $mappingVersion->game_version_id);
 
                         $newMappingVersionVersion = $mostRecentMappingVersion === null ? 1 : $mostRecentMappingVersion->version + 1;
 
@@ -401,7 +404,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
         }
 
         if ($enemiesAttributes !== []) {
-            Enemy::insert($enemiesAttributes);
+            $this->enemyRepository->insert($enemiesAttributes);
         }
 
         // Without enemies there is nothing to connect, and the $weightStep below would divide by zero
@@ -433,7 +436,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
                 ]);
 
                 unset($polyLineAttributes['lat_lngs']);
-                $polyLines[] = Polyline::create($polyLineAttributes);
+                $polyLines[] = $this->polylineRepository->create($polyLineAttributes);
             }
 
             // Save all paths (as enemy patrols, so I can see them in the mapping version admin) and couple the polylines to them
@@ -442,7 +445,7 @@ class CombatLogMappingVersionService implements CombatLogMappingVersionServiceIn
                 $polyline                                 = $polyLines[$i];
                 $enemyConnectionsAttribute['polyline_id'] = $polyline->id;
 
-                $enemyPatrol = EnemyPatrol::create($enemyConnectionsAttribute);
+                $enemyPatrol = $this->enemyPatrolRepository->create($enemyConnectionsAttribute);
 
                 $polyline->update([
                     'model_id' => $enemyPatrol->id,

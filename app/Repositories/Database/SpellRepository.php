@@ -243,6 +243,11 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->get();
     }
 
+    public function getAllSelectableIds(): Collection
+    {
+        return Spell::query()->where('selectable', true)->get()->pluck('id');
+    }
+
     /**
      * @return Collection<int, Spell>
      */
