@@ -27,14 +27,7 @@ class AjaxEnemyController extends Controller
         MappingVersion            $mappingVersion,
         ?Enemy                    $enemy = null,
     ): Enemy {
-        $validated = $request->validated();
-
-        $validated['kill_priority'] = in_array((int)$validated['kill_priority'], [
-            0,
-            -1,
-        ]) ? null : (int)$validated['kill_priority'];
-
-        return $mapObjectService->saveMapObject(Enemy::class, $enemy, $validated, $mappingVersion, null, $request->user());
+        return $mapObjectService->saveMapObject(Enemy::class, $enemy, $request->validated(), $mappingVersion, null, $request->user());
     }
 
     /**

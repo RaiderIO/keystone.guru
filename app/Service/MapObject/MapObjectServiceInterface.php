@@ -50,8 +50,8 @@ interface MapObjectServiceInterface
     ): Model;
 
     /**
-     * Deletes a map object, logs the change and tells the other editors about it. Whether the user may do this is up
-     * to the caller.
+     * Deletes a map object and logs the change in one transaction, and tells the other editors about it once that is
+     * committed. Whether the user may do this is up to the caller.
      *
      * @param DungeonRoute|null $dungeonRoute The route the object is drawn on, null when it is part of the mapping.
      * @param User|null         $user         The user making the change; nothing is broadcast without one.

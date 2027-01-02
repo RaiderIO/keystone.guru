@@ -31,6 +31,7 @@ use App\Models\DungeonStart;
 use App\Models\Enemy;
 use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
+use App\Models\Floor\FloorUnion;
 use App\Models\Interfaces\HasPolylineInterface;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
@@ -38,9 +39,11 @@ use App\Models\Mapping\MappingChangeLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\MapText;
 use App\Models\MapTextAlign;
+use App\Models\Npc\Npc;
 use App\Models\Path;
 use App\Models\Polygon;
 use App\Models\Polyline;
+use App\Models\Team;
 use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MapObject\MapObjectServiceInterface;
@@ -51,9 +54,11 @@ use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\Feature\Traits\ProvidesFacadeLocation;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
+use UnexpectedValueException;
 
 /**
  * Writes map objects without a request and without a logged in user, as a command or an MCP tool would.
@@ -242,6 +247,33 @@ final class MapObjectServiceTest extends PublicTestCase
     }
 
     /**
+     * @param class-string<Model>             $modelClass
+     * @param class-string<ModelDeletedEvent> $deletedEventClass
+     */
+    #[Test]
+    #[DataProvider('deletedMapObject_dataProvider')]
+    public function deleteMapObject_givenObject_broadcastsOnlyOnceTheDeleteIsCommitted(
+        string $modelClass,
+        bool   $onRoute,
+        string $deletedEventClass,
+    ): void {
+        // Arrange
+        $mapObject        = $this->save($modelClass, null, $this->facadeLatLng, $onRoute);
+        $existing         = $modelClass::query()->whereKey($mapObject->getKey())->firstOrFail();
+        $outerLevel       = DB::transactionLevel();
+        $levelOnBroadcast = null;
+        Event::listen($deletedEventClass, static function () use (&$levelOnBroadcast): void {
+            $levelOnBroadcast = DB::transactionLevel();
+        });
+
+        // Act
+        $this->mapObjectService->deleteMapObject($existing, $onRoute ? $this->dungeonRoute : null, $this->user);
+
+        // Assert
+        $this->assertSame($outerLevel, $levelOnBroadcast);
+    }
+
+    /**
      * @return array<string, array{class-string<Model>, bool, class-string<ModelDeletedEvent>}>
      */
     public static function deletedMapObject_dataProvider(): array
@@ -341,22 +373,258 @@ final class MapObjectServiceTest extends PublicTestCase
         Event::assertNotDispatched(DungeonStartChangedEvent::class);
     }
 
+    /**
+     * @param class-string<Model>             $modelClass
+     * @param class-string<ModelDeletedEvent> $deletedEventClass
+     * @param class-string<Model>             $changeLogClass
+     */
     #[Test]
-    public function deleteMapObject_givenRouteObject_broadcastsOnlyOnceTheDeleteIsCommitted(): void
-    {
+    #[DataProvider('changeLoggedMapObject_dataProvider')]
+    public function deleteMapObject_givenChangeLogThatCannotBeWritten_keepsTheObjectAndBroadcastsNothing(
+        string $modelClass,
+        bool   $onRoute,
+        string $deletedEventClass,
+        string $changeLogClass,
+    ): void {
         // Arrange
-        $path             = $this->save(Path::class, null, $this->facadeLatLng, true);
-        $outerLevel       = DB::transactionLevel();
-        $levelOnBroadcast = null;
-        Event::listen(PathDeletedEvent::class, static function () use (&$levelOnBroadcast): void {
-            $levelOnBroadcast = DB::transactionLevel();
-        });
+        $mapObject = $this->save($modelClass, null, $this->facadeLatLng, $onRoute);
+        $existing  = $modelClass::query()->whereKey($mapObject->getKey())->firstOrFail();
+        Event::fake([$deletedEventClass]);
+        $changeLogClass::creating(static fn() => throw new RuntimeException('The change log cannot be written'));
+        $exception = null;
 
         // Act
-        $this->mapObjectService->deleteMapObject($path, $this->dungeonRoute, $this->user);
+        try {
+            $this->mapObjectService->deleteMapObject($existing, $onRoute ? $this->dungeonRoute : null, $this->user);
+        } catch (RuntimeException $runtimeException) {
+            $exception = $runtimeException;
+        }
 
         // Assert
-        $this->assertSame($outerLevel, $levelOnBroadcast);
+        $this->assertSame('The change log cannot be written', $exception?->getMessage());
+        $this->assertTrue($modelClass::query()->whereKey($mapObject->getKey())->exists());
+        Event::assertNotDispatched($deletedEventClass);
+    }
+
+    /**
+     * @return array<string, array{class-string<Model>, bool, class-string<ModelDeletedEvent>, class-string<Model>}>
+     */
+    public static function changeLoggedMapObject_dataProvider(): array
+    {
+        return [
+            'dungeon start' => [DungeonStart::class, false, DungeonStartDeletedEvent::class, MappingChangeLog::class],
+            'enemy'         => [Enemy::class, false, EnemyDeletedEvent::class, MappingChangeLog::class],
+            'path'          => [Path::class, true, PathDeletedEvent::class, DungeonRouteChange::class],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('killPriority_dataProvider')]
+    public function saveMapObject_givenEnemyKillPriority_storesNullForTheValuesThatMeanNone(int|string $killPriority, ?int $expected): void
+    {
+        // Arrange
+        $data = ['kill_priority' => $killPriority] + $this->getData(Enemy::class, new LatLng(-100.5, 100.25, $this->realFloor));
+
+        // Act
+        $enemy              = $this->mapObjectService->saveMapObject(Enemy::class, null, $data, $this->mappingVersion, null, $this->user);
+        $this->mapObjects[] = $enemy;
+
+        // Assert
+        $this->assertSame($expected, Enemy::query()->whereKey($enemy->id)->firstOrFail()->kill_priority);
+    }
+
+    /**
+     * @return array<string, array{int|string, int|null}>
+     */
+    public static function killPriority_dataProvider(): array
+    {
+        return [
+            'zero'           => [0, null],
+            'minus one'      => ['-1', null],
+            'a priority'     => ['3', 3],
+            'a low priority' => [-2, -2],
+        ];
+    }
+
+    #[Test]
+    public function saveMapObject_givenEnemyMovedToAnotherFloor_keepsItAtTheSameIngameLocation(): void
+    {
+        // Arrange
+        $coordinatesService = app(CoordinatesServiceInterface::class);
+        $lat                = -100.5;
+        $lng                = 100.25;
+        // Two floors that place the same in-game location somewhere else on the map, or the move would show nothing
+        [, $mappingVersion, [$floor, $toFloor, $expected]] = $this->findDungeon(
+            resolve: static function ($dungeon, MappingVersion $mappingVersion) use ($coordinatesService, $lat, $lng): ?array {
+                $floors = Floor::query()->where('dungeon_id', $mappingVersion->dungeon_id)->where('facade', false)->orderBy('id')->get()
+                    ->filter(static fn(Floor $floor): bool => $floor->ingame_min_x !== $floor->ingame_max_x && $floor->ingame_min_y !== $floor->ingame_max_y)
+                    ->values();
+
+                foreach ($floors as $floor) {
+                    foreach ($floors as $toFloor) {
+                        $expected = $coordinatesService->calculateMapLocationForIngameLocation(
+                            $coordinatesService->calculateIngameLocationForMapLocation(new LatLng($lat, $lng, $floor))->setFloor($toFloor),
+                        );
+
+                        if (abs($expected->getLat() - $lat) > 1 && abs($expected->getLng() - $lng) > 1) {
+                            return [$floor, $toFloor, $expected];
+                        }
+                    }
+                }
+
+                return null;
+            },
+        );
+        $latLng             = new LatLng($lat, $lng, $floor);
+        $enemy              = $this->mapObjectService->saveMapObject(Enemy::class, null, $this->getData(Enemy::class, $latLng), $mappingVersion, null, $this->user);
+        $this->mapObjects[] = $enemy;
+
+        // Act
+        $this->mapObjectService->saveMapObject(
+            Enemy::class,
+            Enemy::query()->whereKey($enemy->id)->firstOrFail(),
+            $this->getData(Enemy::class, new LatLng($latLng->getLat(), $latLng->getLng(), $toFloor)),
+            $mappingVersion,
+            null,
+            $this->user,
+        );
+
+        // Assert
+        $stored = Enemy::query()->whereKey($enemy->id)->firstOrFail();
+        $this->assertSame($toFloor->id, $stored->floor_id);
+        $this->assertEqualsWithDelta($expected->getLat(), $stored->lat, 0.0001);
+        $this->assertEqualsWithDelta($expected->getLng(), $stored->lng, 0.0001);
+    }
+
+    #[Test]
+    public function saveMapObject_givenEnemyWithNpc_returnsItWithTheTranslatedNpcName(): void
+    {
+        // Arrange
+        $npc     = Npc::query()->orderBy('id')->firstOrFail();
+        $nameKey = (string)$npc->getRawOriginal('name');
+        $data    = ['npc_id' => $npc->id] + $this->getData(Enemy::class, new LatLng(-100.5, 100.25, $this->realFloor));
+
+        // Act
+        $enemy              = $this->mapObjectService->saveMapObject(Enemy::class, null, $data, $this->mappingVersion, null, $this->user);
+        $this->mapObjects[] = $enemy;
+
+        // Assert
+        $this->assertNotSame($nameKey, __($nameKey));
+        $this->assertSame(__($nameKey), $enemy->npc?->name);
+    }
+
+    #[Test]
+    public function saveMapObject_givenPathLinkedToAnAwakenedObelisk_storesTheLink(): void
+    {
+        // Arrange
+        $obelisk = MapIcon::factory()->create([
+            'dungeon_route_id'   => null,
+            'mapping_version_id' => $this->mappingVersion->id,
+            'floor_id'           => $this->realFloor->id,
+            'map_icon_type_id'   => MapIconType::ALL[MapIconType::MAP_ICON_TYPE_AWAKENED_OBELISK_BRUTAL],
+            'seasonal_index'     => 9,
+        ]);
+        $path = null;
+
+        try {
+            $data = ['linked_awakened_obelisk_id' => $obelisk->id] + $this->getData(Path::class, new LatLng(-100.5, 100.25, $this->realFloor));
+
+            // Act
+            $path = $this->mapObjectService->saveMapObject(Path::class, null, $data, null, $this->dungeonRoute, $this->user);
+
+            // Assert
+            $this->assertSame($obelisk->id, Path::query()->whereKey($path->id)->firstOrFail()->linked_awakened_obelisk_id);
+        } finally {
+            // Through the model, so the link goes with it
+            $path?->delete();
+            $obelisk->delete();
+        }
+    }
+
+    #[Test]
+    public function saveMapObject_givenTeamMapIconSavedWithoutItsTeam_putsItBackOnTheRoute(): void
+    {
+        // Arrange
+        $latLng = new LatLng(-100.5, 100.25, $this->realFloor);
+        $team   = Team::create([
+            'name'         => sprintf('Map object service test %s', uniqid()),
+            'public_key'   => Team::generateRandomPublicKey(),
+            'invite_code'  => Team::generateRandomPublicKey(12, 'invite_code'),
+            'description'  => 'Created by MapObjectServiceTest',
+            'icon_file_id' => -1,
+        ]);
+
+        try {
+            $mapIcon = $this->mapObjectService->saveMapObject(
+                MapIcon::class,
+                null,
+                ['team_id' => $team->id] + $this->getData(MapIcon::class, $latLng),
+                null,
+                $this->dungeonRoute,
+                $this->user,
+            );
+            $this->mapObjects[] = $mapIcon;
+            $shared             = MapIcon::query()->whereKey($mapIcon->id)->firstOrFail();
+
+            // Act
+            $this->save(MapIcon::class, MapIcon::query()->whereKey($mapIcon->id)->firstOrFail(), $latLng, true);
+
+            // Assert
+            $stored = MapIcon::query()->whereKey($mapIcon->id)->firstOrFail();
+            $this->assertSame([$team->id, null], [$shared->team_id, $shared->dungeon_route_id]);
+            $this->assertSame([null, $this->dungeonRoute->id], [$stored->team_id, $stored->dungeon_route_id]);
+        } finally {
+            $team->delete();
+        }
+    }
+
+    #[Test]
+    public function saveMapObject_givenFloorUnion_savesAndDeletesItWithoutAMappingChangeLog(): void
+    {
+        // Arrange
+        $data = [
+            'id'              => -1,
+            'floor_id'        => $this->facadeFloor->id,
+            'target_floor_id' => $this->realFloor->id,
+            'lat'             => -1.5,
+            'lng'             => 1.5,
+            'size'            => 1,
+            'rotation'        => 0,
+        ];
+
+        // Act
+        $floorUnion         = $this->mapObjectService->saveMapObject(FloorUnion::class, null, $data, $this->mappingVersion, null, $this->user);
+        $this->mapObjects[] = $floorUnion;
+        $stored             = FloorUnion::query()->whereKey($floorUnion->id)->firstOrFail();
+        $deleted            = $this->mapObjectService->deleteMapObject($stored, null, $this->user);
+        $this->save(DungeonStart::class, null, new LatLng(-100.5, 100.25, $this->realFloor), false);
+
+        // Assert
+        $this->assertSame([$this->facadeFloor->id, -1.5, 1.5], [$stored->floor_id, (float)$stored->lat, (float)$stored->lng]);
+        $this->assertTrue($deleted);
+        $this->assertSame(
+            [DungeonStart::class],
+            MappingChangeLog::query()->where('id', '>', $this->lastMappingChangeLogId)->pluck('model_class')->all(),
+        );
+    }
+
+    #[Test]
+    public function saveMapObject_givenModelThatIsNoMapObject_throwsAndStoresNothing(): void
+    {
+        // Arrange
+        $count     = MappingVersion::query()->count();
+        $exception = null;
+
+        // Act
+        try {
+            $this->mapObjectService->saveMapObject(MappingVersion::class, null, ['dungeon_id' => $this->mappingVersion->dungeon_id], null, null, $this->user);
+        } catch (UnexpectedValueException $unexpectedValueException) {
+            $exception = $unexpectedValueException;
+        }
+
+        // Assert
+        $this->assertSame(sprintf('%s is not a map object', MappingVersion::class), $exception?->getMessage());
+        $this->assertSame($count, MappingVersion::query()->count());
     }
 
     #[Test]
