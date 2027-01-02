@@ -34,6 +34,7 @@ const SHARED_HEALTH_MIN_PAIRED_SPAN_PCT: f64 = 3.0;
 const SHARED_HEALTH_MAX_MIN_HP_PCT: f64 = 70.0;
 const SHARED_HEALTH_MAX_CANDIDATES: usize = 50;
 const MAX_LIFETIMES_PER_NPC: usize = 50;
+const STILL_UP_AT_END_MS: i64 = 5000;
 const MAX_NO_DAMAGE_WINDOWS_PER_UNIT: usize = 50;
 const MAX_RECENT_AURAS_PER_UNIT: usize = 64;
 const MAX_HP_SAMPLES_PER_UNIT: usize = 1800;
@@ -62,6 +63,7 @@ struct NoDamageWindow {
 struct Unit {
     npc_id: i64,
     first_seen_ms: i64,
+    last_seen_ms: i64,
     reaction: &'static str,
     player_owned: bool,
     summoned_by_npc_id: Option<i64>,
@@ -143,8 +145,12 @@ impl Observation {
     }
 
     fn see_unit(&mut self, guid: &str, flags: &str, timestamp_ms: i64) {
-        if self.unit_indexes.contains_key(guid)
-            || (!guid.starts_with("Creature-") && !guid.starts_with("Vehicle-"))
+        if let Some(index) = self.unit(guid) {
+            self.units[index].last_seen_ms = timestamp_ms - self.start_ms;
+            return;
+        }
+
+        if (!guid.starts_with("Creature-") && !guid.starts_with("Vehicle-"))
             || self.units.len() >= MAX_UNITS
         {
             return;
@@ -173,6 +179,7 @@ impl Observation {
         self.units.push(Unit {
             npc_id,
             first_seen_ms: timestamp_ms - self.start_ms,
+            last_seen_ms: timestamp_ms - self.start_ms,
             reaction,
             player_owned: unit_flags & UNIT_FLAG_CONTROL_PLAYER != 0,
             summoned_by_npc_id: None,
@@ -336,15 +343,15 @@ impl Observation {
         unit.died_ms.get_or_insert(timestamp_ms - start_ms);
     }
 
-    /// `json_encode($observation->toData())`, or an error where PHP's `json_encode()` would fail.
-    fn to_data(&self) -> Result<String, String> {
+    /// `json_encode($observation->toData($encounterEndMs))`, or an error where PHP's `json_encode()` would fail.
+    fn to_data(&self, encounter_end_ms: i64) -> Result<String, String> {
         let mut units: Vec<usize> = (0..self.units.len())
             .filter(|&index| !self.units[index].player_owned)
             .collect();
         units.sort_by_key(|&index| self.units[index].first_seen_ms);
 
         let mut data = String::from("{\"npcs\":");
-        self.write_npcs(&mut data, &units);
+        self.write_npcs(&mut data, &units, encounter_end_ms - self.start_ms);
         data.push_str(",\"no_damage_windows\":");
         self.write_no_damage_windows(&mut data, &units);
         data.push_str(",\"shared_health\":");
@@ -380,7 +387,7 @@ impl Observation {
         value.map_or_else(|| "null".to_string(), |value| self.float(value))
     }
 
-    fn write_npcs(&self, data: &mut String, units: &[usize]) {
+    fn write_npcs(&self, data: &mut String, units: &[usize], ended_at_ms: i64) {
         let mut npc_ids: Vec<i64> = Vec::new();
         let mut units_by_npc_id: HashMap<i64, Vec<&Unit>> = HashMap::new();
         for &index in units {
@@ -405,6 +412,7 @@ impl Observation {
             let mut deaths = 0;
             let mut summoned_by_npc_id = None;
             let mut lifetimes_ms: Vec<i64> = Vec::new();
+            let mut vanished_after_ms: Vec<i64> = Vec::new();
             let mut waves: Vec<(i64, i64, Option<f64>)> = Vec::new();
             let mut last_first_seen_ms: Option<i64> = None;
 
@@ -423,6 +431,14 @@ impl Observation {
                     && lifetimes_ms.len() < MAX_LIFETIMES_PER_NPC
                 {
                     lifetimes_ms.push(died_ms - unit.first_seen_ms);
+                }
+
+                if unit.died_ms.is_none()
+                    && unit.last_seen_ms > unit.first_seen_ms
+                    && ended_at_ms - unit.last_seen_ms >= STILL_UP_AT_END_MS
+                    && vanished_after_ms.len() < MAX_LIFETIMES_PER_NPC
+                {
+                    vanished_after_ms.push(unit.last_seen_ms - unit.first_seen_ms);
                 }
 
                 match (last_first_seen_ms, waves.last_mut()) {
@@ -462,6 +478,8 @@ impl Observation {
             });
             data.push_str(",\"lifetimes_ms\":");
             write_ints(data, &lifetimes_ms);
+            data.push_str(",\"vanished_after_ms\":");
+            write_ints(data, &vanished_after_ms);
             data.push('}');
         });
     }
@@ -861,11 +879,12 @@ impl<'r> Collector<'r> {
             Event::EncounterEnd(end) => {
                 let observation = self.observation.take().expect("matched above");
                 if end.data.encounter_id == observation.encounter_id {
+                    let encounter_end_ms = timestamp_ms(end.base.timestamp());
                     self.rows.push(EncounterObservationRow {
-                        data: observation.to_data()?,
+                        data: observation.to_data(encounter_end_ms)?,
                         affix_ids: observation.affix_ids,
                         dungeon_id: observation.dungeon_id,
-                        duration_ms: timestamp_ms(end.base.timestamp()) - observation.start_ms,
+                        duration_ms: encounter_end_ms - observation.start_ms,
                         encounter_id: observation.encounter_id,
                         key_level: observation.key_level,
                         success: end.data.success == 1,

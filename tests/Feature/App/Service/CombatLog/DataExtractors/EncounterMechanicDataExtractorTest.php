@@ -224,6 +224,7 @@ final class EncounterMechanicDataExtractorTest extends PublicTestCase
         $this->assertSame(self::BOSS_NPC_ID, $add['summoned_by_npc_id']);
         $this->assertEquals(37.8, $add['min_hp_pct']);
         $this->assertSame([8_000], $add['lifetimes_ms']);
+        $this->assertSame([2_800], $add['vanished_after_ms']);
         $this->assertSame('hostile', $npcs[self::BOSS_NPC_ID]['reaction']);
         $this->assertNull($npcs[self::BOSS_NPC_ID]['max_hp']);
         $this->assertSame('friendly', $npcs[246_409]['reaction']);

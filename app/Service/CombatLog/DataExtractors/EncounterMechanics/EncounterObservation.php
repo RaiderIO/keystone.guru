@@ -15,6 +15,7 @@ use App\Logic\Utils\Statistics;
  * @phpstan-type TrackedUnit array{
  *     npcId: int,
  *     firstSeenMs: int,
+ *     lastSeenMs: int,
  *     reaction: string,
  *     playerOwned: bool,
  *     summonedByNpcId: int|null,
@@ -73,6 +74,9 @@ class EncounterObservation
     public const int SHARED_HEALTH_MAX_CANDIDATES = 50;
 
     public const int MAX_LIFETIMES_PER_NPC = 50;
+
+    /** A unit seen this shortly before ENCOUNTER_END was still up: the end of the encounter removed it */
+    public const int STILL_UP_AT_END_MS = 5000;
 
     private const int MAX_NO_DAMAGE_WINDOWS_PER_UNIT = 50;
 
@@ -151,8 +155,13 @@ class EncounterObservation
      */
     public function seeUnit(string $guid, string $flags, int $timestampMs): void
     {
-        if (isset($this->units[$guid]) ||
-            (!str_starts_with($guid, 'Creature-') && !str_starts_with($guid, 'Vehicle-')) ||
+        if (isset($this->units[$guid])) {
+            $this->units[$guid]['lastSeenMs'] = $timestampMs - $this->startMs;
+
+            return;
+        }
+
+        if ((!str_starts_with($guid, 'Creature-') && !str_starts_with($guid, 'Vehicle-')) ||
             count($this->units) >= self::MAX_UNITS) {
             return;
         }
@@ -173,6 +182,7 @@ class EncounterObservation
         $this->units[$guid] = [
             'npcId'                   => (int)($parts[self::NPC_ID_GUID_PART] ?? 0),
             'firstSeenMs'             => $timestampMs - $this->startMs,
+            'lastSeenMs'              => $timestampMs - $this->startMs,
             'reaction'                => $reaction,
             'playerOwned'             => ($unitFlags & self::UNIT_FLAG_CONTROL_PLAYER) !== 0,
             'summonedByNpcId'         => null,
@@ -357,6 +367,8 @@ class EncounterObservation
     }
 
     /**
+     * @param int $encounterEndMs the timestamp of the ENCOUNTER_END
+     *
      * @return array{
      *     npcs: array<int, array{
      *         reaction: string,
@@ -368,6 +380,7 @@ class EncounterObservation
      *         min_hp_pct: float|null,
      *         waves: list<array{t: int, count: int, boss_hp_pct: float|null}>,
      *         lifetimes_ms: list<int>,
+     *         vanished_after_ms: list<int>,
      *     }>,
      *     no_damage_windows: list<array{npc_id: int, t: int, duration_ms: int, hp_pct: float|null, aura_spell_ids: list<int>}>,
      *     shared_health: list<list<int>>,
@@ -375,13 +388,13 @@ class EncounterObservation
      *     cast_counts: array<int, int>,
      * }
      */
-    public function toData(): array
+    public function toData(int $encounterEndMs): array
     {
         $units = array_filter($this->units, static fn(array $unit) => !$unit['playerOwned']);
         uasort($units, static fn(array $a, array $b) => $a['firstSeenMs'] <=> $b['firstSeenMs']);
 
         return [
-            'npcs'              => $this->buildNpcs($units),
+            'npcs'              => $this->buildNpcs($units, $encounterEndMs - $this->startMs),
             'no_damage_windows' => $this->buildNoDamageWindows($units),
             'shared_health'     => $this->buildSharedHealthGroups($units),
             'movement_windows'  => $this->buildMovementWindows(),
@@ -402,6 +415,9 @@ class EncounterObservation
     }
 
     /**
+     * lifetimes_ms holds the units with a UNIT_DIED. Some units never log one, not even when players kill them; those
+     * that were gone before the encounter ended are in vanished_after_ms, from their first to their last sighting.
+     *
      * @param array<string, TrackedUnit> $units non-player-owned, ordered by first sighting
      * @return array<int, array{
      *     reaction: string,
@@ -413,9 +429,10 @@ class EncounterObservation
      *     min_hp_pct: float|null,
      *     waves: list<array{t: int, count: int, boss_hp_pct: float|null}>,
      *     lifetimes_ms: list<int>,
+     *     vanished_after_ms: list<int>,
      * }>
      */
-    private function buildNpcs(array $units): array
+    private function buildNpcs(array $units, int $endedAtMs): array
     {
         /** @var array<int, list<TrackedUnit>> $unitsByNpcId */
         $unitsByNpcId = [];
@@ -431,6 +448,7 @@ class EncounterObservation
             $deaths             = 0;
             $summonedByNpcId    = null;
             $lifetimesMs        = [];
+            $vanishedAfterMs    = [];
             /** @var list<array{t: int, count: int, boss_hp_pct: float|null}> $waves */
             $waves           = [];
             $lastFirstSeenMs = null;
@@ -447,6 +465,14 @@ class EncounterObservation
 
                 if ($unit['diedMs'] !== null && count($lifetimesMs) < self::MAX_LIFETIMES_PER_NPC) {
                     $lifetimesMs[] = $unit['diedMs'] - $unit['firstSeenMs'];
+                }
+
+                // A unit seen at one moment only shows no lifetime
+                if ($unit['diedMs'] === null &&
+                    $unit['lastSeenMs'] > $unit['firstSeenMs'] &&
+                    $endedAtMs - $unit['lastSeenMs'] >= self::STILL_UP_AT_END_MS &&
+                    count($vanishedAfterMs) < self::MAX_LIFETIMES_PER_NPC) {
+                    $vanishedAfterMs[] = $unit['lastSeenMs'] - $unit['firstSeenMs'];
                 }
 
                 if ($lastFirstSeenMs !== null && $unit['firstSeenMs'] - $lastFirstSeenMs <= self::WAVE_GAP_MS) {
@@ -473,6 +499,7 @@ class EncounterObservation
                 'min_hp_pct'           => self::roundPct($minHpPct),
                 'waves'                => $waves,
                 'lifetimes_ms'         => $lifetimesMs,
+                'vanished_after_ms'    => $vanishedAfterMs,
             ];
         }
 

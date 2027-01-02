@@ -865,7 +865,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
             'player_damage_events' => $damage,
             'deaths'               => count($lifetimes),
             'summoned_by_npc_id'   => $summonedBy,
-            'min_hp_pct'           => null,
+            'min_hp_pct'           => $maxHp === null ? null : 0.0,
             'waves'                => array_map(static fn(array $wave) => ['t' => $wave[0], 'count' => $wave[1], 'boss_hp_pct' => $wave[2]], $waves),
             'lifetimes_ms'         => $lifetimes,
         ];

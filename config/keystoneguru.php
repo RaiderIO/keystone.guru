@@ -1123,6 +1123,12 @@ return [
             /** Trash dragged into the pull is there from the start; adds first show up later than this. */
             'adds_min_first_ms' => (int)env('NPC_ENCOUNTER_MECHANICS_ADDS_MIN_FIRST_MS', 3000),
 
+            /**
+             * Adds are attackable when players hit them and one of them loses at least this much of its health. In the
+             * logs of 24 runs adds players killed lost all of it, adds they only hit in passing at most 5.5%.
+             */
+            'adds_min_health_lost_pct' => (float)env('NPC_ENCOUNTER_MECHANICS_ADDS_MIN_HEALTH_LOST_PCT', 25),
+
             /** A boss no-damage window starting below this health % is the kill, not an intermission. */
             'invulnerable_min_health_pct' => (float)env('NPC_ENCOUNTER_MECHANICS_INVULNERABLE_MIN_HEALTH_PCT', 2),
 

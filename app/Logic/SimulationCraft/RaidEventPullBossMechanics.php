@@ -77,8 +77,8 @@ class RaidEventPullBossMechanics
 
     /**
      * The adds, invulnerability windows and forced movement of the pull's encounters. A row SimulationCraft cannot
-     * express faithfully is left out: adds no player attacks or that lack a health, a health trigger that happens
-     * once, adds that never died and never come back, and anything whose target is not in the pull.
+     * express faithfully is left out: adds players barely damage or that lack a health, a health trigger that happens
+     * once, adds of one wave whose end no kill showed, and anything whose target is not in the pull.
      *
      * @param Collection<int, RaidEventPullEnemy> $pullEnemies
      *
@@ -120,7 +120,7 @@ class RaidEventPullBossMechanics
         }
 
         $timing = $this->createTiming($pullEnemies, $mechanic);
-        // Adds that never died in any observed kill stay until the next wave at most
+        // Adds whose end no observed kill showed stay until the next wave at most
         $durationMs = $mechanic->duration_ms ?? $mechanic->cooldown_ms;
         if ($timing === null || $durationMs === null) {
             return null;

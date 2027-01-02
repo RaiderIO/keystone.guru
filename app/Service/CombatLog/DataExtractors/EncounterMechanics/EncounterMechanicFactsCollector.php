@@ -111,11 +111,12 @@ final class EncounterMechanicFactsCollector
             return;
         }
 
+        $encounterEndMs       = $encounterEnd->getTimestamp()->getTimestampMs();
         $this->observations[] = new EncounterObservationRow(
             $encounterObservation->affixIds,
-            (string)json_encode($encounterObservation->toData()),
+            (string)json_encode($encounterObservation->toData($encounterEndMs)),
             $encounterObservation->dungeonId,
-            $encounterEnd->getTimestamp()->getTimestampMs() - $encounterObservation->startMs,
+            $encounterEndMs - $encounterObservation->startMs,
             $encounterObservation->encounterId,
             $encounterObservation->keyLevel,
             $encounterEnd->getSuccess() === 1,
