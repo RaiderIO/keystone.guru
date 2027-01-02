@@ -6,16 +6,20 @@ use App\Models\Dungeon;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MapFacadeStyle;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Service\Floor\Dtos\ResolvedFloor;
 
 class FloorResolutionService implements FloorResolutionServiceInterface
 {
+    public function __construct(
+        private readonly FloorRepositoryInterface $floorRepository,
+    ) {
+    }
+
     public function resolveDefaultFloor(Dungeon $dungeon, MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): Floor
     {
         /** @var Floor $defaultFloor */
-        $defaultFloor = Floor::where('dungeon_id', $dungeon->id)
-            ->defaultOrFacade($mappingVersion, $mapFacadeStyle)
-            ->first();
+        $defaultFloor = $this->floorRepository->findDefaultOrFacadeInDungeon($dungeon->id, $mappingVersion, $mapFacadeStyle);
 
         return $defaultFloor;
     }
@@ -24,10 +28,7 @@ class FloorResolutionService implements FloorResolutionServiceInterface
     {
         $floorIndex = is_numeric($rawFloorIndex) ? (int)$rawFloorIndex : 1;
 
-        /** @var Floor|null $floor */
-        $floor = Floor::where('dungeon_id', $dungeon->id)
-            ->indexOrFacade($mappingVersion, $floorIndex, $mapFacadeStyle)
-            ->first();
+        $floor = $this->floorRepository->findByIndexOrFacadeInDungeon($dungeon->id, $mappingVersion, $floorIndex, $mapFacadeStyle);
 
         if ($floor === null) {
             return new ResolvedFloor($this->resolveDefaultFloor($dungeon, $mappingVersion, $mapFacadeStyle), false, false);

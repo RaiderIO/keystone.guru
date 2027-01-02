@@ -5,10 +5,13 @@ namespace Tests\Feature\App\Repository;
 use App\Models\Dungeon;
 use App\Models\DungeonKey;
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
 use App\Repositories\Database\Floor\FloorRepository;
+use Database\Factories\FloorFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Fixtures\Traits\CreatesDungeon;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -20,6 +23,8 @@ use Tests\Tier\Tier;
 #[Group(Tier::FULL)]
 final class FloorRepositoryTest extends PublicTestCase
 {
+    use CreatesDungeon;
+
     private const string MAGISTERS_TERRACE_FLOOR_PREFIX = 'dungeons.midnight.magisters_terrace_midnight.floors.';
 
     private const int UI_MAP_ID_ARCANE_ATHENEUM = 2515;
@@ -251,6 +256,79 @@ final class FloorRepositoryTest extends PublicTestCase
 
         // Assert
         $this->assertTrue($result->isEmpty());
+    }
+
+    #[Test]
+    public function getByUiMapIds_givenTwoUiMapIds_returnsTheFloorsOfBothAndNoOthers(): void
+    {
+        // Arrange
+        $expectedFloorIds = Floor::query()
+            ->where('ui_map_id', self::UI_MAP_ID_ARCANE_ATHENEUM)
+            ->orWhere('ui_map_id', self::UI_MAP_ID_MAGISTERS_TERRACE)
+            ->pluck('id')
+            ->all();
+
+        // Act
+        $result = $this->repository->getByUiMapIds(collect([self::UI_MAP_ID_ARCANE_ATHENEUM, self::UI_MAP_ID_MAGISTERS_TERRACE]));
+
+        // Assert
+        $this->assertGreaterThanOrEqual(3, $result->count());
+        $this->assertEqualsCanonicalizing($expectedFloorIds, $result->pluck('id')->all());
+    }
+
+    #[Test]
+    #[DataProvider('mapFacadeStyleProvider')]
+    public function findDefaultOrFacadeInDungeon_givenMapFacadeStyle_returnsTheFloorOfThatStyle(
+        MapFacadeStyle $mapFacadeStyle,
+        string         $expectedFloorName,
+    ): void {
+        // Arrange
+        $dungeon        = $this->createDungeonWithFacade();
+        $otherDungeon   = $this->createDungeonWithFacade();
+        $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
+
+        // Act
+        $result      = $this->repository->findDefaultOrFacadeInDungeon($dungeon->id, $mappingVersion, $mapFacadeStyle);
+        $otherResult = $this->repository->findDefaultOrFacadeInDungeon($otherDungeon->id, $mappingVersion, $mapFacadeStyle);
+
+        // Assert
+        $this->assertSame([$dungeon->id, $otherDungeon->id], [$result?->dungeon_id, $otherResult?->dungeon_id]);
+        $this->assertSame($expectedFloorName, $result?->name);
+    }
+
+    /**
+     * @return array<string, array{MapFacadeStyle, string}>
+     */
+    public static function mapFacadeStyleProvider(): array
+    {
+        return [
+            'split floors' => [MapFacadeStyle::SplitFloors, 'Test Floor'],
+            'facade'       => [MapFacadeStyle::Facade, 'Facade Floor'],
+        ];
+    }
+
+    #[Test]
+    public function findByIndexOrFacadeInDungeon_givenAFloorIndex_returnsThatFloorOfTheDungeon(): void
+    {
+        // Arrange
+        $dungeon        = $this->createDungeonWithFacade();
+        $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
+
+        // Act
+        $result = $this->repository->findByIndexOrFacadeInDungeon($dungeon->id, $mappingVersion, 2, MapFacadeStyle::SplitFloors);
+
+        // Assert
+        $this->assertSame($dungeon->id, $result?->dungeon_id);
+        $this->assertSame('Second Floor', $result->name);
+    }
+
+    private function createDungeonWithFacade(): Dungeon
+    {
+        $dungeon = $this->createDungeon(mappingVersionAttributes: ['facade_enabled' => true]);
+        FloorFactory::new()->create(['dungeon_id' => $dungeon->id, 'index' => 2, 'name' => 'Second Floor', 'default' => false]);
+        FloorFactory::new()->create(['dungeon_id' => $dungeon->id, 'index' => 3, 'name' => 'Facade Floor', 'default' => false, 'facade' => true]);
+
+        return $dungeon;
     }
 
     private function getDungeon(DungeonKey $dungeonKey): Dungeon

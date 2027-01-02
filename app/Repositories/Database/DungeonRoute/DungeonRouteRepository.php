@@ -891,6 +891,23 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
             ->all();
     }
 
+    public function countAll(): int
+    {
+        return DungeonRoute::count();
+    }
+
+    public function countWithoutAuthor(): int
+    {
+        return DungeonRoute::where('author_id', '<=', 0)->count();
+    }
+
+    public function countWithAuthorByPublishedState(int $publishedStateId): int
+    {
+        return DungeonRoute::where('published_state_id', $publishedStateId)
+            ->where('author_id', '>', 0)
+            ->count();
+    }
+
     public function countForAuthorOnOlderMappingVersion(int $authorId, int $dungeonId, int $gameVersionId, int $version): int
     {
         return $this->onOlderMappingVersionQuery($dungeonId, $gameVersionId, $version)

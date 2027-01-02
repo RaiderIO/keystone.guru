@@ -3,6 +3,8 @@
 namespace App\Repositories\Database\Floor;
 
 use App\Models\Floor\Floor;
+use App\Models\Mapping\MapFacadeStyle;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use Illuminate\Support\Collection;
@@ -51,6 +53,13 @@ class FloorRepository extends DatabaseRepository implements FloorRepositoryInter
             ->toBase();
     }
 
+    public function getByUiMapIds(Collection $uiMapIds): Collection
+    {
+        return Floor::query()
+            ->whereIn('ui_map_id', $uiMapIds)
+            ->get();
+    }
+
     public function findByUiMapIdInVisitOrder(int $uiMapId, int $dungeonId, ?Floor $currentFloor): ?Floor
     {
         return $this->pickFloorInVisitOrder($this->findAllByUiMapId($uiMapId, $dungeonId), $currentFloor);
@@ -74,6 +83,24 @@ class FloorRepository extends DatabaseRepository implements FloorRepositoryInter
         }
 
         return Floor::where('dungeon_id', $dungeonId)->where('default', 1)->first();
+    }
+
+    public function findDefaultOrFacadeInDungeon(int $dungeonId, MappingVersion $mappingVersion, MapFacadeStyle $mapFacadeStyle): ?Floor
+    {
+        return Floor::where('dungeon_id', $dungeonId)
+            ->defaultOrFacade($mappingVersion, $mapFacadeStyle)
+            ->first();
+    }
+
+    public function findByIndexOrFacadeInDungeon(
+        int            $dungeonId,
+        MappingVersion $mappingVersion,
+        int            $floorIndex,
+        MapFacadeStyle $mapFacadeStyle,
+    ): ?Floor {
+        return Floor::where('dungeon_id', $dungeonId)
+            ->indexOrFacade($mappingVersion, $floorIndex, $mapFacadeStyle)
+            ->first();
     }
 
     public function findNonFacadeInDungeon(int $floorId, int $dungeonId): ?Floor

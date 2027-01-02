@@ -3,8 +3,8 @@
 namespace App\Console\Commands\Scheduler\PageView;
 
 use App\Console\Commands\Scheduler\SchedulerCommand;
-use App\Models\PageView;
 use App\Repositories\Interfaces\PageViewCountRepositoryInterface;
+use App\Repositories\Interfaces\PageViewRepositoryInterface;
 use App\Repositories\Interfaces\UserDungeonViewWeekRepositoryInterface;
 use Illuminate\Support\Carbon;
 
@@ -15,10 +15,11 @@ class Prune extends SchedulerCommand
     protected $description = 'Aggregates completed days and weeks of page views into counts, then deletes page view records and weekly counts older than the configured retention period';
 
     public function handle(
+        PageViewRepositoryInterface            $pageViewRepository,
         PageViewCountRepositoryInterface       $pageViewCountRepository,
         UserDungeonViewWeekRepositoryInterface $userDungeonViewWeekRepository,
     ): int {
-        return $this->trackTime(function () use ($pageViewCountRepository, $userDungeonViewWeekRepository): void {
+        return $this->trackTime(function () use ($pageViewRepository, $pageViewCountRepository, $userDungeonViewWeekRepository): void {
             $retentionDays = config('keystoneguru.page_views.retention_days');
 
             $this->aggregateCompletedDays($pageViewCountRepository, $retentionDays);
@@ -30,10 +31,7 @@ class Prune extends SchedulerCommand
             $totalDeleted = 0;
 
             do {
-                $deleted = PageView::query()
-                    ->where('created_at', '<', $cutoff)
-                    ->limit($batchSize)
-                    ->delete();
+                $deleted = $pageViewRepository->deleteCreatedBefore($cutoff, $batchSize);
 
                 $totalDeleted += $deleted;
             } while ($deleted === $batchSize);

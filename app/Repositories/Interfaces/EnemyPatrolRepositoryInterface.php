@@ -19,4 +19,9 @@ use Illuminate\Support\Collection;
  */
 interface EnemyPatrolRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * @param  Collection<int, int>         $enemyPatrolIds
+     * @return Collection<int, EnemyPatrol>
+     */
+    public function getWithPolylineByIds(Collection $enemyPatrolIds): Collection;
 }

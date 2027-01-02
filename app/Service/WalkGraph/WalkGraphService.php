@@ -9,14 +9,15 @@ use App\Logic\WalkGraph\WalkGrid;
 use App\Logic\WalkGraph\WalkGridArea;
 use App\Logic\WalkGraph\WalkGridGraph;
 use App\Logic\WalkGraph\WalkGridSegments;
-use App\Models\DungeonFloorSwitchMarker;
-use App\Models\EnemyPack;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
 use App\Models\Mapping\MappingVersion;
 use App\Models\WalkGraph\WalkGraph;
 use App\Models\WalkGraph\WalkGraphSource;
 use App\Repositories\Interfaces\CombatLog\CombatLogWalkGraphContributionRepositoryInterface;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Repositories\Interfaces\WalkGraph\EnemyPackFloorSwitchWalkDistanceRepositoryInterface;
 use App\Repositories\Interfaces\WalkGraph\EnemyPackWalkDistanceRepositoryInterface;
@@ -26,7 +27,6 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\WalkGraph\Logging\WalkGraphServiceLoggingInterface;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 class WalkGraphService implements WalkGraphServiceInterface
 {
@@ -46,6 +46,9 @@ class WalkGraphService implements WalkGraphServiceInterface
         private readonly EnemyPackFloorSwitchWalkDistanceRepositoryInterface $enemyPackFloorSwitchWalkDistanceRepository,
         private readonly FloorSwitchMarkerWalkDistanceRepositoryInterface    $floorSwitchMarkerWalkDistanceRepository,
         private readonly MappingVersionRepositoryInterface                   $mappingVersionRepository,
+        private readonly FloorRepositoryInterface                            $floorRepository,
+        private readonly DungeonFloorSwitchMarkerRepositoryInterface         $dungeonFloorSwitchMarkerRepository,
+        private readonly EnemyPackRepositoryInterface                        $enemyPackRepository,
         private readonly CoordinatesServiceInterface                         $coordinatesService,
         private readonly PackDistanceServiceInterface                        $packDistanceService,
         private readonly CacheServiceInterface                               $cacheService,
@@ -75,10 +78,7 @@ class WalkGraphService implements WalkGraphServiceInterface
             return 0;
         }
 
-        /** @var Collection<int, Floor> $floors */
-        $floors = Floor::query()
-            ->whereIn('ui_map_id', $uiMapIds)
-            ->get();
+        $floors = $this->floorRepository->getByUiMapIds($uiMapIds);
 
         $distanceCount = 0;
         foreach ($floors->groupBy('dungeon_id') as $dungeonId => $dungeonFloors) {
@@ -778,11 +778,7 @@ class WalkGraphService implements WalkGraphServiceInterface
      */
     private function getFloorSwitchMarkerPositions(MappingVersion $mappingVersion, Floor $floor): array
     {
-        /** @var Collection<int, DungeonFloorSwitchMarker> $dungeonFloorSwitchMarkers */
-        $dungeonFloorSwitchMarkers = DungeonFloorSwitchMarker::query()
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->where('floor_id', $floor->id)
-            ->get(['id', 'lat', 'lng']);
+        $dungeonFloorSwitchMarkers = $this->dungeonFloorSwitchMarkerRepository->getLocationsOnFloor($mappingVersion->id, $floor->id);
 
         $positions = [];
         foreach ($dungeonFloorSwitchMarkers as $dungeonFloorSwitchMarker) {
@@ -803,12 +799,7 @@ class WalkGraphService implements WalkGraphServiceInterface
      */
     private function getPackCentroids(MappingVersion $mappingVersion, Floor $floor): array
     {
-        /** @var Collection<int, EnemyPack> $enemyPacks */
-        $enemyPacks = EnemyPack::query()
-            ->with('enemies:id,enemy_pack_id,floor_id,lat,lng')
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->where('floor_id', $floor->id)
-            ->get(['id', 'floor_id']);
+        $enemyPacks = $this->enemyPackRepository->getWithEnemyLocationsOnFloor($mappingVersion->id, $floor->id);
 
         foreach ($enemyPacks as $enemyPack) {
             $enemyPack->setRelation('floor', $floor);

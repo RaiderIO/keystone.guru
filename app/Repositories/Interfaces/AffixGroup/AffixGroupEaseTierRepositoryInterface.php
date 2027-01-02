@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces\AffixGroup;
 
 use App\Models\AffixGroup\AffixGroupEaseTier;
+use App\Models\AffixGroup\AffixGroupEaseTierPull;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -19,4 +20,14 @@ use Illuminate\Support\Collection;
  */
 interface AffixGroupEaseTierRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The tier the pull gives the dungeon in the affix group.
+     */
+    public function findInPull(AffixGroupEaseTierPull $affixGroupEaseTierPull, int $affixGroupId, int $dungeonId): ?AffixGroupEaseTier;
+
+    /**
+     * @param  array<int, int>                     $affixGroupIds
+     * @return Collection<int, AffixGroupEaseTier>
+     */
+    public function getInPullByAffixGroupIds(AffixGroupEaseTierPull $affixGroupEaseTierPull, array $affixGroupIds): Collection;
 }

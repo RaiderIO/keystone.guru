@@ -19,4 +19,10 @@ use Illuminate\Support\Collection;
  */
 interface DungeonFloorSwitchMarkerRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The markers of the mapping version on the floor, holding only their id, lat and lng.
+     *
+     * @return Collection<int, DungeonFloorSwitchMarker>
+     */
+    public function getLocationsOnFloor(int $mappingVersionId, int $floorId): Collection;
 }

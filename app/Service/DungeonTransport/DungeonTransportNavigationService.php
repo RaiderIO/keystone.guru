@@ -42,10 +42,7 @@ class DungeonTransportNavigationService implements DungeonTransportNavigationSer
 
     public function getNavigationsForMappingVersion(MappingVersion $mappingVersion, GameVersion $gameVersion): Collection
     {
-        $dungeonTransports = $mappingVersion->dungeonTransports()
-            ->whereNotNull('target_dungeon_id')
-            ->with(['targetDungeon.mappingVersions', 'targetDungeon.floors'])
-            ->get();
+        $dungeonTransports = $this->dungeonTransportRepository->getWithTargetDungeonInMappingVersion($mappingVersion);
 
         /** @var array<int, array{0: GameVersion, 1: MappingVersion|null, 2: Dungeon, 3: Floor|null}|null> $targetByDungeonId */
         $targetByDungeonId = [];

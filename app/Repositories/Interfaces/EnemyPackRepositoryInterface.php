@@ -19,4 +19,11 @@ use Illuminate\Support\Collection;
  */
 interface EnemyPackRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The packs of the mapping version on the floor, holding only their id and floor_id, with where each of their
+     * enemies stands.
+     *
+     * @return Collection<int, EnemyPack>
+     */
+    public function getWithEnemyLocationsOnFloor(int $mappingVersionId, int $floorId): Collection;
 }

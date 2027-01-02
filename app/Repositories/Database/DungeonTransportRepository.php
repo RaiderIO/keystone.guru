@@ -3,6 +3,7 @@
 namespace App\Repositories\Database;
 
 use App\Models\DungeonTransport;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\DungeonTransportRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -45,6 +46,14 @@ class DungeonTransportRepository extends DatabaseRepository implements DungeonTr
             ->where('mapping_version_id', $mappingVersionId)
             ->whereIn('link_key', $linkKeys)
             ->orderBy('id')
+            ->get();
+    }
+
+    public function getWithTargetDungeonInMappingVersion(MappingVersion $mappingVersion): Collection
+    {
+        return $mappingVersion->dungeonTransports()
+            ->whereNotNull('target_dungeon_id')
+            ->with(['targetDungeon.mappingVersions', 'targetDungeon.floors'])
             ->get();
     }
 }

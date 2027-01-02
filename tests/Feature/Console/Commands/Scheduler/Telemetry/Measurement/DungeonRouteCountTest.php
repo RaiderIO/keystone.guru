@@ -26,7 +26,7 @@ final class DungeonRouteCountTest extends PublicTestCase
         ));
 
         // Act
-        $dataPoints = (new DungeonRouteCount())->getDataPoints();
+        $dataPoints = app(DungeonRouteCount::class)->getDataPoints();
 
         // Assert
         $this->assertSame($expectedNames, array_map(

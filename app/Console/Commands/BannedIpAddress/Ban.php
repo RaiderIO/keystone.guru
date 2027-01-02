@@ -3,7 +3,7 @@
 namespace App\Console\Commands\BannedIpAddress;
 
 use App\Models\Laratrust\Role;
-use App\Models\User;
+use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Service\BannedIpAddress\BannedIpAddressServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
@@ -28,10 +28,12 @@ class Ban extends Command
      */
     protected $description = 'Bans an IP address (or CIDR range) from accessing the site, for incident response.';
 
-    public function handle(BannedIpAddressServiceInterface $bannedIpAddressService): int
-    {
+    public function handle(
+        BannedIpAddressServiceInterface $bannedIpAddressService,
+        UserRepositoryInterface         $userRepository,
+    ): int {
         $ipAddress = (string)$this->argument('ipAddress');
-        $admin     = User::find((int)$this->argument('adminId'));
+        $admin     = $userRepository->find((int)$this->argument('adminId'));
 
         if ($admin === null || !$admin->hasRole(Role::ROLE_ADMIN)) {
             $this->error(sprintf('%s is not a valid admin user ID', $this->argument('adminId')));
