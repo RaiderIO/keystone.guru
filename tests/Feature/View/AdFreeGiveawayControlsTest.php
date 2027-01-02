@@ -109,6 +109,57 @@ final class AdFreeGiveawayControlsTest extends PublicTestCase
         $this->assertSame([], $this->profileCheckboxState($content, $this->pausedReceiver));
     }
 
+    #[Test]
+    public function teamEdit_givenViewerWhoCanGiveAdFree_saysThatAGiveawayPauses(): void
+    {
+        // Act
+        $giverResponse    = $this->actingAs($this->viewer)->get(route('team.edit', $this->team));
+        $receiverResponse = $this->actingAs($this->activeReceiver)->get(route('team.edit', $this->team));
+
+        // Assert
+        $giverResponse->assertOk()->assertSeeText(__('view_team.edittabs.members.ad_free_giveaway_pauses'));
+        $receiverResponse->assertOk()->assertDontSeeText(__('view_team.edittabs.members.ad_free_giveaway_pauses'));
+    }
+
+    #[Test]
+    public function profileEdit_givenGiver_saysThatAGiveawayPauses(): void
+    {
+        // Act
+        $response = $this->actingAs($this->viewer)->get(route('profile.edit'));
+
+        // Assert
+        $response->assertOk()
+            ->assertSeeText(__('view_profile.edit.ad_free_giveaway.pauses'))
+            ->assertDontSeeText(__('view_profile.edit.ad_free_giveaway.received_active'))
+            ->assertDontSeeText(__('view_profile.edit.ad_free_giveaway.received_paused'));
+    }
+
+    #[Test]
+    public function profileEdit_givenReceiverOfAnActiveGiveaway_saysThatItPauses(): void
+    {
+        // Act
+        $response = $this->actingAs($this->activeReceiver)->get(route('profile.edit'));
+
+        // Assert
+        $response->assertOk()
+            ->assertSeeText(__('view_profile.edit.ad_free_giveaway.received_active'))
+            ->assertDontSeeText(__('view_profile.edit.ad_free_giveaway.received_paused'))
+            ->assertDontSeeText($this->activeGiver->name);
+    }
+
+    #[Test]
+    public function profileEdit_givenReceiverOfAPausedGiveaway_saysThatItHasPaused(): void
+    {
+        // Act
+        $response = $this->actingAs($this->pausedReceiver)->get(route('profile.edit'));
+
+        // Assert
+        $response->assertOk()
+            ->assertSeeText(__('view_profile.edit.ad_free_giveaway.received_paused'))
+            ->assertDontSeeText(__('view_profile.edit.ad_free_giveaway.received_active'))
+            ->assertDontSeeText($this->pausedGiver->name);
+    }
+
     private function teamGiveawayFlag(string $content, User $member): ?string
     {
         preg_match(sprintf('/"user_id":%d,[^}]*"has_ad_free_giveaway":(true|false)/', $member->id), $content, $matches);

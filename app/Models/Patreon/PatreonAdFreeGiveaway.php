@@ -13,11 +13,16 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * @property int    $id
- * @property int    $giver_user_id
- * @property int    $receiver_user_id
- * @property Carbon $updated_at
- * @property Carbon $created_at
+ * @property int         $id
+ * @property int         $giver_user_id
+ * @property int         $receiver_user_id
+ * @property bool|null   $settled_active   Whether the giveaway counted when it last kept one state for the settle period; null until notification:scanadfreegiveaways first sees it
+ * @property Carbon|null $unsettled_since  When that scan first saw the giveaway in the other state; null while it is in the settled one
+ * @property Carbon      $updated_at
+ * @property Carbon      $created_at
+ *
+ * @property User|null $giver
+ * @property User|null $receiver
  *
  * @mixin Eloquent
  */
@@ -26,7 +31,22 @@ class PatreonAdFreeGiveaway extends Model
     protected $fillable = [
         'giver_user_id',
         'receiver_user_id',
+        'settled_active',
+        'unsettled_since',
     ];
+
+    protected $hidden = [
+        'settled_active',
+        'unsettled_since',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'settled_active'  => 'boolean',
+            'unsettled_since' => 'datetime',
+        ];
+    }
 
     /** @return HasOne<User, $this> */
     public function giver(): HasOne
