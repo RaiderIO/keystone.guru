@@ -3,6 +3,7 @@
 namespace Tests\Unit\App\Models\Spell;
 
 use App\Models\Spell\KnownSpell;
+use Illuminate\Support\Facades\Lang;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -60,5 +61,22 @@ final class KnownSpellTest extends PublicTestCase
 
         // Assert
         $this->assertSame(KnownSpell::Bloodlust, $knownSpell);
+    }
+
+    #[Test]
+    public function cases_givenEveryKnownSpell_haveAnEnglishName(): void
+    {
+        // Arrange
+        $knownSpells = collect(KnownSpell::cases());
+
+        // Act
+        $withoutName = $knownSpells
+            ->reject(static fn(KnownSpell $knownSpell): bool => Lang::hasForLocale(sprintf('spells.%d', $knownSpell->value), 'en_US'))
+            ->map(static fn(KnownSpell $knownSpell): string => sprintf('%s (%d)', $knownSpell->name, $knownSpell->value))
+            ->values()
+            ->all();
+
+        // Assert
+        $this->assertSame([], $withoutName, 'Add the names of these spells to lang/en_US/spells.php');
     }
 }
