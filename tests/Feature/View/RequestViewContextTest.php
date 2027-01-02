@@ -94,6 +94,40 @@ final class RequestViewContextTest extends PublicTestCase
     }
 
     #[Test]
+    #[DataProvider('isMobile_dataProvider')]
+    public function isMobile_givenAUserAgent_returnsWhetherItIsAMobileDevice(string $userAgent, bool $expected): void
+    {
+        // Arrange
+        $previousUserAgent          = $_SERVER['HTTP_USER_AGENT'] ?? null;
+        $_SERVER['HTTP_USER_AGENT'] = $userAgent;
+
+        try {
+            // Act
+            $isMobile = $this->createRequestViewContext()->isMobile();
+
+            // Assert
+            $this->assertSame($expected, $isMobile);
+        } finally {
+            if ($previousUserAgent === null) {
+                unset($_SERVER['HTTP_USER_AGENT']);
+            } else {
+                $_SERVER['HTTP_USER_AGENT'] = $previousUserAgent;
+            }
+        }
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function isMobile_dataProvider(): array
+    {
+        return [
+            'phone'   => ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', true],
+            'desktop' => ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36', false],
+        ];
+    }
+
+    #[Test]
     public function scoped_givenSeparateContainerScopes_returnsDistinctInstances(): void
     {
         // Arrange

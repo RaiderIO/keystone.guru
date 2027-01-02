@@ -7,7 +7,6 @@ use App\Service\Spell\DuplicateSpellServiceInterface;
 use App\Service\View\RequestViewContextInterface;
 use App\Service\View\ViewServiceInterface;
 use Illuminate\View\View;
-use Jenssegers\Agent\Agent;
 
 readonly class GlobalComposer implements ViewComposerInterface
 {
@@ -20,7 +19,7 @@ readonly class GlobalComposer implements ViewComposerInterface
 
     public function compose(View $view): void
     {
-        $view->with('isMobile', new Agent()->isMobile());
+        $view->with('isMobile', $this->requestViewContext->isMobile());
         $view->with('isLocal', $this->viewService->isLocal());
         $view->with('isMapping', $this->viewService->isMapping());
         $view->with('isProduction', $this->viewService->isProduction());

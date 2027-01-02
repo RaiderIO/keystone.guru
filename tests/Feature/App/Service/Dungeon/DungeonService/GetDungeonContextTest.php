@@ -342,4 +342,31 @@ final class GetDungeonContextTest extends PublicTestCase
         $this->assertSame($expectedDungeon->id, $dungeon->id);
         $this->assertSame(0, $mappingVersionQueries);
     }
+
+    #[Test]
+    public function getDungeonContext_givenGuestCookieDungeonInTheSeasonsLoadedDungeons_returnsAStandaloneCopyWithoutAQuery(): void
+    {
+        // Arrange
+        $retailGameVersion  = GameVersion::query()->where('key', GameVersion::GAME_VERSION_RETAIL)->firstOrFail();
+        $gameVersionService = $this->createStubPublic(GameVersionServiceInterface::class);
+        $gameVersionService->method('getGameVersion')->willReturn($retailGameVersion);
+        $currentSeason = Season::with('dungeons')->findOrFail(Season::SEASON_SL_S4);
+        $seasonService = $this->createStubPublic(SeasonServiceInterface::class);
+        $seasonService->method('getCurrentSeason')->willReturn($currentSeason);
+        $listedDungeon = $currentSeason->dungeons->get(1);
+        $this->assertNotNull($listedDungeon);
+        $this->assertTrue($listedDungeon->preventsLazyLoading);
+        $service = $this->buildService(gameVersionService: $gameVersionService, seasonService: $seasonService);
+        GameServerRegion::getDefaultRegion();
+        DB::enableQueryLog();
+
+        // Act
+        $dungeon = $service->getDungeonContext(null, new GuestContext(null, $listedDungeon->key));
+
+        // Assert
+        $this->assertSame([], DB::getQueryLog());
+        $this->assertSame($listedDungeon->id, $dungeon->id);
+        $this->assertNotSame($listedDungeon, $dungeon);
+        $this->assertFalse($dungeon->preventsLazyLoading);
+    }
 }

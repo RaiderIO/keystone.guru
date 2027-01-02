@@ -6,6 +6,7 @@ use App\Models\AffixGroup\AffixGroup;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
+use App\Service\Cache\Traits\RemembersToFile;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
 use Exception;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,8 @@ use UnexpectedValueException;
 
 class ExpansionService implements ExpansionServiceInterface
 {
+    use RemembersToFile;
+
     /** @var Collection<string, Expansion> The current expansion, keyed by region short */
     private Collection $currentExpansionCache;
 
@@ -54,8 +57,13 @@ class ExpansionService implements ExpansionServiceInterface
         // composers each asked the database again for the same row (#4587)
         $currentExpansion = $this->currentExpansionCache->get($gameServerRegion->key);
         if ($currentExpansion === null) {
-            $currentExpansion = $this->getExpansionAt(Carbon::now(), $gameServerRegion)
-                ?? throw new UnexpectedValueException(sprintf('No expansion is current in region %s', $gameServerRegion->key));
+            $currentExpansion = $this->rememberLocal(
+                sprintf('expansion_service:current_expansion:%s', $gameServerRegion->key),
+                config('keystoneguru.cache.current_expansion.ttl'),
+                fn(): Expansion => $this->getExpansionAt(Carbon::now(), $gameServerRegion)
+                    ?? throw new UnexpectedValueException(sprintf('No expansion is current in region %s', $gameServerRegion->key)),
+                config('keystoneguru.cache.current_expansion.enabled'),
+            );
             $this->currentExpansionCache->put($gameServerRegion->key, $currentExpansion);
         }
 

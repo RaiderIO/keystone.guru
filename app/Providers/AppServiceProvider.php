@@ -12,13 +12,16 @@ use App\Overrides\AiLocaleMessageSelector;
 use App\Overrides\CustomRateLimiter;
 use App\Overrides\EmptyTranslationFallbackTranslator;
 use App\Overrides\GrantedScopeBearerTokenResponse;
+use App\Overrides\GuestCachingFeatureDriver;
 use App\Overrides\RoleAwareScopeRepository;
 use App\Overrides\TextareaEscapingHtml;
+use App\Service\Cache\CacheServiceInterface;
 use App\Service\User\ApiTokenScope;
 use Carbon\CarbonInterval;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Contracts\Auth\StatefulGuard;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\LazyLoadingViolationException;
@@ -39,6 +42,7 @@ use Laratrust\Events\RoleSynced;
 use Laravel\Passport\Bridge\ScopeRepository;
 use Laravel\Passport\Http\Controllers\AuthorizationController as PassportAuthorizationController;
 use Laravel\Passport\Passport;
+use Laravel\Pennant\Feature as PennantFeature;
 use Override;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use Spatie\Html\Html;
@@ -83,6 +87,17 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(CommandStarting::class, static function (): void {
             Context::addIf('trace_id', (string)Str::uuid());
         });
+
+        PennantFeature::extend(
+            GuestCachingFeatureDriver::DRIVER,
+            fn(Container $container): GuestCachingFeatureDriver => new GuestCachingFeatureDriver(
+                $container->make('db'),
+                $container->make('events'),
+                $container->make('config'),
+                'database',
+                $container->make(CacheServiceInterface::class),
+            ),
+        );
 
         // Every feature in App\Features resolves off the user's roles, but Pennant stores the value it resolved
         // once and keeps serving that forever after - so changing a user's roles has to drop their stored values.

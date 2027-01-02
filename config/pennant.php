@@ -1,5 +1,7 @@
 <?php
 
+use App\Overrides\GuestCachingFeatureDriver;
+
 return [
 
     /*
@@ -35,7 +37,7 @@ return [
         ],
 
         'database' => [
-            'driver'     => 'database',
+            'driver'     => GuestCachingFeatureDriver::DRIVER,
             'connection' => null,
             'table'      => 'features',
         ],

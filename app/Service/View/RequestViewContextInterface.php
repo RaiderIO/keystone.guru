@@ -44,6 +44,9 @@ interface RequestViewContextInterface
 
     public function isAdFree(): bool;
 
+    /** Whether the user agent of this request is a mobile device. */
+    public function isMobile(): bool;
+
     /**
      * The number of user reports still awaiting an admin's attention.
      */

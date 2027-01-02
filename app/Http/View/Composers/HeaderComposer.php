@@ -2,6 +2,7 @@
 
 namespace App\Http\View\Composers;
 
+use App\Features\CreatorProfiles;
 use App\Features\XalatathTheme;
 use App\Models\AffixGroup\AffixGroup;
 use App\Models\AffixGroup\AffixGroupEaseTier;
@@ -36,6 +37,7 @@ readonly class HeaderComposer implements ViewComposerInterface
     {
         // The header checks these on every page; one query resolves them all instead of one each.
         Feature::loadMissing([
+            CreatorProfiles::class,
             XalatathTheme::class,
         ]);
 
@@ -47,8 +49,6 @@ readonly class HeaderComposer implements ViewComposerInterface
         // weeks, sometimes months, before it starts so its mapping can be reviewed (#3761, #3868).
         $nextSeason = $this->viewService->getNextSeasonForRegion($gameServerRegion);
 
-        $view->with('activeExpansions', $this->viewService->getActiveExpansions());
-        $view->with('currentSeason', $currentSeason);
         $view->with('allGameVersions', $this->viewService->getAllGameVersions());
 
         $user = Auth::user();

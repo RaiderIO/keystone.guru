@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\View;
 
+use App\Features\CreatorProfiles;
+use App\Features\XalatathTheme;
 use App\Http\View\Composers\HeaderComposer;
 use App\Models\Dungeon;
 use App\Models\Expansion;
@@ -16,10 +18,13 @@ use DOMDocument;
 use DOMNode;
 use DOMNodeList;
 use DOMXPath;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Laravel\Pennant\Feature;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -107,6 +112,40 @@ final class HeaderComposerTest extends PublicTestCase
             if ($upcomingSeason !== null) {
                 $this->deleteSeason($upcomingSeason);
             }
+        }
+    }
+
+    #[Test]
+    public function compose_givenAUserWithStoredFeatureValues_readsEveryFeatureOfTheHeaderInOneQuery(): void
+    {
+        // Arrange
+        config(['pennant.default' => 'database']);
+        Feature::forgetDrivers();
+        $user = null;
+
+        try {
+            $user = User::factory()->create();
+            $this->actingAs($user);
+            Feature::for($user)->activate([CreatorProfiles::class, XalatathTheme::class]);
+            Feature::flushCache();
+            $featureQueries = 0;
+            DB::listen(static function (QueryExecuted $query) use (&$featureQueries): void {
+                $featureQueries += (int)str_contains($query->sql, 'from `features`');
+            });
+
+            // Act
+            app(HeaderComposer::class)->compose(view('common.layout.header'));
+
+            // Assert
+            $this->assertTrue(Feature::active(CreatorProfiles::class));
+            $this->assertTrue(Feature::active(XalatathTheme::class));
+            $this->assertSame(1, $featureQueries);
+        } finally {
+            if ($user !== null) {
+                Feature::for($user)->forget([CreatorProfiles::class, XalatathTheme::class]);
+                $user->delete();
+            }
+            Feature::forgetDrivers();
         }
     }
 
