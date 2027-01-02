@@ -72,7 +72,7 @@ export function buildSassBundles(rootDir, version, production) {
             // The scss (bootstrap 4, fontawesome, bootswatch, and our own sheets) is
             // @import-based with legacy color functions throughout; migrating to @use /
             // color.adjust is out of scope for the build migration (#3449)
-            silenceDeprecations: ['import', 'global-builtin', 'color-functions'],
+            silenceDeprecations: ['import', 'global-builtin'],
             quietDeps: true,
         });
 
