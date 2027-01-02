@@ -649,10 +649,11 @@ return [
         ],
         'messagebanner' => [
             'set' => [
-                'title'   => 'Set message banner',
-                'header'  => 'Set message banner',
-                'message' => 'Message',
-                'submit'  => 'Submit',
+                'title'        => 'Set message banner',
+                'header'       => 'Set message banner',
+                'message'      => 'Message',
+                'message_hint' => 'HTML is allowed. A Font Awesome icon only shows when the site itself uses it too.',
+                'submit'       => 'Submit',
             ],
         ],
         'mdt' => [

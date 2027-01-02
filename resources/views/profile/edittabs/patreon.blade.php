@@ -59,7 +59,7 @@ use App\Models\User;
                     <?php /** @var PatreonBenefit $patreonBenefit */ ?>
                 <tr>
                     <td class="ps-1">
-                        <i class="fas fa-{{ $user->hasPatreonBenefit($patreonBenefit->key) ? 'check-circle text-success' : 'times-circle text-danger' }}"></i>
+                        <i class="fas {{ $user->hasPatreonBenefit($patreonBenefit->key) ? 'fa-check-circle text-success' : 'fa-times-circle text-danger' }}"></i>
                     </td>
                     <td>
                         {{ __($patreonBenefit->name) }}
