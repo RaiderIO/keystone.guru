@@ -47,6 +47,29 @@ final class DungeonRouteViewSidebarTest extends PublicTestCase
     }
 
     #[Test]
+    public function view_givenAnyRoute_showsThePullKeysWithoutTheClickShortcuts(): void
+    {
+        // Arrange
+        $owner = User::factory()->create();
+        $route = $this->createRoute($owner);
+
+        try {
+            $this->be($owner);
+
+            // Act
+            $response = $this->followingRedirects()->get($this->viewUrl($route));
+
+            // Assert
+            $response->assertOk();
+            $response->assertSee(__('view_common.maps.controls.pulls.cycle_pulls_hotkey_title'));
+            $response->assertDontSee(__('view_common.maps.controls.pulls.shift_click_enemy_hint'));
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    #[Test]
     public function view_givenNonOwner_hidesTheEditButton(): void
     {
         // Arrange
