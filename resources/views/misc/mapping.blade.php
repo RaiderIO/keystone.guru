@@ -8,6 +8,13 @@ use Illuminate\Support\Facades\Auth;
 ?>
 @extends('layouts.sitepage', ['showLegalModal' => false, 'title' => __('view_misc.mapping.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_misc.mapping.title'),
+        'description' => __('view_misc.mapping.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_misc.mapping.header'))
 
 @section('content')

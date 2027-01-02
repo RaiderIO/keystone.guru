@@ -12,6 +12,13 @@ use Illuminate\Support\Collection;
     'title' => __('view_translate.index.title'),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_translate.index.title'),
+        'description' => __('view_translate.index.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_translate.index.header') }}
 @endsection

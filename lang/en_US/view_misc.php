@@ -2,11 +2,13 @@
 
 return [
     'about' => [
-        'title'  => 'About',
-        'header' => 'About',
+        'title'                   => 'About',
+        'linkpreview_description' => 'How Keystone.guru came to be: who built this Mythic+ route planner for World of Warcraft, why he started it and how it was made.',
+        'header'                  => 'About',
     ],
     'affixes' => [
         'title'                             => 'Affixes',
+        'linkpreview_description'           => 'The Mythic+ affixes of this week and the weeks around it, for the whole season, with popular routes for the current and the next affixes.',
         'header'                            => 'Weekly affixes in %s',
         'start_date'                        => 'Start date (%s)',
         'header_season'                     => ':season',
@@ -19,11 +21,12 @@ return [
         'popular_routes_by_next_affixes'    => 'Popular routes by next affixes',
     ],
     'credits' => [
-        'title'            => 'Credits',
-        'header'           => 'Credits',
-        'header_people'    => 'People',
-        'header_libraries' => 'Libraries',
-        'header_images'    => 'Images',
+        'title'                   => 'Credits',
+        'linkpreview_description' => 'The people who helped to build Keystone.guru and to map its dungeons, and the packages, libraries and images the website is made with.',
+        'header'                  => 'Credits',
+        'header_people'           => 'People',
+        'header_libraries'        => 'Libraries',
+        'header_images'           => 'Images',
     ],
     'embed' => [
         'title'          => 'Embed a route',
@@ -31,11 +34,13 @@ return [
         'get_mdt_string' => 'Get MDT string',
     ],
     'health' => [
-        'title'  => 'Health calculation',
-        'header' => 'Health calculation',
+        'title'                   => 'Health calculation',
+        'linkpreview_description' => 'The health of an enemy in Mythic+ for every keystone level from 2 to 30, with Fortified, Tyrannical and Xal\'atath\'s Guile, and the modifier behind it.',
+        'header'                  => 'Health calculation',
     ],
     'mapping' => [
         'title'                         => 'Mapping progress',
+        'linkpreview_description'       => 'How complete the dungeon maps of Keystone.guru are: per dungeon, how many NPCs have enemy forces and how many enemies have an NPC assigned.',
         'header'                        => 'Mapping progress',
         'enemy_forces_mapping_progress' => 'Enemy forces mapping progress',
         'dungeon'                       => 'Dungeon',

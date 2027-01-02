@@ -24,10 +24,24 @@ use Illuminate\Support\Collection as SupportCollection;
 $categories       ??= collect();
 $selectedCategory ??= null;
 $selectedDungeon  ??= null;
+
+$title = $selectedDungeon === null
+    ? __('view_creator.directory.title')
+    : __('view_creator.directory.title_dungeon', ['dungeon' => __($selectedDungeon->name)]);
 ?>
 @extends('layouts.sitepage', [
-    'title' => __('view_creator.directory.title'),
+    'title' => $title,
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => $selectedDungeon === null
+            ? __('view_creator.directory.linkpreview_description')
+            : __('view_creator.directory.linkpreview_description_dungeon', ['dungeon' => __($selectedDungeon->name)]),
+        'image' => $selectedDungeon?->getLinkPreviewImageUrl(),
+    ])
+@endsection
 
 @section('header-title')
     {{ __('view_creator.directory.header') }}

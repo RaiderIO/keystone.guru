@@ -1,20 +1,18 @@
 <?php
 /** @var string $url */
 /** @var string $title */
-/** @var string $description */
+/** @var string|null $description What this page has to offer, used as is. Without one, link previews get the text about the site and search engines get none */
 /** @var string|null $image */
-/** @var bool $descriptionIsComplete Whether $description stands on its own: it is then used as is, and search engines get it as well */
 
 $url          ??= URL::current();
 $description  ??= '';
-$descriptionIsComplete ??= false;
 $image        ??= ksgAssetImage('logo/logo_and_text_big.png');
 $imageTwitter = $image ?? ksgAssetImage('external/twitter/logo_and_text_big.png');
 
-$ogDescription      = $descriptionIsComplete ? $description : __('view_common.general.linkpreview.description', ['description' => $description]);
-$twitterDescription = $descriptionIsComplete ? $description : __('view_common.general.linkpreview.twitter_description', ['description' => $description]);
+$ogDescription      = $description ?: trim(__('view_common.general.linkpreview.description', ['description' => '']));
+$twitterDescription = $description ?: trim(__('view_common.general.linkpreview.twitter_description', ['description' => '']));
 ?>
-@if($descriptionIsComplete)
+@if($description !== '')
     <meta name="description" content="{{ $description }}">
 @endif
 <meta property="og:type" content="website">

@@ -64,6 +64,7 @@ class DungeonRouteDiscoverExpansionSeasonFormRequest extends FormRequest
         return once(fn(): ?Season => Season::query()
             ->where('expansion_id', $this->getExpansion()->id)
             ->where('index', (string)$this->route('season'))
-            ->first());
+            ->first()
+            ?->setRelation('expansion', $this->getExpansion()));
     }
 }

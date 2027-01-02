@@ -12,13 +12,12 @@ use Tests\Tier\Tier;
 final class LinkPreviewTest extends PublicTestCase
 {
     #[Test]
-    public function render_givenCompleteDescription_returnsItUnchangedInEveryDescriptionTag(): void
+    public function render_givenDescription_returnsItUnchangedInEveryDescriptionTag(): void
     {
         // Act
         $html = view('common.general.linkpreview', [
-            'title'                 => 'King Dazar',
-            'description'           => 'King Dazar is a boss.',
-            'descriptionIsComplete' => true,
+            'title'       => 'King Dazar',
+            'description' => 'King Dazar is a boss.',
         ])->render();
 
         // Assert
@@ -28,17 +27,14 @@ final class LinkPreviewTest extends PublicTestCase
     }
 
     #[Test]
-    public function render_givenDescriptionThatIsNotComplete_returnsItWithTheSiteTextAndNoSearchDescription(): void
+    public function render_givenNoDescription_returnsTheSiteTextForLinkPreviewsOnly(): void
     {
         // Act
-        $html = view('common.general.linkpreview', [
-            'title'       => 'A route',
-            'description' => 'M+ route for a dungeon.',
-        ])->render();
+        $html = view('common.general.linkpreview', ['title' => 'A page'])->render();
 
         // Assert
-        $siteText = __('view_common.general.linkpreview.description', ['description' => 'M+ route for a dungeon.']);
-        $this->assertStringContainsString(sprintf('<meta property="og:description" content="%s">', e($siteText)), $html);
+        $this->assertStringContainsString('<meta property="og:description" content="Plan routes online cooperatively with your team', $html);
+        $this->assertStringContainsString('<meta name="twitter:description" content="Keystone.guru is the one place to find', $html);
         $this->assertStringNotContainsString('<meta name="description"', $html);
     }
 }

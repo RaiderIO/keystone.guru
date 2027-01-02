@@ -5,9 +5,10 @@ return [
     'discover' => [
         'dungeon' => [
             'overview' => [
-                'weekly_routes'    => 'Raider.IO weekly routes',
-                'community_routes' => 'Community routes',
-                'archetypes'       => [
+                'linkpreview_description' => 'The most popular routes for :dungeon, made by players and ranked by popularity. Open one to see every pull on the map of the dungeon.',
+                'weekly_routes'           => 'Raider.IO weekly routes',
+                'community_routes'        => 'Community routes',
+                'archetypes'              => [
                     'pug_friendly' => [
                         'label'       => 'PUG-friendly',
                         'description' => 'Forgiving pulls for groups of strangers',
@@ -24,10 +25,17 @@ return [
             ],
         ],
         'discover' => [
-            'title'                  => 'Routes',
-            'title_named'            => ':name routes',
-            'popular'                => 'Popular routes',
-            'newly_published_routes' => 'Newly published routes',
+            'title'                   => 'Routes',
+            'title_named'             => ':name routes',
+            'linkpreview_description' => 'The most popular :name routes for every dungeon, and the newest ones that players published. Open a route to see its pulls on the map.',
+            'popular'                 => 'Popular routes',
+            'newly_published_routes'  => 'Newly published routes',
+        ],
+        'category' => [
+            'linkpreview_title_popular'       => 'Popular :name routes',
+            'linkpreview_title_new'           => 'New :name routes',
+            'linkpreview_description_popular' => 'The most popular :name routes, of all dungeons together. Open a route to see its pulls on an interactive map of the dungeon.',
+            'linkpreview_description_new'     => 'The newest :name routes that players published, of all dungeons together. Open a route to see its pulls on an interactive map of the dungeon.',
         ],
         'panel' => [
             'show_more' => 'Show more',
@@ -40,10 +48,7 @@ return [
         ],
     ],
     'edit' => [
-        'title'                                   => 'Edit %s',
-        'linkpreview_title'                       => '%s | Keystone.guru',
-        'linkpreview_default_description'         => 'Edit M+ route for dungeon %s by %s',
-        'linkpreview_default_description_sandbox' => 'Edit M+ route for dungeon %s',
+        'title' => 'Edit %s',
     ],
     'embed' => [
         'title'            => 'Embed :routeTitle',
@@ -62,15 +67,17 @@ return [
         'become_a_patreon'          => 'Become a %s Patron!',
     ],
     'new' => [
-        'title' => 'New route',
+        'title'                   => 'New route',
+        'linkpreview_description' => 'Create a route for any dungeon: from scratch, as a temporary route without an account, or by importing one from Mythic Dungeon Tools.',
     ],
     'newtemporary' => [
-        'title'  => 'New temporary route',
-        'header' => 'New temporary route',
+        'title'                   => 'New temporary route',
+        'linkpreview_description' => 'Create a route without an account: pick a dungeon and plan your pulls on its map. It is deleted after :hours hours unless you claim it.',
+        'header'                  => 'New temporary route',
     ],
     'compare' => [
         'title'                   => 'Compare routes - :dungeon',
-        'linkpreview_description' => 'Compare :count M+ routes for :dungeon on one map.',
+        'linkpreview_description' => 'Compare :count routes for :dungeon on one map. Switch each route on or off and see which enemies only some of them pull.',
     ],
     'compareinvalid' => [
         'title'   => 'These routes cannot be compared',
@@ -82,12 +89,14 @@ return [
         'view_compare' => 'Compare',
     ],
     'view' => [
-        'any'                                     => 'Any',
-        'linkpreview_title'                       => '%s',
-        'linkpreview_default_description'         => 'M+ route for dungeon %s by %s.',
-        'linkpreview_default_description_sandbox' => 'Temporary M+ route for dungeon %s.',
-        'linkpreview_default_description_explore' => 'Explore %s.',
-        'linkpreview_default_description_heatmap' => 'View a heatmap of %s to see which choices the community is making.',
+        'any' => 'Any',
+    ],
+    'sections' => [
+        'linkpreview' => [
+            'route'           => 'Route for :dungeon by :author.',
+            'temporary_route' => 'Temporary route for :dungeon.',
+            'details'         => 'See which enemies are in each pull, and in what order to pull them, on an interactive map of the dungeon.',
+        ],
     ],
 
 ];

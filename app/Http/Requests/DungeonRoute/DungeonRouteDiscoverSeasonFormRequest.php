@@ -31,6 +31,7 @@ class DungeonRouteDiscoverSeasonFormRequest extends DungeonRouteDiscoverGameVers
         return once(fn(): Season => Season::query()
             ->where('expansion_id', $this->getGameVersion()->expansion_id)
             ->where('index', (string)$this->route('season'))
-            ->firstOrFail());
+            ->firstOrFail()
+            ->setRelation('expansion', $this->getGameVersion()->expansion));
     }
 }

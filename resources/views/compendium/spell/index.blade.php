@@ -23,7 +23,6 @@ $title = __('view_compendium.spell.index.title', ['dungeon' => __($contextDungeo
     @include('common.general.linkpreview', [
         'title' => $title,
         'description' => __('view_compendium.spell.index.linkpreview_description', ['dungeon' => __($contextDungeon->name)]),
-        'descriptionIsComplete' => true,
         'image' => $contextDungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

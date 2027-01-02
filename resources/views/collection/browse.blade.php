@@ -24,6 +24,13 @@ $isFiltered = $search !== null || $selectedCategory !== null || $selectedDungeon
     'title' => __('view_collection.browse.title'),
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_collection.browse.title'),
+        'description' => __('view_collection.browse.description'),
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_collection.browse.header') }}
 @endsection

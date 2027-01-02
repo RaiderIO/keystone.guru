@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Auth;
     @include('common.general.linkpreview', [
         'title' => __('view_compendium.class.index.title'),
         'description' => __('view_compendium.class.index.linkpreview_description'),
-        'descriptionIsComplete' => true,
     ])
 @endsection
 

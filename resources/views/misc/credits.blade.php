@@ -1,5 +1,12 @@
 @extends('layouts.sitepage', ['showLegalModal' => false, 'title' => __('view_misc.credits.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_misc.credits.title'),
+        'description' => __('view_misc.credits.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_misc.credits.header'))
 
 @section('content')

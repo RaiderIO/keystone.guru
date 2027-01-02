@@ -13,14 +13,23 @@ use Illuminate\Support\Collection;
  */
 
 $affixgroup ??= null;
+
+$linkPreviewTitle = __(sprintf('view_dungeonroute.discover.category.linkpreview_title_%s', $category), ['name' => __($gameVersion->name)]);
 ?>
 @extends('layouts.sitepage', [
     'headerTitleHidden' => true,
     'rootClass' => 'discover col-xl-8 offset-xl-2',
     'disableDefaultRootClasses' => true,
-    'title' => $title,
+    'title' => $linkPreviewTitle,
     'breadcrumbsParams' => [$gameVersion],
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $linkPreviewTitle,
+        'description' => __(sprintf('view_dungeonroute.discover.category.linkpreview_description_%s', $category), ['name' => __($gameVersion->name)]),
+    ])
+@endsection
 
 @section('header-title', $title)
 

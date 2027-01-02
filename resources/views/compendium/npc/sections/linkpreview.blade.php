@@ -43,6 +43,5 @@ $details = match (true) {
 @include('common.general.linkpreview', [
     'title' => __('view_compendium.npc.show.title', ['name' => $name]),
     'description' => sprintf('%s %s', $intro, $details),
-    'descriptionIsComplete' => true,
     'image' => $dungeons->first()?->getLinkPreviewImageUrl(),
 ])

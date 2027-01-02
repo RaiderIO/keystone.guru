@@ -23,7 +23,6 @@ $title = __('view_compendium.npc.index.title', ['dungeon' => __($contextDungeon-
     @include('common.general.linkpreview', [
         'title' => $title,
         'description' => __('view_compendium.npc.index.linkpreview_description', ['dungeon' => __($contextDungeon->name)]),
-        'descriptionIsComplete' => true,
         'image' => $contextDungeon->getLinkPreviewImageUrl(),
     ])
 @endsection

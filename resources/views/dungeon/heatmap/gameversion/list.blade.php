@@ -13,6 +13,13 @@ use App\Models\GameVersion\GameVersion;
     'breadcrumbsParams' => [$gameVersion],
 ])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_dungeon.heatmap.gameversion.list.title'),
+        'description' => __('view_dungeon.heatmap.gameversion.list.linkpreview_description'),
+    ])
+@endsection
+
 @section('header-title', __('view_dungeon.heatmap.gameversion.list.header'))
 
 @section('content')
