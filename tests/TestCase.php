@@ -17,10 +17,9 @@ use Illuminate\Foundation\Testing\WithCachedRoutes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\PendingCommand;
-use PHPUnit\Event;
 use PHPUnit\Metadata\Api\Groups;
 use Tests\Attributes\Repeat;
-use Tests\Attributes\SlowTest;
+use Tests\Budget\UsageCounter;
 use Tests\Tier\LightApplication;
 use Tests\Tier\NeedsFullApplicationException;
 use Tests\Tier\Tier;
@@ -40,16 +39,17 @@ abstract class TestCase extends BaseTestCase
         setUpWithCachedRoutes as private snapshotRoutes;
     }
 
-    private const float WARN_TEST_DURATION_SECONDS = 1.0;
-
-    private const float MAX_TEST_DURATION_SECONDS = 10.0;
-
-    private float $testStartTime;
-
     #[\Override]
     public function createApplication(): Application
     {
-        return $this->isLightTest() ? LightApplication::forTest() : parent::createApplication();
+        if ($this->isLightTest()) {
+            return LightApplication::forTest();
+        }
+
+        $app = parent::createApplication();
+        UsageCounter::watch($app);
+
+        return $app;
     }
 
     /**
@@ -138,8 +138,6 @@ abstract class TestCase extends BaseTestCase
         // process boots from the snapshot: config changed ahead of this call would reach all of them.
         parent::setUp();
 
-        $this->testStartTime = microtime(true);
-
         // The combatlog connection has no phpunit variant of its own, so in the main checkout
         // tests historically read/wrote the LIVE combatlog schema - whose combat-log-derived rows
         // are not recoverable (#4346). When a dedicated test schema is configured
@@ -178,6 +176,9 @@ abstract class TestCase extends BaseTestCase
             /** @var ConsoleKernel $consoleKernel */
             $consoleKernel = $this->app->make(ConsoleKernelContract::class);
             $consoleKernel->setArtisan(null);
+
+            // What this process paid to start is not on its first test
+            UsageCounter::start();
         }
 
         // Last, so both schemas are the ones the test will actually write to
@@ -209,8 +210,6 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
-        $this->testStartTime = microtime(true);
-
         $this->resetStructuredLogging();
     }
 
@@ -240,10 +239,6 @@ abstract class TestCase extends BaseTestCase
     #[\Override]
     protected function tearDown(): void
     {
-        $elapsed = microtime(true) - $this->testStartTime;
-        // Reads config, so it has to be answered while the application still exists
-        $excludedFromTimingCheck = $this->isExcludedFromTimingCheck();
-
         // Runs the beforeApplicationDestroyed() callbacks, which is where some cleanup lives
         parent::tearDown();
 
@@ -254,54 +249,6 @@ abstract class TestCase extends BaseTestCase
         if ($refusal !== null) {
             throw $refusal;
         }
-
-        if ($excludedFromTimingCheck) {
-            return;
-        }
-
-        if ($elapsed > self::MAX_TEST_DURATION_SECONDS) {
-            $this->fail(sprintf(
-                'Test took %.2fs, exceeding the %.1fs hard limit.',
-                $elapsed,
-                self::MAX_TEST_DURATION_SECONDS,
-            ));
-        } elseif ($elapsed > self::WARN_TEST_DURATION_SECONDS) {
-            Event\Facade::emitter()->testTriggeredPhpunitWarning(
-                $this->valueObjectForEvents(),
-                sprintf(
-                    'Test took %.2fs, which exceeds the %.1fs soft limit.',
-                    $elapsed,
-                    self::WARN_TEST_DURATION_SECONDS,
-                ),
-            );
-        }
-    }
-
-    private function isExcludedFromTimingCheck(): bool
-    {
-        if (!config('app.debug')) {
-            return true;
-        }
-
-        $classReflector = new \ReflectionClass($this);
-
-        if (!empty($classReflector->getAttributes(SlowTest::class))) {
-            return true;
-        }
-
-        try {
-            $methodReflector = new \ReflectionMethod($this, $this->name());
-            if (!empty($methodReflector->getAttributes(SlowTest::class))) {
-                return true;
-            }
-            if (!empty($methodReflector->getAttributes(Repeat::class))) {
-                return true;
-            }
-        } catch (\ReflectionException) {
-            // name() may include data provider suffixes — ignore
-        }
-
-        return false;
     }
 
     protected static function currentMappingVersion(Dungeon $dungeon, ?GameVersion $gameVersion = null): MappingVersion
