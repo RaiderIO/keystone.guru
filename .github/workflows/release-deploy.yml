@@ -136,6 +136,8 @@ jobs:
 
       - name: Common PHP/Laravel setup
         uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
 
       - name: Key map context by the release tag
         run: printf '%s' "${RELEASE_VERSION}" > version
@@ -185,6 +187,8 @@ jobs:
 
       - name: Common PHP/Laravel setup
         uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
 
       - name: Key map context by the release tag
         run: printf '%s' "${RELEASE_VERSION}" > version

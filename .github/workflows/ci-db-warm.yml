@@ -42,3 +42,5 @@ jobs:
 
       - name: Common PHP/Laravel setup (seeds and caches the database dump)
         uses: ./.github/actions/php-ci-setup
+        with:
+          coverage: 'none'
