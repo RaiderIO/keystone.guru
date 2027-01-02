@@ -60,6 +60,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $throwingMappingService = $this->getStubBuilderPublic(MappingService::class)
             ->setConstructorArgs([
                 $this->app->make(MDTAddonVersionServiceInterface::class),
+                $this->app->make(\App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface::class),
             ])
             ->onlyMethods(['copyEnemyForcesCheckpointsToMappingVersion'])
             ->getStub();

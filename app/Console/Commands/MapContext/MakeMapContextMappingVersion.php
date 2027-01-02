@@ -6,7 +6,7 @@ use App\Console\Commands\MapContext\Traits\ResolvesMapContextScope;
 use App\Console\Commands\MapContext\Traits\SavesToFile;
 use App\Models\Dungeon;
 use App\Models\Mapping\MapFacadeStyle;
-use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Console\Command;
@@ -37,8 +37,9 @@ class MakeMapContextMappingVersion extends Command
      * Execute the console command.
      */
     public function handle(
-        MapContextServiceInterface $mapContextService,
-        SeasonServiceInterface     $seasonService,
+        MapContextServiceInterface        $mapContextService,
+        SeasonServiceInterface            $seasonService,
+        MappingVersionRepositoryInterface $mappingVersionRepository,
     ): int {
         $output = $this->option('output') ?? storage_path('mapcontext');
 
@@ -48,9 +49,8 @@ class MakeMapContextMappingVersion extends Command
         }
 
         /** @var Collection<int, Dungeon> $dungeonsById */
-        $dungeonsById = Dungeon::whereIn('id', $dungeonIds)->get()->keyBy('id');
-        /** @var Collection<int, MappingVersion> $mappingVersions */
-        $mappingVersions = MappingVersion::whereIn('dungeon_id', $dungeonIds)->get();
+        $dungeonsById    = Dungeon::whereIn('id', $dungeonIds)->get()->keyBy('id');
+        $mappingVersions = $mappingVersionRepository->getByDungeonIds($dungeonIds);
         $mapFacadeStyles = MapFacadeStyle::cases();
 
         $bar = $this->output->createProgressBar($mappingVersions->count() * count($mapFacadeStyles));

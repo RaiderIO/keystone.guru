@@ -325,4 +325,19 @@ final class NpcRepositoryTest extends PublicTestCase
             Npc::query()->where('id', $npcId)->delete();
         }
     }
+
+    #[Test]
+    public function getAllForMappingExport_givenSeededNpcs_returnsEveryNpcWithItsRelationsInExportOrder(): void
+    {
+        // Act
+        $result = $this->repository->getAllForMappingExport();
+
+        // Assert
+        $this->assertSame(Npc::query()->count(), $result->count());
+        // The order is the key order in npcs.json
+        $this->assertSame(
+            ['npcBolsteringWhitelists', 'npcHealths', 'npcEnemyForces', 'npcDungeons'],
+            array_keys($result->firstOrFail()->getRelations()),
+        );
+    }
 }

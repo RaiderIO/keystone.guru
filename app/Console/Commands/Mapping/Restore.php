@@ -5,7 +5,8 @@ namespace App\Console\Commands\Mapping;
 use App\Models\Enemies\EnemySeasonalType;
 use App\Models\Enemy;
 use App\Models\MapIcon;
-use App\Models\Mapping\MappingChangeLog;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingChangeLogRepositoryInterface;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Model;
@@ -29,18 +30,20 @@ class Restore extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
-    {
+    public function handle(
+        MappingChangeLogRepositoryInterface $mappingChangeLogRepository,
+        EnemyRepositoryInterface            $enemyRepository,
+    ): int {
         $id = (int)$this->argument('id');
 
-        $changeLogs = MappingChangeLog::where('id', '>=', $id)->get();
+        $changeLogs = $mappingChangeLogRepository->getFromId($id);
 
         foreach ($changeLogs as $changeLog) {
             try {
                 if ($changeLog->model_class === Enemy::class) {
                     // This mob was marked as inspiring
                     if (str_contains((string)$changeLog->after_model, 'inspiring')) {
-                        $enemy                = Enemy::findOrFail($changeLog->model_id);
+                        $enemy                = $enemyRepository->findOrFail($changeLog->model_id);
                         $enemy->seasonal_type = EnemySeasonalType::Inspiring;
                         $enemy->save();
                         $this->info(sprintf('Successfully restored %s -> ID = %s', $changeLog->model_class, $changeLog->model_id));

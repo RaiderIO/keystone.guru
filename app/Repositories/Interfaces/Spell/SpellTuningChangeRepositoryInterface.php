@@ -36,6 +36,13 @@ interface SpellTuningChangeRepositoryInterface extends BaseRepositoryInterface
     public function getForBuild(int $gameVersionId, string $toBuild, ?Dungeon $dungeon): Collection;
 
     /**
+     * Every recorded change, in the fixed order the mapping export writes them.
+     *
+     * @return Collection<int, SpellTuningChange>
+     */
+    public function getAllForMappingExport(): Collection;
+
+    /**
      * Replaces every change recorded for the given build with $rows, so re-running the diff for the
      * same build pair is idempotent. Returns the number of rows inserted.
      *

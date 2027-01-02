@@ -23,6 +23,10 @@ use App\Models\Mapping\MappingCommitLog;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Season;
 use App\Models\SeasonDungeon;
+use App\Repositories\Interfaces\AffixGroup\AffixGroupRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingCommitLogRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use App\Repositories\Interfaces\SeasonDungeonRepositoryInterface;
 use App\SeederHelpers\RelationImport\Mapping\SpellDescriptionTranslationRelationMapping;
 use App\Service\Mapping\MappingExportServiceInterface;
 use App\Service\WagoTools\GameLocale;
@@ -31,7 +35,6 @@ use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -66,13 +69,17 @@ class Save extends Command
      * Execute the console command.
      * @throws Exception
      */
-    public function handle(): int
-    {
+    public function handle(
+        MappingVersionRepositoryInterface   $mappingVersionRepository,
+        MappingCommitLogRepositoryInterface $mappingCommitLogRepository,
+        AffixGroupRepositoryInterface       $affixGroupRepository,
+        SeasonDungeonRepositoryInterface    $seasonDungeonRepository,
+    ): int {
         $dungeonDataDir = database_path('seeders/dungeondata/');
         $seasonDataDir  = database_path('seeders/seasondata/');
 
-        $this->saveMappingVersions($dungeonDataDir);
-        $this->saveMappingCommitLogs($dungeonDataDir);
+        $this->saveMappingVersions($mappingVersionRepository, $dungeonDataDir);
+        $this->saveMappingCommitLogs($mappingCommitLogRepository, $dungeonDataDir);
         $this->saveDungeons($dungeonDataDir);
         $this->saveNpcs($dungeonDataDir);
         $this->saveSpells($dungeonDataDir);
@@ -81,9 +88,9 @@ class Save extends Command
         $this->saveDungeonData($dungeonDataDir);
 
         $this->saveAffixes($seasonDataDir);
-        $this->saveAffixGroups($seasonDataDir);
+        $this->saveAffixGroups($affixGroupRepository, $seasonDataDir);
         $this->saveSeasons($seasonDataDir);
-        $this->saveSeasonDungeons($seasonDataDir);
+        $this->saveSeasonDungeons($seasonDungeonRepository, $seasonDataDir);
 
         $mappingBackupDir = config('keystoneguru.mapping_backup_dir');
 
@@ -120,17 +127,17 @@ class Save extends Command
     /**
      * @throws Exception
      */
-    private function saveMappingVersions(string $dungeonDataDir): void
+    private function saveMappingVersions(MappingVersionRepositoryInterface $mappingVersionRepository, string $dungeonDataDir): void
     {
         // Save NPC data in the root of folder
         $this->info('Saving mapping versions');
 
         // Save all mapping versions
-        $mappingVersions = MappingVersion::all()
-            ->makeVisible([
+        $mappingVersions = $mappingVersionRepository->all()
+            ->each(static fn(MappingVersion $mappingVersion) => $mappingVersion->makeVisible([
                 'created_at',
                 'updated_at',
-            ]);
+            ]));
 
         $this->saveDataToJsonFile(
             $mappingVersions->toArray(),
@@ -142,17 +149,17 @@ class Save extends Command
     /**
      * @throws Exception
      */
-    private function saveMappingCommitLogs(string $dungeonDataDir): void
+    private function saveMappingCommitLogs(MappingCommitLogRepositoryInterface $mappingCommitLogRepository, string $dungeonDataDir): void
     {
         // Save NPC data in the root of folder
         $this->info('Saving mapping commit logs');
 
         // Save all mapping versions
-        $mappingVersions = MappingCommitLog::all()
-            ->makeVisible([
+        $mappingVersions = $mappingCommitLogRepository->all()
+            ->each(static fn(MappingCommitLog $mappingCommitLog) => $mappingCommitLog->makeVisible([
                 'created_at',
                 'updated_at',
-            ]);
+            ]));
 
         $this->saveDataToJsonFile(
             $mappingVersions->toArray(),
@@ -310,16 +317,11 @@ class Save extends Command
      *
      * @throws Exception
      */
-    private function saveAffixGroups(string $seasonDataDir): void
+    private function saveAffixGroups(AffixGroupRepositoryInterface $affixGroupRepository, string $seasonDataDir): void
     {
         $this->info('Saving affix groups');
 
-        $affixGroups = AffixGroup::without(['affixes'])
-            // affixGroupCouplings() is an unordered HasMany - without this the nested order would be
-            // whatever the database happens to return, making the export non-deterministic.
-            ->with(['affixGroupCouplings' => static fn(Relation $query) => $query->orderBy('id')])
-            ->orderBy('id')
-            ->get()
+        $affixGroups = $affixGroupRepository->getAllWithAffixGroupCouplings()
             ->map(static fn(AffixGroup $affixGroup): array => [
                 'id'             => $affixGroup->id,
                 'season_id'      => $affixGroup->season_id,
@@ -370,13 +372,11 @@ class Save extends Command
     /**
      * @throws Exception
      */
-    private function saveSeasonDungeons(string $seasonDataDir): void
+    private function saveSeasonDungeons(SeasonDungeonRepositoryInterface $seasonDungeonRepository, string $seasonDataDir): void
     {
         $this->info('Saving season dungeons');
 
-        $seasonDungeons = SeasonDungeon::without(['season', 'dungeon'])
-            ->orderBy('id')
-            ->get()
+        $seasonDungeons = $seasonDungeonRepository->getAllOrderedById()
             ->map(static fn(SeasonDungeon $seasonDungeon): array => [
                 'id'         => $seasonDungeon->id,
                 'season_id'  => $seasonDungeon->season_id,

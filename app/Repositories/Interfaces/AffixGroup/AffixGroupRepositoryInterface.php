@@ -23,4 +23,11 @@ interface AffixGroupRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, AffixGroup>
      */
     public function getBySeasonId(int $id): Collection;
+
+    /**
+     * Every affix group with its couplings loaded instead of its affixes, both ordered by id.
+     *
+     * @return Collection<int, AffixGroup>
+     */
+    public function getAllWithAffixGroupCouplings(): Collection;
 }

@@ -3,7 +3,7 @@
 namespace App\Console\Commands\Dungeon;
 
 use App\Models\Dungeon;
-use App\Models\Floor\Floor;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
 use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
@@ -24,7 +24,7 @@ class CreateMissingFloors extends Command
      */
     protected $description = 'Checks the database for dungeons without floors, and if found, looks into the translation files for floors to add and adds them.';
 
-    public function handle(): int
+    public function handle(FloorRepositoryInterface $floorRepository): int
     {
         /** @var Collection<string, Dungeon> $dungeons */
         $dungeons = Dungeon::with(['floors', 'expansion'])->get()->keyBy('key');
@@ -65,7 +65,7 @@ class CreateMissingFloors extends Command
                     $floorAttributes['ui_map_id']     = 0;
                     $facade                           = ' facade';
                 }
-                Floor::create($floorAttributes);
+                $floorRepository->create($floorAttributes);
 
                 $this->comment(sprintf('-- Added new%s floor %s', $facade, __($floorKey, [], 'en_US')));
 

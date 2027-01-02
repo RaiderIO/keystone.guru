@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Interfaces\Mapping;
 
+use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Closure;
@@ -39,6 +40,44 @@ interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, MappingVersion>
      */
     public function getNewestPerGameVersion(int $dungeonId): Collection;
+
+    /**
+     * The mapping versions of the dungeon and game version that match what MDT ships, oldest first.
+     *
+     * @return Collection<int, MappingVersion>
+     */
+    public function getMdtSynced(Dungeon $dungeon, int $gameVersionId): Collection;
+
+    /**
+     * The newest mapping version of the dungeon and game version that matches what MDT ships.
+     */
+    public function findNewestMdtSynced(Dungeon $dungeon, int $gameVersionId): ?MappingVersion;
+
+    /**
+     * Inserts a mapping version without firing model events, so nothing of the previous one is cloned into it.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    public function insertGetId(array $attributes): int;
+
+    /**
+     * @param array<int, string> $relations
+     */
+    public function findWithRelations(int $mappingVersionId, array $relations): ?MappingVersion;
+
+    /**
+     * Every mapping version, optionally only those of one dungeon.
+     *
+     * @param  array<int, string>              $relations
+     * @return Collection<int, MappingVersion>
+     */
+    public function getAllWithRelations(array $relations, ?int $dungeonId = null): Collection;
+
+    /**
+     * @param  Collection<int, int>            $dungeonIds
+     * @return Collection<int, MappingVersion>
+     */
+    public function getByDungeonIds(Collection $dungeonIds): Collection;
 
     /**
      * The keys of the game versions each dungeon has a mapping version for.

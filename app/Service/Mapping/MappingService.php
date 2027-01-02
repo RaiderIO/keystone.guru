@@ -9,14 +9,17 @@ use App\Models\EnemyForcesCheckpoint;
 use App\Models\Floor\FloorUnion;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\MDT\MDTAddonVersionServiceInterface;
 use Illuminate\Support\Carbon;
 use UnexpectedValueException;
 
 class MappingService implements MappingServiceInterface
 {
-    public function __construct(private readonly MDTAddonVersionServiceInterface $mdtAddonVersionService)
-    {
+    public function __construct(
+        private readonly MDTAddonVersionServiceInterface   $mdtAddonVersionService,
+        private readonly MappingVersionRepositoryInterface $mappingVersionRepository,
+    ) {
     }
 
     public function createNewBareMappingVersion(Dungeon $dungeon, GameVersion $gameVersion): MappingVersion
@@ -27,7 +30,7 @@ class MappingService implements MappingServiceInterface
 
         $now = Carbon::now()->toDateTimeString();
 
-        return MappingVersion::create([
+        return $this->mappingVersionRepository->create([
             'dungeon_id'        => $dungeon->id,
             'game_version_id'   => $gameVersion->id,
             'mdt_mapping_hash'  => null,
@@ -53,7 +56,7 @@ class MappingService implements MappingServiceInterface
 
         $now = Carbon::now()->toDateTimeString();
 
-        return MappingVersion::create([
+        return $this->mappingVersionRepository->create([
             'dungeon_id'        => $dungeon->id,
             'game_version_id'   => $gameVersion->id,
             'mdt_mapping_hash'  => $currentMappingVersion?->mdt_mapping_hash ?? null, // @phpstan-ignore nullsafe.neverNull
@@ -95,7 +98,7 @@ class MappingService implements MappingServiceInterface
 
         $now = Carbon::now()->toDateTimeString();
         // This needs to happen quietly as to not trigger MappingVersion events defined in its class
-        $id = MappingVersion::insertGetId([
+        $id = $this->mappingVersionRepository->insertGetId([
             'dungeon_id' => $dungeon->id,
             // $gameVersion is the source of truth, NOT $currentMappingVersion->game_version_id - the caller is
             // responsible for scoping $currentMappingVersion to $gameVersion, and it may legitimately be null
@@ -112,7 +115,7 @@ class MappingService implements MappingServiceInterface
             'updated_at'          => $now,
         ]);
 
-        $newMappingVersion = MappingVersion::find($id)
+        $newMappingVersion = $this->mappingVersionRepository->find($id)
             ?? throw new UnexpectedValueException(sprintf('Mapping version %d was not found right after inserting it', $id));
 
         if ($currentMappingVersion === null) {
@@ -217,13 +220,7 @@ class MappingService implements MappingServiceInterface
             return $fallbackMappingVersion;
         }
 
-        /** @var \Illuminate\Support\Collection<int, MappingVersion> $candidates */
-        $candidates = $dungeon->mappingVersions()
-            ->where('game_version_id', $currentMappingVersion->game_version_id)
-            ->where('mdt_changes_pending', false)
-            ->reorder('mapping_versions.version', 'asc')
-            ->without('dungeon')
-            ->get();
+        $candidates = $this->mappingVersionRepository->getMdtSynced($dungeon, $currentMappingVersion->game_version_id);
 
         $match     = null;
         $matchDate = null;
@@ -260,13 +257,7 @@ class MappingService implements MappingServiceInterface
 
     public function getNewestMdtSyncedMappingVersion(Dungeon $dungeon, int $gameVersionId): ?MappingVersion
     {
-        /** @var MappingVersion|null */
-        return $dungeon->mappingVersions()
-            ->where('game_version_id', $gameVersionId)
-            ->where('mdt_changes_pending', false)
-            ->reorder('mapping_versions.version', 'desc')
-            ->without('dungeon')
-            ->first();
+        return $this->mappingVersionRepository->findNewestMdtSynced($dungeon, $gameVersionId);
     }
 
     public function copyMappingVersionToDungeon(MappingVersion $sourceMappingVersion, Dungeon $dungeon): MappingVersion
@@ -279,7 +270,7 @@ class MappingService implements MappingServiceInterface
         $currentMappingVersionForGameVersion = $dungeon->reloadMappingVersions()->mappingVersions->firstWhere('game_version_id', $sourceMappingVersion->game_version_id);
         $now                                 = Carbon::now()->toDateTimeString();
         // This needs to happen quietly as to not trigger MappingVersion events defined in its class
-        $id = MappingVersion::insertGetId([
+        $id = $this->mappingVersionRepository->insertGetId([
             'dungeon_id'        => $dungeon->id,
             'game_version_id'   => $sourceMappingVersion->game_version_id,
             'mdt_mapping_hash'  => $sourceMappingVersion->mdt_mapping_hash,
@@ -292,7 +283,7 @@ class MappingService implements MappingServiceInterface
             'updated_at'     => $now,
         ]);
 
-        return MappingVersion::find($id)
+        return $this->mappingVersionRepository->find($id)
             ?? throw new UnexpectedValueException(sprintf('Mapping version %d was not found right after inserting it', $id));
     }
 

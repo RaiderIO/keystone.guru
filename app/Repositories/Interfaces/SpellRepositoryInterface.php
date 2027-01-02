@@ -66,6 +66,13 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getAllKeyedWithSpellDungeons(): Collection;
 
     /**
+     * Every spell with the relations the mapping export writes out.
+     *
+     * @return Collection<int, Spell>
+     */
+    public function getAllForMappingExport(): Collection;
+
+    /**
      * The ids of every spell flagged `hidden_on_map`.
      *
      * @return Collection<int, int>

@@ -161,4 +161,33 @@ final class SpellTuningChangeRepositoryTest extends PublicTestCase
             $created->each(static fn(SpellTuningChange $change) => $change->delete());
         }
     }
+
+    #[Test]
+    public function getAllForMappingExport_givenUnorderedChanges_returnsThemByBuildNumberThenSpellThenValueThenId(): void
+    {
+        // Arrange
+        /** @var Collection<int, SpellTuningChange> $created */
+        $created                      = new Collection();
+        [$firstSpellId, $lastSpellId] = Spell::query()->orderBy('id')->limit(2)->pluck('id')->all();
+
+        try {
+            foreach ([
+                'last'   => ['to_build_number' => 13, 'spell_id' => $firstSpellId, 'value_index' => 0],
+                'fourth' => ['to_build_number' => 12, 'spell_id' => $lastSpellId, 'value_index' => 0],
+                'third'  => ['to_build_number' => 12, 'spell_id' => $firstSpellId, 'value_index' => 1],
+                'first'  => ['to_build_number' => 12, 'spell_id' => $firstSpellId, 'value_index' => 0],
+                'second' => ['to_build_number' => 12, 'spell_id' => $firstSpellId, 'value_index' => 0],
+            ] as $name => $attributes) {
+                $created->push(SpellTuningChange::factory()->create([...$attributes, 'to_build' => self::NEW_BUILD, 'new_text' => $name]));
+            }
+
+            // Act
+            $names = $this->repository->getAllForMappingExport()->where('to_build', self::NEW_BUILD)->pluck('new_text')->all();
+
+            // Assert
+            $this->assertSame(['first', 'second', 'third', 'fourth', 'last'], $names);
+        } finally {
+            $created->each(static fn(SpellTuningChange $change) => $change->delete());
+        }
+    }
 }

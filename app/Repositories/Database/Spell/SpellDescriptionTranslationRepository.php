@@ -6,6 +6,7 @@ use App\Models\Spell\SpellDescriptionTranslation;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Spell\SpellDescriptionTranslationRepositoryInterface;
 use App\Service\WagoTools\GameLocale;
+use Illuminate\Support\Collection;
 
 class SpellDescriptionTranslationRepository extends DatabaseRepository implements SpellDescriptionTranslationRepositoryInterface
 {
@@ -43,5 +44,13 @@ class SpellDescriptionTranslationRepository extends DatabaseRepository implement
         }
 
         return count($rows);
+    }
+
+    public function getForLocale(GameLocale $locale): Collection
+    {
+        return SpellDescriptionTranslation::query()
+            ->where('locale', $locale->value)
+            ->orderBy('spell_id')
+            ->get();
     }
 }

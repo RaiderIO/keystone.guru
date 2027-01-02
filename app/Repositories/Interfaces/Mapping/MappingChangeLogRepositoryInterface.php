@@ -19,4 +19,10 @@ use Illuminate\Support\Collection;
  */
 interface MappingChangeLogRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The change log with the given id and every later one.
+     *
+     * @return Collection<int, MappingChangeLog>
+     */
+    public function getFromId(int $id): Collection;
 }

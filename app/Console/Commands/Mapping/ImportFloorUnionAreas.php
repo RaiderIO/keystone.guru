@@ -6,8 +6,9 @@ use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
-use App\Models\Floor\FloorUnionArea;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Floor\FloorUnionAreaRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\Coordinates\CoordinatesService;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Illuminate\Console\Command;
@@ -61,9 +62,12 @@ class ImportFloorUnionAreas extends Command
      */
     protected $description = 'Replaces the FloorUnionAreas of the matched floors\' FloorUnions with outlines from a JSON file.';
 
-    public function handle(CoordinatesServiceInterface $coordinatesService): int
-    {
-        $mappingVersion = MappingVersion::query()->with('dungeon.floors')->find($this->argument('mappingVersion'));
+    public function handle(
+        CoordinatesServiceInterface       $coordinatesService,
+        MappingVersionRepositoryInterface $mappingVersionRepository,
+        FloorUnionAreaRepositoryInterface $floorUnionAreaRepository,
+    ): int {
+        $mappingVersion = $mappingVersionRepository->findWithRelations((int)$this->argument('mappingVersion'), ['dungeon.floors']);
         if ($mappingVersion === null) {
             $this->error(sprintf('Mapping version %s not found', $this->argument('mappingVersion')));
 
@@ -123,11 +127,11 @@ class ImportFloorUnionAreas extends Command
                 $floorData['polygons'],
             );
 
-            DB::transaction(static function () use ($mappingVersion, $floorUnion, $verticesPerPolygon) {
-                FloorUnionArea::query()->where('floor_union_id', $floorUnion->id)->delete();
+            DB::transaction(static function () use ($floorUnionAreaRepository, $mappingVersion, $floorUnion, $verticesPerPolygon) {
+                $floorUnionAreaRepository->deleteByFloorUnionId($floorUnion->id);
 
                 foreach ($verticesPerPolygon as $vertices) {
-                    FloorUnionArea::create([
+                    $floorUnionAreaRepository->create([
                         'mapping_version_id' => $mappingVersion->id,
                         'floor_id'           => $floorUnion->floor_id,
                         'floor_union_id'     => $floorUnion->id,

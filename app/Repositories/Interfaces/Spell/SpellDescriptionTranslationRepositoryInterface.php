@@ -30,4 +30,11 @@ interface SpellDescriptionTranslationRepositoryInterface extends BaseRepositoryI
      * @return int                                                                         the number of rows that were written
      */
     public function replaceForLocale(GameLocale $locale, array $spellIds, array $formatsAndValues): int;
+
+    /**
+     * Every description of one locale, ordered by spell id.
+     *
+     * @return Collection<int, SpellDescriptionTranslation>
+     */
+    public function getForLocale(GameLocale $locale): Collection;
 }

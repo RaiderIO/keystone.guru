@@ -12,4 +12,9 @@ class FloorUnionAreaRepository extends DatabaseRepository implements FloorUnionA
     {
         parent::__construct(FloorUnionArea::class);
     }
+
+    public function deleteByFloorUnionId(int $floorUnionId): int
+    {
+        return FloorUnionArea::query()->where('floor_union_id', $floorUnionId)->delete();
+    }
 }

@@ -285,6 +285,22 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     }
 
     /**
+     * @return Collection<int, Npc>
+     */
+    public function getAllForMappingExport(): Collection
+    {
+        // Note: the order of these relations determines the key order in npcs.json - keep it stable.
+        return Npc::query()->with([
+            'npcBolsteringWhitelists',
+            'npcHealths',
+            'npcEnemyForces',
+            'npcDungeons',
+        ])
+            ->get()
+            ->values();
+    }
+
+    /**
      * @return LengthAwarePaginator<int, Npc>
      */
     public function paginateWithSpells(?Dungeon $dungeon, int $perPage): LengthAwarePaginator

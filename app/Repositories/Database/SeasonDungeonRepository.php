@@ -17,4 +17,11 @@ class SeasonDungeonRepository extends DatabaseRepository implements SeasonDungeo
     {
         return SeasonDungeon::query()->distinct()->orderBy('dungeon_id')->pluck('dungeon_id');
     }
+
+    public function getAllOrderedById(): Collection
+    {
+        return SeasonDungeon::without(['season', 'dungeon'])
+            ->orderBy('id')
+            ->get();
+    }
 }
