@@ -305,6 +305,19 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     }
 
     /**
+     * @return Collection<int, Npc>
+     */
+    public function getForMdtMappingExport(int $dungeonId): Collection
+    {
+        return Npc::with(['npcEnemyForces', 'type', 'characteristics', 'spells', 'npcHealths'])
+            ->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
+            ->select('npcs.*')
+            ->where('npc_dungeons.dungeon_id', $dungeonId)
+            ->get()
+            ->keyBy('id');
+    }
+
+    /**
      * @param array<int, string> $relations
      */
     public function findWithRelations(int $npcId, array $relations): ?Npc

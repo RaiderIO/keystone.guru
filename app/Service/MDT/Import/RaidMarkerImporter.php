@@ -8,6 +8,7 @@ use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteEnemyRaidMarker;
 use App\Models\Enemy;
 use App\Models\RaidMarker;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteEnemyRaidMarkerRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Import\Traits\AppliesMdtCloneIndexHack;
@@ -20,8 +21,9 @@ class RaidMarkerImporter
     use AppliesMdtCloneIndexHack;
 
     public function __construct(
-        private readonly CacheServiceInterface       $cacheService,
-        private readonly CoordinatesServiceInterface $coordinatesService,
+        private readonly CacheServiceInterface                          $cacheService,
+        private readonly CoordinatesServiceInterface                    $coordinatesService,
+        private readonly DungeonRouteEnemyRaidMarkerRepositoryInterface $dungeonRouteEnemyRaidMarkerRepository,
     ) {
     }
 
@@ -166,7 +168,7 @@ class RaidMarkerImporter
             return;
         }
 
-        DungeonRouteEnemyRaidMarker::insert($raidMarkerAttributes->map(
+        $this->dungeonRouteEnemyRaidMarkerRepository->insert($raidMarkerAttributes->map(
             static fn(array $attributes) => $attributes + ['dungeon_route_id' => $dungeonRoute->id],
         )->all());
     }

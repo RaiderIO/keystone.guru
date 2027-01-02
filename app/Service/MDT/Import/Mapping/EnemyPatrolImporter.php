@@ -11,6 +11,9 @@ use App\Models\EnemyPatrol;
 use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Polyline;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Import\Traits\FindsSavedEnemyFromCloneEnemy;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
@@ -23,6 +26,9 @@ class EnemyPatrolImporter
 
     public function __construct(
         private readonly CoordinatesServiceInterface             $coordinatesService,
+        private readonly EnemyRepositoryInterface                $enemyRepository,
+        private readonly EnemyPatrolRepositoryInterface          $enemyPatrolRepository,
+        private readonly PolylineRepositoryInterface             $polylineRepository,
         private readonly MDTMappingImportServiceLoggingInterface $log,
     ) {
     }
@@ -125,7 +131,7 @@ class EnemyPatrolImporter
                     }
 
                     // Save polyline
-                    $polyLine = Polyline::create(array_merge($verticesAttributes, [
+                    $polyLine = $this->polylineRepository->create(array_merge($verticesAttributes, [
                         // Reset the ID (in case it was imported from an existing enemy patrol)
                         'id' => null,
                         // But make sure that the polyline is not attached to any model yet
@@ -134,7 +140,7 @@ class EnemyPatrolImporter
                     $this->log->importEnemyPatrolsSaveNewPolyline(polylineId: $polyLine->id);
 
                     // MDT Polyline
-                    $mdtPolyLine = Polyline::create([
+                    $mdtPolyLine = $this->polylineRepository->create([
                         'model_id'       => -1,
                         'model_class'    => MDTPatrol::class,
                         'color'          => '#003280',
@@ -147,7 +153,7 @@ class EnemyPatrolImporter
                     $this->log->importEnemyPatrolsSaveNewMdtPolyline(polylineId: $mdtPolyLine->id);
 
                     // Enemy patrols
-                    $enemyPatrol = EnemyPatrol::create([
+                    $enemyPatrol = $this->enemyPatrolRepository->create([
                         'mapping_version_id' => $newMappingVersion->id,
                         'floor_id'           => $savedEnemy->floor_id,
                         'polyline_id'        => $polyLine->id,
@@ -176,8 +182,7 @@ class EnemyPatrolImporter
 
                     // Couple enemy/enemies to enemy patrol
                     if ($savedEnemy->enemy_pack_id !== null) {
-                        $enemyUpdateResult = Enemy::where('enemy_pack_id', $savedEnemy->enemy_pack_id)
-                            ->update(['enemy_patrol_id' => $enemyPatrol->id]);
+                        $enemyUpdateResult = $this->enemyRepository->updateEnemyPatrolIdByEnemyPackId($savedEnemy->enemy_pack_id, $enemyPatrol->id);
                     } else {
                         $enemyUpdateResult = $savedEnemy->update(['enemy_patrol_id' => $enemyPatrol->id]);
                     }

@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Mapping;
 
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,6 +24,14 @@ interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, MappingVersion>
      */
     public function getAllOrderedByDungeonId(): Collection;
+
+    /**
+     * Chunks the mapping versions of which the MDT version they were imported from is unknown, passing each chunk to
+     * the given callback. The callback may fill in that version. Those without a creation date are left out.
+     *
+     * @param Closure(Collection<int, MappingVersion>): void $callback
+     */
+    public function chunkWithoutMdtAddonVersion(int $chunkSize, Closure $callback): void;
 
     /**
      * The newest mapping version of every game version the dungeon is mapped for.

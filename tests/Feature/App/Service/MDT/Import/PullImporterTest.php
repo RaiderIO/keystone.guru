@@ -11,6 +11,11 @@ use App\Models\Enemy;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneRepositoryInterface;
+use App\Repositories\Interfaces\KillZone\KillZoneSpellRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Import\PullImporter;
@@ -360,6 +365,11 @@ final class PullImporterTest extends PublicTestCase
         return new PullImporter(
             $cacheService,
             app(CoordinatesServiceInterface::class),
+            app(DungeonRouteRepositoryInterface::class),
+            app(KillZoneRepositoryInterface::class),
+            app(KillZoneEnemyRepositoryInterface::class),
+            app(KillZoneSpellRepositoryInterface::class),
+            app(NpcEnemyForcesRepositoryInterface::class),
             app(MDTImportStringServiceLoggingInterface::class),
         );
     }

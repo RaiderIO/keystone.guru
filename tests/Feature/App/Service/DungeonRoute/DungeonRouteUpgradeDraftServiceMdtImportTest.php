@@ -23,6 +23,10 @@ use App\Models\Team\TeamUserRole;
 use App\Models\TeamUser;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
+use App\Repositories\Interfaces\MapTextRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftService;
@@ -706,6 +710,10 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
                     app(CoordinatesServiceInterface::class),
                     app(FacadeFloorHint::class),
                     app(MapTextImporter::class),
+                    app(MapIconRepositoryInterface::class),
+                    app(MapTextRepositoryInterface::class),
+                    app(PolylineRepositoryInterface::class),
+                    app(SpellRepositoryInterface::class),
                     app(MDTImportStringServiceLoggingInterface::class),
                 ])
                 ->onlyMethods(['applyObjectsToDungeonRoute'])

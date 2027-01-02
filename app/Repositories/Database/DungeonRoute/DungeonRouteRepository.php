@@ -864,6 +864,11 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         ]);
     }
 
+    public function updateEnemyForces(DungeonRoute $dungeonRoute, int $enemyForces): void
+    {
+        DungeonRoute::query()->whereKey($dungeonRoute->id)->update(['enemy_forces' => $enemyForces]);
+    }
+
     public function handOverToUser(DungeonRoute $dungeonRoute): void
     {
         if (!$dungeonRoute->isManagedByAi()) {

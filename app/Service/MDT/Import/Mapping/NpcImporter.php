@@ -9,9 +9,10 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcClassification;
 use App\Models\Npc\NpcDungeon;
-use App\Models\Npc\NpcEnemyForces;
-use App\Models\Npc\NpcHealth;
 use App\Models\Npc\NpcType;
+use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
 use App\Service\MDT\Logging\MDTMappingImportServiceLoggingInterface;
 use Exception;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -19,6 +20,9 @@ use Illuminate\Database\UniqueConstraintViolationException;
 class NpcImporter
 {
     public function __construct(
+        private readonly NpcDungeonRepositoryInterface           $npcDungeonRepository,
+        private readonly NpcEnemyForcesRepositoryInterface       $npcEnemyForcesRepository,
+        private readonly NpcHealthRepositoryInterface            $npcHealthRepository,
         private readonly MDTMappingImportServiceLoggingInterface $log,
     ) {
     }
@@ -87,13 +91,7 @@ class NpcImporter
                 // Health comes from combat logs (combatlog:extractnpchealth, which fills placeholder rows) or
                 // by hand; a missing row gets the placeholder so the NPC has a row to fill.
                 if ($npc->npcHealths->firstWhere('game_version_id', $gameVersion->id) === null) {
-                    NpcHealth::query()->firstOrCreate([
-                        'npc_id'          => $npc->id,
-                        'game_version_id' => $gameVersion->id,
-                    ], [
-                        'health'     => NpcHealth::HEALTH_PLACEHOLDER,
-                        'percentage' => null,
-                    ]);
+                    $this->npcHealthRepository->firstOrCreatePlaceholder($npc->id, $gameVersion->id);
                 }
 
                 // Spells an MDT NPC lists are deliberately not imported: which spells an NPC casts
@@ -132,7 +130,7 @@ class NpcImporter
             }
 
             // Do not delete existing dungeons - we're only interested in new ones
-            NpcDungeon::insert($npcDungeonsAttributes);
+            $this->npcDungeonRepository->insert($npcDungeonsAttributes);
 
             $this->log->importNpcsDataFromMDTNpcsUpdate(
                 npcsUpdated: $npcsUpdated,
@@ -174,7 +172,7 @@ class NpcImporter
             try {
                 if ($mdtNpc->getCount() > 0) {
                     // Create new enemy forces for this NPC for this new mapping version
-                    NpcEnemyForces::create([
+                    $this->npcEnemyForcesRepository->create([
                         'mapping_version_id'   => $newMappingVersion->id,
                         'npc_id'               => $npc->id,
                         'enemy_forces'         => $mdtNpc->getCount(),

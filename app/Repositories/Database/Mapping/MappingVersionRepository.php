@@ -5,6 +5,7 @@ namespace App\Repositories\Database\Mapping;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Collection;
@@ -22,6 +23,17 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
     public function getAllOrderedByDungeonId(): Collection
     {
         return MappingVersion::orderBy('dungeon_id')->get();
+    }
+
+    /**
+     * @param Closure(Collection<int, MappingVersion>): void $callback
+     */
+    public function chunkWithoutMdtAddonVersion(int $chunkSize, Closure $callback): void
+    {
+        MappingVersion::query()
+            ->whereNull('mdt_addon_version')
+            ->whereNotNull('created_at')
+            ->chunkById($chunkSize, $callback);
     }
 
     /**

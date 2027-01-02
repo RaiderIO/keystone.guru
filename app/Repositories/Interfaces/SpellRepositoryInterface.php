@@ -169,6 +169,14 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     public function getSelectable(): Collection;
 
     /**
+     * The names of the spells a pull can have and of the given spells, ordered by id.
+     *
+     * @param  array<int, int>        $spellIds
+     * @return Collection<int, Spell> with only their id and name
+     */
+    public function getNamesOfSelectableOrInIds(array $spellIds): Collection;
+
+    /**
      * Those of the given ids that belong to a spell a pull can have.
      *
      * @param  array<int, int>      $spellIds

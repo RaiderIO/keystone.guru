@@ -8,6 +8,7 @@ use App\Models\DungeonKey;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteEnemyRaidMarkerRepositoryInterface;
 use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\Import\RaidMarkerImporter;
@@ -139,7 +140,11 @@ final class RaidMarkerImporterTest extends PublicTestCase
         $cacheService = $this->createStub(CacheServiceInterface::class);
         $cacheService->method('remember')->willReturn(collect($mdtEnemies));
 
-        return new RaidMarkerImporter($cacheService, app(CoordinatesServiceInterface::class));
+        return new RaidMarkerImporter(
+            $cacheService,
+            app(CoordinatesServiceInterface::class),
+            app(DungeonRouteEnemyRaidMarkerRepositoryInterface::class),
+        );
     }
 
     private function createMdtEnemy(int $mdtNpcIndex, int $npcId, int $cloneIndex): Enemy

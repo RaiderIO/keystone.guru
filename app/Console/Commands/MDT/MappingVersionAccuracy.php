@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands\MDT;
 
-use App\Models\Floor\Floor;
 use App\Models\Floor\FloorUnion;
-use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Floor\FloorRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\MDT\MDTMappingVersionServiceInterface;
 use Illuminate\Console\Command;
 
@@ -29,11 +29,13 @@ class MappingVersionAccuracy extends Command
      */
     public function handle(
         MDTMappingVersionServiceInterface $mdtMappingVersionService,
+        MappingVersionRepositoryInterface $mappingVersionRepository,
+        FloorRepositoryInterface          $floorRepository,
     ): void {
         $mappingVersionId = $this->argument('mappingVersionId');
         $jitter           = $this->option('jitter');
 
-        $mappingVersion = MappingVersion::firstWhere('id', $mappingVersionId);
+        $mappingVersion = $mappingVersionRepository->find((int)$mappingVersionId);
         if (!$mappingVersion) {
             $this->error('Mapping version not found');
 
@@ -41,7 +43,7 @@ class MappingVersionAccuracy extends Command
         }
 
         if ($jitter) {
-            $floor = Floor::findOrFail($jitter);
+            $floor = $floorRepository->findOrFail((int)$jitter);
             /** @var FloorUnion $floorUnion */
             $floorUnion = $mappingVersion->getFloorUnionsForFloor($floor)->first();
             $step       = 0.1;
@@ -65,7 +67,7 @@ class MappingVersionAccuracy extends Command
         } else {
             $accuracyByFloor = $mdtMappingVersionService->getMappingVersionAccuracy($mappingVersion);
             foreach ($accuracyByFloor ?? [] as $floorId => $accuracy) {
-                $floor = Floor::findOrFail($floorId);
+                $floor = $floorRepository->findOrFail($floorId);
 
                 $this->info(
                     sprintf(

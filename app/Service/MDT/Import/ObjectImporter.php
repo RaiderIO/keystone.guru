@@ -16,17 +16,19 @@ use App\Models\KillZone\KillZone;
 use App\Models\MapIcon;
 use App\Models\MapIconType;
 use App\Models\Mapping\MappingVersion;
-use App\Models\MapText;
 use App\Models\Path;
 use App\Models\Polyline;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\MapIconRepositoryInterface;
+use App\Repositories\Interfaces\MapTextRepositoryInterface;
+use App\Repositories\Interfaces\PolylineRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\MDT\FacadeFloorHint;
 use App\Service\MDT\Import\Traits\NormalizesMdtColor;
 use App\Service\MDT\Logging\MDTImportStringServiceLoggingInterface;
 use App\Service\MDT\Models\ImportStringObjects;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -48,6 +50,10 @@ class ObjectImporter
         private readonly CoordinatesServiceInterface            $coordinatesService,
         private readonly FacadeFloorHint                        $facadeFloorHint,
         private readonly MapTextImporter                        $mapTextImporter,
+        private readonly MapIconRepositoryInterface             $mapIconRepository,
+        private readonly MapTextRepositoryInterface             $mapTextRepository,
+        private readonly PolylineRepositoryInterface            $polylineRepository,
+        private readonly SpellRepositoryInterface               $spellRepository,
         private readonly MDTImportStringServiceLoggingInterface $log,
     ) {
     }
@@ -535,11 +541,7 @@ class ObjectImporter
     {
         $result = self::SPELL_IDS_BY_ALIAS;
 
-        $spells = Spell::query()
-            ->where('selectable', true)
-            ->orWhereIn('id', KnownSpell::BLOODLUSTY_SPELLS)
-            ->orderBy('id')
-            ->get(['id', 'name'])
+        $spells = $this->spellRepository->getNamesOfSelectableOrInIds(KnownSpell::BLOODLUSTY_SPELLS)
             // Bloodlust effects claim a name shared with any other spell
             ->sortBy(static fn(Spell $spell): int => in_array($spell->id, KnownSpell::BLOODLUSTY_SPELLS, true) ? 0 : 1);
 
@@ -620,23 +622,18 @@ class ObjectImporter
             }
         }
 
-        Polyline::insert($polyLinesAttributes);
-
-        // 4. Query back the inserted polylines and link them to their owners
-        $polyLines = Polyline::where(static function (Builder $builder) use ($dungeonRoute, $typedObjects) {
-            foreach ($typedObjects as $type) {
-                $builder->orWhere(static function (Builder $builder) use ($dungeonRoute, $type) {
-                    $builder->whereIn('model_id', $dungeonRoute->getRelation($type['relation'])->pluck('id'))
-                        ->where('model_class', $type['model']);
-                });
-            }
-        })->orderBy('id')
-            ->get('id');
+        // 4. Insert the polylines and link them to their owners
+        $polylineIds = $this->polylineRepository->insertAndGetIds(
+            $polyLinesAttributes,
+            $typedObjects->mapWithKeys(static fn(array $type): array => [
+                $type['model'] => $dungeonRoute->getRelation($type['relation'])->pluck('id'),
+            ])->all(),
+        );
 
         $polyLineIndex = 0;
         foreach ($typedObjects as $type) {
             foreach ($dungeonRoute->getRelation($type['relation']) as $model) {
-                $model->update(['polyline_id' => $polyLines->get($polyLineIndex)?->id]);
+                $model->update(['polyline_id' => $polylineIds->get($polyLineIndex)]);
                 $polyLineIndex++;
             }
         }
@@ -649,9 +646,9 @@ class ObjectImporter
             ]);
         }
 
-        MapIcon::insert($mapIconsAttributes);
+        $this->mapIconRepository->insert($mapIconsAttributes);
 
-        MapText::insert($importStringObjects->getMapTexts()->map(static fn(array $mapText): array => array_merge($mapText, [
+        $this->mapTextRepository->insert($importStringObjects->getMapTexts()->map(static fn(array $mapText): array => array_merge($mapText, [
             'dungeon_route_id' => $dungeonRoute->id,
             'created_at'       => $now,
             'updated_at'       => $now,

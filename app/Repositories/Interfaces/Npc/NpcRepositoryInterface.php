@@ -116,6 +116,13 @@ interface NpcRepositoryInterface extends BaseRepositoryInterface
     public function getWithoutDisplayId(): Collection;
 
     /**
+     * The NPCs of the dungeon, keyed by id, with the relations the MDT mapping export writes out.
+     *
+     * @return Collection<int, Npc>
+     */
+    public function getForMdtMappingExport(int $dungeonId): Collection;
+
+    /**
      * @param array<int, string> $relations
      */
     public function findWithRelations(int $npcId, array $relations): ?Npc;

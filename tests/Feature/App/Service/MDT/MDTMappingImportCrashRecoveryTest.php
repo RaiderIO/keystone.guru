@@ -6,8 +6,6 @@ use App\Models\Dungeon;
 use App\Models\EnemyPack;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
-use App\Service\Cache\CacheServiceInterface;
-use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Mapping\MappingService;
 use App\Service\Mapping\MappingServiceInterface;
 use App\Service\MDT\Exceptions\MDTMappingImportPartialFailureException;
@@ -18,6 +16,8 @@ use App\Service\MDT\MDTMappingImportServiceInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
+use ReflectionMethod;
+use ReflectionNamedType;
 use RuntimeException;
 use Tests\TestCases\PublicTestCase;
 
@@ -140,12 +140,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $expectedHash = $this->app->make(MDTMappingImportServiceInterface::class)->getMDTMappingHash($dungeon);
 
         $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
-            ->setConstructorArgs([
-                $this->app->make(CacheServiceInterface::class),
-                $this->app->make(CoordinatesServiceInterface::class),
-                $this->app->make(MDTAddonVersionServiceInterface::class),
-                $this->app->make(MDTMappingImportServiceLoggingInterface::class),
-            ])
+            ->setConstructorArgs($this->makeMappingImportServiceConstructorArgs())
             ->onlyMethods(['importNpcsDataFromMDT'])
             ->getStub();
 
@@ -186,12 +181,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         $mappingService = $this->app->make(MappingServiceInterface::class);
 
         $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
-            ->setConstructorArgs([
-                $this->app->make(CacheServiceInterface::class),
-                $this->app->make(CoordinatesServiceInterface::class),
-                $this->app->make(MDTAddonVersionServiceInterface::class),
-                $this->app->make(MDTMappingImportServiceLoggingInterface::class),
-            ])
+            ->setConstructorArgs($this->makeMappingImportServiceConstructorArgs())
             ->onlyMethods(['importNpcsDataFromMDT'])
             ->getStub();
 
@@ -263,12 +253,7 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
         });
 
         $mappingImportService = $this->getStubBuilderPublic(MDTMappingImportService::class)
-            ->setConstructorArgs([
-                $this->app->make(CacheServiceInterface::class),
-                $this->app->make(CoordinatesServiceInterface::class),
-                $this->app->make(MDTAddonVersionServiceInterface::class),
-                $mockLog,
-            ])
+            ->setConstructorArgs($this->makeMappingImportServiceConstructorArgs($mockLog))
             ->onlyMethods(['importNpcsDataFromMDT'])
             ->getStub();
 
@@ -319,6 +304,24 @@ final class MDTMappingImportCrashRecoveryTest extends PublicTestCase
 
             $dungeon->update(['mdt_id' => $originalDungeonMdtId]);
         }
+    }
+
+    /**
+     * @return list<object> resolved from the container, with $log in place of the logging class when it is given
+     */
+    private function makeMappingImportServiceConstructorArgs(?MDTMappingImportServiceLoggingInterface $log = null): array
+    {
+        $constructorArgs = [];
+        foreach (new ReflectionMethod(MDTMappingImportService::class, '__construct')->getParameters() as $parameter) {
+            $type = $parameter->getType();
+            $this->assertInstanceOf(ReflectionNamedType::class, $type);
+
+            $constructorArgs[] = $log !== null && $type->getName() === MDTMappingImportServiceLoggingInterface::class ?
+                $log :
+                $this->app->make($type->getName());
+        }
+
+        return $constructorArgs;
     }
 
     /**

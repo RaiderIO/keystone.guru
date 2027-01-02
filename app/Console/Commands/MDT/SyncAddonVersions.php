@@ -3,11 +3,13 @@
 namespace App\Console\Commands\MDT;
 
 use App\Models\Mapping\MappingVersion;
-use App\Models\MDTAddonVersion;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use App\Repositories\Interfaces\MDTAddonVersionRepositoryInterface;
 use App\Service\MDT\MDTAddonVersionService;
 use App\Service\MDT\MDTAddonVersionServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 
@@ -21,13 +23,16 @@ class SyncAddonVersions extends Command
 
     private const RELATIVE_DATA_PATH = 'data/mdt/addon_versions.json';
 
-    public function handle(MDTAddonVersionServiceInterface $mdtAddonVersionService): int
-    {
+    public function handle(
+        MDTAddonVersionServiceInterface    $mdtAddonVersionService,
+        MDTAddonVersionRepositoryInterface $mdtAddonVersionRepository,
+        MappingVersionRepositoryInterface  $mappingVersionRepository,
+    ): int {
         if ($this->option('refresh')) {
-            $this->refreshMap();
+            $this->refreshMap($mdtAddonVersionRepository);
         }
 
-        $this->backfillMappingVersions($mdtAddonVersionService);
+        $this->backfillMappingVersions($mdtAddonVersionService, $mappingVersionRepository);
 
         return self::SUCCESS;
     }
@@ -38,7 +43,7 @@ class SyncAddonVersions extends Command
      * is the release tag with every non-digit stripped (mirrors MDT's own encoding); when two tags collapse
      * to the same integer (a release and its own alpha/beta), the earliest date wins.
      */
-    private function refreshMap(): void
+    private function refreshMap(MDTAddonVersionRepositoryInterface $mdtAddonVersionRepository): void
     {
         $this->info('Refreshing addon version map from GitHub...');
 
@@ -103,7 +108,7 @@ class SyncAddonVersions extends Command
         }
 
         if ($rows !== []) {
-            MDTAddonVersion::upsert($rows, ['addon_version'], ['released_at']);
+            $mdtAddonVersionRepository->upsertReleaseDates($rows);
             $this->info(sprintf('Upserted %d addon versions into the database.', count($rows)));
         }
     }
@@ -112,29 +117,29 @@ class SyncAddonVersions extends Command
      * Populate mdt_addon_version on mapping versions that predate the column, inferring the imported-from
      * MDT version from the release that was live when the mapping version was created.
      */
-    private function backfillMappingVersions(MDTAddonVersionServiceInterface $mdtAddonVersionService): void
-    {
+    private function backfillMappingVersions(
+        MDTAddonVersionServiceInterface   $mdtAddonVersionService,
+        MappingVersionRepositoryInterface $mappingVersionRepository,
+    ): void {
         $updated = 0;
         $skipped = 0;
 
-        MappingVersion::query()
-            ->whereNull('mdt_addon_version')
-            ->whereNotNull('created_at')
-            ->chunkById(500, function ($mappingVersions) use ($mdtAddonVersionService, &$updated, &$skipped): void {
-                foreach ($mappingVersions as $mappingVersion) {
-                    $addonVersion = $mdtAddonVersionService->getAddonVersionForDate($mappingVersion->created_at);
+        $mappingVersionRepository->chunkWithoutMdtAddonVersion(500, static function (Collection $mappingVersions) use ($mdtAddonVersionService, &$updated, &$skipped): void {
+            /** @var Collection<int, MappingVersion> $mappingVersions */
+            foreach ($mappingVersions as $mappingVersion) {
+                $addonVersion = $mdtAddonVersionService->getAddonVersionForDate($mappingVersion->created_at);
 
-                    if ($addonVersion === null) {
-                        // Older than every known MDT release; leave NULL (selection falls back to created_at).
-                        $skipped++;
+                if ($addonVersion === null) {
+                    // Older than every known MDT release; leave NULL (selection falls back to created_at).
+                    $skipped++;
 
-                        continue;
-                    }
-
-                    $mappingVersion->update(['mdt_addon_version' => $addonVersion]);
-                    $updated++;
+                    continue;
                 }
-            });
+
+                $mappingVersion->update(['mdt_addon_version' => $addonVersion]);
+                $updated++;
+            }
+        });
 
         $this->info(sprintf('Backfilled %d mapping versions (%d left NULL, predating known releases).', $updated, $skipped));
     }

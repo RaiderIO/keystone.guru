@@ -28,6 +28,14 @@ interface NpcDungeonRepositoryInterface extends BaseRepositoryInterface
     public function getNpcIdsByDungeon(Dungeon $dungeon): Collection;
 
     /**
+     * The other dungeon that has most of the given NPCs. The result carries only `dungeon_id` and, as `npc_count`, how
+     * many of the NPCs occur in it.
+     *
+     * @param array<int, int> $npcIds
+     */
+    public function findOtherDungeonWithMostNpcs(Dungeon $dungeon, array $npcIds): ?NpcDungeon;
+
+    /**
      * Link an NPC to a dungeon, unless the link exists already.
      */
     public function firstOrCreateLink(int $npcId, int $dungeonId): NpcDungeon;

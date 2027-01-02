@@ -31,6 +31,30 @@ final class MDTAddonVersionRepositoryTest extends PublicTestCase
     }
 
     #[Test]
+    public function upsertReleaseDates_givenKnownAndNewAddonVersion_overwritesTheOneAndAddsTheOther(): void
+    {
+        // Arrange
+        $knownAddonVersion = 2_000_000_001;
+        $newAddonVersion   = 2_000_000_002;
+
+        try {
+            MDTAddonVersion::query()->insert(['addon_version' => $knownAddonVersion, 'released_at' => '2001-01-01 00:00:00']);
+
+            // Act
+            $this->repository->upsertReleaseDates([
+                ['addon_version' => $knownAddonVersion, 'released_at' => '2002-02-02 00:00:00'],
+                ['addon_version' => $newAddonVersion, 'released_at' => '2003-03-03 00:00:00'],
+            ]);
+
+            // Assert
+            $this->assertSame('2002-02-02', $this->repository->findReleaseDate($knownAddonVersion)?->toDateString());
+            $this->assertSame('2003-03-03', $this->repository->findReleaseDate($newAddonVersion)?->toDateString());
+        } finally {
+            MDTAddonVersion::query()->whereKey([$knownAddonVersion, $newAddonVersion])->delete();
+        }
+    }
+
+    #[Test]
     public function findReleaseDate_givenKnownAddonVersion_returnsReleaseDate(): void
     {
         // Act
