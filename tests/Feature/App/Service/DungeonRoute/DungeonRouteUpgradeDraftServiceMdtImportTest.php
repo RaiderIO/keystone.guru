@@ -24,6 +24,7 @@ use App\Models\TeamUser;
 use App\Models\User;
 use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\DungeonRoute\DungeonRouteSaveServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteServiceInterface;
 use App\Service\DungeonRoute\DungeonRouteUpgradeDraftService;
 use App\Service\DungeonRoute\Exceptions\PendingUpgradeDraftException;
@@ -984,6 +985,7 @@ final class DungeonRouteUpgradeDraftServiceMdtImportTest extends MDTImportString
     ): DungeonRouteUpgradeDraftService {
         return new DungeonRouteUpgradeDraftService(
             $dungeonRouteService ?? app(DungeonRouteServiceInterface::class),
+            app(DungeonRouteSaveServiceInterface::class),
             $this->createStubPublic(ThumbnailServiceInterface::class),
             $this->createStubPublic(DungeonRouteUpgradeDraftServiceLoggingInterface::class),
             $mdtImportStringService ?? app(MDTImportStringServiceInterface::class),

@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Controller\DungeonRoute;
 
+use App\Models\AffixGroup\AffixGroup;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
 use App\Models\PublishedState;
 use App\Models\User;
+use App\Service\Season\SeasonAffixGroupServiceInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Traits\ProvidesDungeon;
@@ -195,6 +198,51 @@ final class DungeonRouteControllerEmbedTest extends PublicTestCase
             $route->delete();
             $owner->delete();
         }
+    }
+
+    #[Test]
+    #[DataProvider('embed_givenWhatTheHeaderShows_passesTheAffixGroupOnlyWhenItIsShown_DataProvider')]
+    public function embed_givenWhatTheHeaderShows_passesTheAffixGroupOnlyWhenItIsShown(string $style, string $query, bool $isShown): void
+    {
+        // Arrange
+        $owner      = User::factory()->create();
+        $route      = $this->createRoute($owner);
+        $affixGroup = AffixGroup::query()->firstOrFail();
+
+        $seasonAffixGroupService = $this->createStubPublic(SeasonAffixGroupServiceInterface::class);
+        $seasonAffixGroupService->method('getMostRelevantAffixGroup')->willReturn($affixGroup);
+        $this->app->instance(SeasonAffixGroupServiceInterface::class, $seasonAffixGroupService);
+
+        try {
+            // Act
+            $response = $this->get(sprintf('%s?style=%s%s', route('dungeonroute.embed', [
+                'dungeon'      => $route->dungeon,
+                'dungeonroute' => $route,
+                'title'        => $route->getTitleSlug(),
+            ]), $style, $query));
+
+            // Assert
+            $response->assertOk();
+            $response->assertViewHas('mostRelevantAffixGroup', static fn(?AffixGroup $viewAffixGroup): bool => $viewAffixGroup?->id === ($isShown ? $affixGroup->id : null));
+            $this->assertSame($isShown, str_contains((string)$response->getContent(), sprintf('m-auto affix_group_%d"', $affixGroup->id)));
+        } finally {
+            $route->delete();
+            $owner->delete();
+        }
+    }
+
+    /**
+     * @return array<string, array{string, string, bool}>
+     */
+    public static function embed_givenWhatTheHeaderShows_passesTheAffixGroupOnlyWhenItIsShown_DataProvider(): array
+    {
+        return [
+            'regular'                 => ['regular', '', true],
+            'compact'                 => ['compact', '', true],
+            'regular without affixes' => ['regular', '&showAffixes=0', false],
+            'compact without affixes' => ['compact', '&showAffixes=0', false],
+            'without a header'        => ['regular', '&showHeader=0', false],
+        ];
     }
 
     private function createRoute(User $owner): DungeonRoute

@@ -57,8 +57,6 @@ use App\Service\Cache\CacheServiceInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\Expansion\ExpansionServiceInterface;
 use App\Service\Season\SeasonAffixGroupServiceInterface;
-use App\Service\Season\SeasonService;
-use App\Service\Season\SeasonServiceInterface;
 use Database\Factories\DungeonRoute\DungeonRouteFactory;
 use Eloquent;
 use Exception;
@@ -73,7 +71,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Override;
@@ -1440,85 +1437,11 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         return $this->ai_provider !== null;
     }
 
-    /**
-     * Clone relations of this dungeon route into another dungeon route.
-     *
-     * @param DungeonRoute $dungeonRoute The RECEIVER of the target $relations
-     * @param array        $relations    The relations that you want to clone.
-     */
-    /**
-     * @param array<int, mixed> $relations Collection of relations
-     */
-    public function cloneRelationsInto(DungeonRoute $dungeonRoute, array $relations): void
-    {
-        // Link all relations to their new dungeon route
-        foreach ($relations as $relation) {
-            foreach ($relation as $model) {
-                // We have to load the enemies before we re-assign the ID - this is no longer done lazily for us
-                if ($model instanceof KillZone) {
-                    $model->load([
-                        'killZoneEnemies',
-                        'killZoneSpells',
-                    ]);
-                }
-
-                $model->setAttribute($model->getKeyName(), 0);
-                $model->exists = false;
-                $model->setAttribute('dungeon_route_id', $dungeonRoute->id);
-                $model->save();
-
-                if ($model instanceof MapIcon || $model instanceof Path) {
-                    foreach ($model->linkedAwakenedObelisks as $linkedAwakenedObelisk) {
-                        $linkedAwakenedObelisk->id                   = 0;
-                        $linkedAwakenedObelisk->exists               = false;
-                        $linkedAwakenedObelisk->source_map_object_id = $model->id;
-                        $linkedAwakenedObelisk->save();
-                    }
-                }
-
-                // KillZone, save the enemies that were attached to them
-                if ($model instanceof KillZone) {
-                    foreach ($model->killZoneEnemies as $killZoneEnemy) {
-                        $killZoneEnemy->id           = 0;
-                        $killZoneEnemy->exists       = false;
-                        $killZoneEnemy->kill_zone_id = $model->id;
-                        $killZoneEnemy->save();
-                    }
-
-                    foreach ($model->killZoneSpells as $killZoneSpell) {
-                        $killZoneSpell->id           = 0;
-                        $killZoneSpell->exists       = false;
-                        $killZoneSpell->kill_zone_id = $model->id;
-                        $killZoneSpell->save();
-                    }
-                } // MapIcon, save the map icons WITHOUT A TEAM, otherwise you duplicate icons in other people's teams
-                elseif ($model instanceof MapIcon) {
-                    $model->update(['team_id' => null]);
-                } // Make sure all polylines are copied over
-                elseif (isset($model->polyline_id)) {
-                    // It's not technically a brushline, but all other polyline using structs have the same auto complete
-                    // Save a new polyline
-                    /** @var Brushline $model */
-                    $polyline = $model->polyline;
-                    if ($polyline !== null) {
-                        $polyline->id       = 0;
-                        $polyline->exists   = false;
-                        $polyline->model_id = $model->id;
-                        $polyline->save();
-
-                        // Write the polyline back to the model
-                        $model->polyline_id = $polyline->id;
-                        $model->save();
-                    }
-                }
-            }
-        }
-    }
-
     public function migrateToSeasonalType(
-        ExpansionServiceInterface $expansionService,
-        GameServerRegion          $gameServerRegion,
-        string                    $seasonalType,
+        ExpansionServiceInterface        $expansionService,
+        SeasonAffixGroupServiceInterface $seasonAffixGroupService,
+        GameServerRegion                 $gameServerRegion,
+        string                           $seasonalType,
     ): bool {
         // Remove all seasonal type enemies that were assigned to pulls before
         foreach ($this->killZones as $killZone) {
@@ -1551,7 +1474,7 @@ class DungeonRoute extends Model implements TracksPageViewInterface
 
             if ($seasonOfSeasonalType !== null) {
                 try {
-                    $currentAffixGroup = resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroupInRegion($seasonOfSeasonalType, $gameServerRegion);
+                    $currentAffixGroup = $seasonAffixGroupService->getCurrentAffixGroupInRegion($seasonOfSeasonalType, $gameServerRegion);
                 } catch (Exception) {
                     // It's okay - we can recover in the next IF
                     logger()->error('Unable to find current affixgroup for seasonal type', [
@@ -1814,39 +1737,6 @@ class DungeonRoute extends Model implements TracksPageViewInterface
         }
 
         return $foundSeasonalAffix;
-    }
-
-    /**
-     * Returns a single affix group from the list of affix groups attached to this dungeon route and returns the most relevant
-     * one based on what the current affix is in the given region. By default, will return
-     * the first affix group.
-     *
-     * @throws Exception
-     */
-    public function getMostRelevantAffixGroup(GameServerRegion $region): ?AffixGroup
-    {
-        /** @var AffixGroup|null $result */
-        $result = null;
-
-        if ($this->dungeon->hasMappingVersionWithSeasons() && $this->affixes->isNotEmpty()) {
-            $result = $this->affixes->first();
-
-            /** @var SeasonService $seasonService */
-            $seasonService     = App::make(SeasonServiceInterface::class);
-            $currentSeason     = $seasonService->getCurrentSeason($region);
-            $currentAffixGroup = $currentSeason !== null ? resolve(SeasonAffixGroupServiceInterface::class)->getCurrentAffixGroup($currentSeason, $region) : null;
-
-            if ($currentAffixGroup !== null) {
-                foreach ($this->affixes as $affixGroup) {
-                    if ($affixGroup->id === $currentAffixGroup->id) {
-                        $result = $affixGroup;
-                        break;
-                    }
-                }
-            }
-        }
-
-        return $result;
     }
 
     /**

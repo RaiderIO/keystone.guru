@@ -4,6 +4,7 @@ namespace App\Service\Season;
 
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
@@ -174,6 +175,30 @@ class SeasonAffixGroupService implements SeasonAffixGroupServiceInterface
 
             throw $exception;
         }
+    }
+
+    public function getMostRelevantAffixGroup(DungeonRoute $dungeonRoute, GameServerRegion $region): ?AffixGroup
+    {
+        /** @var AffixGroup|null $result */
+        $result = null;
+
+        if ($dungeonRoute->dungeon->hasMappingVersionWithSeasons() && $dungeonRoute->affixes->isNotEmpty()) {
+            $result = $dungeonRoute->affixes->first();
+
+            $currentSeason     = $this->seasonService->getCurrentSeason($region);
+            $currentAffixGroup = $currentSeason !== null ? $this->getCurrentAffixGroup($currentSeason, $region) : null;
+
+            if ($currentAffixGroup !== null) {
+                foreach ($dungeonRoute->affixes as $affixGroup) {
+                    if ($affixGroup->id === $currentAffixGroup->id) {
+                        $result = $affixGroup;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return $result;
     }
 
     public function getDefaultAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup

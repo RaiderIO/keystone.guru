@@ -3,6 +3,7 @@
 namespace App\Service\Season;
 
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
@@ -54,6 +55,11 @@ class SeasonAffixGroupServiceStub implements SeasonAffixGroupServiceInterface
     }
 
     public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup
+    {
+        return null;
+    }
+
+    public function getMostRelevantAffixGroup(DungeonRoute $dungeonRoute, GameServerRegion $region): ?AffixGroup
     {
         return null;
     }

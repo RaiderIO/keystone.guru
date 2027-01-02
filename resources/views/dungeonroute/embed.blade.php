@@ -1,6 +1,7 @@
 <?php
 
 use App\Service\View\RequestViewContextInterface;
+use App\Models\AffixGroup\AffixGroup;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -12,6 +13,7 @@ use App\Models\Mapping\MapFacadeStyle;
  * @var Floor                $floor
  * @var array<string, mixed> $embedOptions
  * @var array<string, mixed> $parameters
+ * @var AffixGroup|null      $mostRelevantAffixGroup
  */
 
 $affixes         = $dungeonroute->affixes->pluck('text', 'id');
@@ -63,6 +65,7 @@ if ($dungeon->getActiveFloorsForMapFacade($dungeonroute->getMappingVersionOrFail
             'dungeon' => $dungeon,
             'floor' => $floor,
             'embedOptions' => $embedOptions,
+            'mostRelevantAffixGroup' => $mostRelevantAffixGroup,
         ])
     @endif
 

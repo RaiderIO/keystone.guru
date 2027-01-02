@@ -4,6 +4,7 @@ namespace App\Service\Season;
 
 use App\Models\Affix;
 use App\Models\AffixGroup\AffixGroup;
+use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Expansion;
 use App\Models\GameServerRegion;
 use App\Models\Season;
@@ -48,6 +49,14 @@ interface SeasonAffixGroupServiceInterface
      * @throws Exception
      */
     public function getCurrentAffixGroup(Season $season, GameServerRegion $region): ?AffixGroup;
+
+    /**
+     * The affix group of the route that is active in the region this week, else the first one it has. Null when the
+     * route has none, or its dungeon is not in any season.
+     *
+     * @throws Exception
+     */
+    public function getMostRelevantAffixGroup(DungeonRoute $dungeonRoute, GameServerRegion $region): ?AffixGroup;
 
     /**
      * The affix group a route of the season gets when nobody picked one: this week's, else the first one a route may
