@@ -3,7 +3,7 @@
 namespace App\Console\Commands\Wowhead;
 
 use App\Models\Dungeon;
-use App\Models\Npc\NpcHealth;
+use App\Repositories\Interfaces\Npc\NpcHealthRepositoryInterface;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Exception;
 use Illuminate\Console\Command;
@@ -30,8 +30,10 @@ class FetchHealth extends Command
      *
      * @throws Exception
      */
-    public function handle(WowheadServiceInterface $wowheadService): void
-    {
+    public function handle(
+        WowheadServiceInterface      $wowheadService,
+        NpcHealthRepositoryInterface $npcHealthRepository,
+    ): void {
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::firstWhere('key', $this->argument('dungeon'));
 
@@ -57,7 +59,7 @@ class FetchHealth extends Command
                 if (empty($health)) {
                     $this->warn('- Unable to find health for npc!');
                 } else {
-                    NpcHealth::insert([
+                    $npcHealthRepository->insert([
                         'npc_id'          => $npc->id,
                         'game_version_id' => $gameVersion->id,
                         'health'          => $health,

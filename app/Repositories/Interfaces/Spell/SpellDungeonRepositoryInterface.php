@@ -19,6 +19,8 @@ use Illuminate\Support\Collection;
  */
 interface SpellDungeonRepositoryInterface extends BaseRepositoryInterface
 {
+    public function firstOrCreateLink(int $spellId, int $dungeonId): SpellDungeon;
+
     /**
      * Deletes every row of the given spells, whatever the dungeon.
      *

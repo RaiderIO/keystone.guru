@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Wowhead;
 
-use App\Models\Spell\Spell;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Spell\SpellServiceInterface;
 use Exception;
 use Illuminate\Console\Command;
@@ -30,7 +30,8 @@ class FetchMissingSpells extends Command
      * @throws Exception
      */
     public function handle(
-        SpellServiceInterface $spellService,
+        SpellServiceInterface    $spellService,
+        SpellRepositoryInterface $spellRepository,
     ): int {
         $missingSpellIds = $spellService->getMissingSpellIds();
 
@@ -38,7 +39,7 @@ class FetchMissingSpells extends Command
 
         $result = 0;
         foreach ($missingSpellIds as $spellId) {
-            Spell::create(['id' => $spellId]);
+            $spellRepository->create(['id' => $spellId]);
 
             // $this->call will return 0 if the command was successful, 1 if it failed
             $result = ($result || $this->call('wowhead:fetchspelldata', ['--spellId' => $spellId])) ? 1 : 0;

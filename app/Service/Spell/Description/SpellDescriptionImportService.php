@@ -3,9 +3,10 @@
 namespace App\Service\Spell\Description;
 
 use App\Models\Spell\Spell;
-use App\Models\Spell\SpellEffect;
 use App\Repositories\Interfaces\Spell\SpellDescriptionImportStateRepositoryInterface;
 use App\Repositories\Interfaces\Spell\SpellDescriptionTranslationRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellEffectRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Spell\Description\Dtos\SpellDescriptionImportResult;
 use App\Service\Spell\Description\Dtos\SpellDescriptionTemplates;
 use App\Service\Spell\Description\Dtos\SpellDescriptionValue;
@@ -16,8 +17,8 @@ use App\Service\WagoTools\Exceptions\WagoToolsDownloadException;
 use App\Service\WagoTools\GameLocale;
 use App\Service\WagoTools\WagoToolsServiceInterface;
 use Closure;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -50,6 +51,8 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
     public function __construct(
         private readonly WagoToolsServiceInterface                      $wagoToolsService,
         private readonly SpellDescriptionParserInterface                $spellDescriptionParser,
+        private readonly SpellRepositoryInterface                       $spellRepository,
+        private readonly SpellEffectRepositoryInterface                 $spellEffectRepository,
         private readonly SpellDescriptionImportStateRepositoryInterface $spellDescriptionImportStateRepository,
         private readonly SpellDescriptionTranslationRepositoryInterface $spellDescriptionTranslationRepository,
         private readonly SpellDescriptionImportServiceLoggingInterface  $log,
@@ -75,11 +78,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
 
             // A build belongs to one game client, so only the spells of that client's game version are
             // its business - a retail build knows nothing about the spells of the classic ones.
-            /** @var Collection<int, Spell> $spells */
-            $spells = Spell::query()
-                ->select(['id', 'description_template', 'description_format', 'description_values', 'damage_multiplier', 'healing_multiplier'])
-                ->where('game_version_id', $gameVersionId)
-                ->get();
+            $spells = $this->spellRepository->getForDescriptionImport($gameVersionId);
             $ourIds = array_fill_keys($spells->pluck('id')->all(), true);
 
             $templates = $this->readDescriptionTemplates($build, $ourIds);
@@ -210,18 +209,10 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
 
         $ids = array_keys($pvpTalentSpellIds);
 
-        $flaggedCount = Spell::query()
-            ->where('game_version_id', $gameVersionId)
-            ->whereIn('id', $ids)
-            ->where('is_pvp_talent', false)
-            ->update(['is_pvp_talent' => true]);
+        $flaggedCount = $this->spellRepository->flagPvpTalents($gameVersionId, $ids);
 
         // A talent this build turned into a normal spell has to lose the flag again
-        $unflaggedCount = Spell::query()
-            ->where('game_version_id', $gameVersionId)
-            ->whereNotIn('id', $ids)
-            ->where('is_pvp_talent', true)
-            ->update(['is_pvp_talent' => false]);
+        $unflaggedCount = $this->spellRepository->unflagPvpTalentsExcept($gameVersionId, $ids);
 
         $this->log->persistPvpTalentFlagsDone(build: $build, pvpTalentSpellCount: count($ids), flaggedCount: $flaggedCount, unflaggedCount: $unflaggedCount);
     }
@@ -244,16 +235,13 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
         }
 
         foreach (array_chunk($rows, self::PERSIST_CHUNK_SIZE) as $chunk) {
-            SpellEffect::query()->upsert($chunk, ['spell_id', 'effect_index']);
+            $this->spellEffectRepository->upsertBySpellIdAndEffectIndex($chunk);
         }
 
         // An upsert never deletes, so an effect a patch took away would otherwise linger forever - and
         // ride into every environment through the seeder (#3972 review)
         foreach ($effects as $spellId => $spellEffects) {
-            SpellEffect::query()
-                ->where('spell_id', $spellId)
-                ->whereNotIn('effect_index', array_keys($spellEffects))
-                ->delete();
+            $this->spellEffectRepository->deleteBySpellIdExceptEffectIndexes($spellId, array_keys($spellEffects));
         }
     }
 
@@ -304,13 +292,7 @@ class SpellDescriptionImportService implements SpellDescriptionImportServiceInte
             if ($template !== $spell->description_template
                 || $format !== $spell->description_format
                 || $values !== $storedValues) {
-                Spell::query()
-                    ->whereKey($spell->id)
-                    ->update([
-                        'description_template' => $template,
-                        'description_format'   => $format,
-                        'description_values'   => $values === null ? null : json_encode($values),
-                    ]);
+                $this->spellRepository->updateDescription($spell->id, $template, $format, $values);
 
                 $updatedCount++;
             }

@@ -9,6 +9,7 @@ use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -24,6 +25,33 @@ class NpcRepository extends DatabaseRepository implements NpcRepositoryInterface
     public function getNamesById(Collection $npcIds): Collection
     {
         return Npc::query()->whereKey($npcIds)->pluck('name', 'id');
+    }
+
+    public function getWithEnglishNameByDungeonId(int $dungeonId): Collection
+    {
+        return Npc::selectRaw('npcs.id, npc_name_translations.translation as name')
+            ->leftJoin('translations as npc_name_translations', function (JoinClause $clause) {
+                $clause->on('npc_name_translations.key', '=', 'npcs.name')
+                    ->where('npc_name_translations.locale', '=', 'en_US');
+            })
+            ->join('npc_dungeons', 'npc_dungeons.npc_id', '=', 'npcs.id')
+            ->where('npc_dungeons.dungeon_id', $dungeonId)
+            ->get([
+                'name',
+                'id',
+            ]);
+    }
+
+    public function chunkAll(int $chunkSize, Closure $callback): void
+    {
+        Npc::chunk($chunkSize, $callback);
+    }
+
+    public function chunkWithDungeonsAndSpellDungeons(?int $npcId, int $chunkSize, Closure $callback): void
+    {
+        Npc::with(['npcDungeons', 'npcSpells.spell.spellDungeons'])
+            ->when($npcId !== null, static fn(Builder $query) => $query->where('id', $npcId))
+            ->chunk($chunkSize, $callback);
     }
 
     /**

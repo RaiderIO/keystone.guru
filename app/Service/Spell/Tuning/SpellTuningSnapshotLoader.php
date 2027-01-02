@@ -4,6 +4,7 @@ namespace App\Service\Spell\Tuning;
 
 use App\Models\Spell\Spell;
 use App\Repositories\Interfaces\Spell\SpellDescriptionImportStateRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\Spell\Tuning\Dtos\SpellTuningSnapshot;
 use App\Service\Spell\Tuning\Exceptions\SpellTuningSnapshotException;
 use Illuminate\Support\Facades\File;
@@ -17,6 +18,7 @@ class SpellTuningSnapshotLoader implements SpellTuningSnapshotLoaderInterface
     private const string IMPORT_STATE_REPOSITORY_PATH = 'database/data/spell_description/import_state.json';
 
     public function __construct(
+        private readonly SpellRepositoryInterface                       $spellRepository,
         private readonly SpellDescriptionImportStateRepositoryInterface $spellDescriptionImportStateRepository,
     ) {
     }
@@ -44,9 +46,7 @@ class SpellTuningSnapshotLoader implements SpellTuningSnapshotLoaderInterface
             ));
         }
 
-        $spells = Spell::query()
-            ->where('game_version_id', $gameVersionId)
-            ->get(['id', 'game_version_id', 'description_format', 'description_values', 'icon_name', 'dispel_type'])
+        $spells = $this->spellRepository->getForTuningSnapshot($gameVersionId)
             ->map(static fn(Spell $spell): array => [
                 'id'                 => $spell->id,
                 'game_version_id'    => $spell->game_version_id,

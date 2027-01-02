@@ -3,11 +3,12 @@
 namespace App\Service\EnemyForces;
 
 use App\Models\Dungeon;
-use App\Models\Enemy;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
-use App\Models\Npc\Npc;
-use App\Models\Npc\NpcEnemyForces;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\EnemyForces\Dtos\Db2CriteriaRow;
 use App\Service\EnemyForces\Dtos\Db2EnemyForcesTree;
 use App\Service\EnemyForces\Dtos\DungeonEnemyForcesDiff;
@@ -35,6 +36,10 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
 
     public function __construct(
         private readonly WagoToolsServiceInterface             $wagoToolsService,
+        private readonly MappingVersionRepositoryInterface     $mappingVersionRepository,
+        private readonly NpcEnemyForcesRepositoryInterface     $npcEnemyForcesRepository,
+        private readonly EnemyRepositoryInterface              $enemyRepository,
+        private readonly NpcRepositoryInterface                $npcRepository,
         private readonly EnemyForcesDb2ServiceLoggingInterface $log,
     ) {
     }
@@ -103,9 +108,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
 
             DB::transaction(function () use ($dungeonDiff, $mappingVersion, $db2EnemyForcesRequired) {
                 if (!$dungeonDiff->hasMatchingEnemyForcesRequired()) {
-                    MappingVersion::query()
-                        ->whereKey($mappingVersion->id)
-                        ->update(['enemy_forces_required' => $db2EnemyForcesRequired]);
+                    $this->mappingVersionRepository->updateEnemyForcesRequired($mappingVersion->id, $db2EnemyForcesRequired);
 
                     $this->log->writeEnemyForcesRequired(ourEnemyForcesRequired: $mappingVersion->enemy_forces_required, db2EnemyForcesRequired: $db2EnemyForcesRequired);
                 }
@@ -114,7 +117,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
                     $db2EnemyForces = (int)$npcDiff->db2EnemyForces;
 
                     if ($npcDiff->ourEnemyForces === null) {
-                        NpcEnemyForces::query()->insert([
+                        $this->npcEnemyForcesRepository->insert([
                             'mapping_version_id'   => $mappingVersion->id,
                             'npc_id'               => $npcDiff->npcId,
                             'enemy_forces'         => $db2EnemyForces,
@@ -123,10 +126,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
 
                         $this->log->writeEnemyForcesCreateNpc(npcId: $npcDiff->npcId, db2EnemyForces: $db2EnemyForces);
                     } else {
-                        NpcEnemyForces::query()
-                            ->where('mapping_version_id', $mappingVersion->id)
-                            ->where('npc_id', $npcDiff->npcId)
-                            ->update(['enemy_forces' => $db2EnemyForces]);
+                        $this->npcEnemyForcesRepository->updateEnemyForces($mappingVersion->id, $npcDiff->npcId, $db2EnemyForces);
 
                         $this->log->writeEnemyForcesUpdateNpc(npcId: $npcDiff->npcId, ourEnemyForces: $npcDiff->ourEnemyForces, db2EnemyForces: $db2EnemyForces);
                     }
@@ -497,20 +497,12 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
             ), $mappingVersion);
         }
 
-        $ourEnemyForcesByNpcId = NpcEnemyForces::query()
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->pluck('enemy_forces', 'npc_id')
-            ->all();
+        $ourEnemyForcesByNpcId = $this->npcEnemyForcesRepository->getEnemyForcesByNpcId($mappingVersion->id)->all();
 
         // An NPC the client awards forces for that this mapping version places no enemy of is not a
         // difference in our data: the client's tree keeps the seasonal affix creatures of past expansions.
         $mappedNpcIds = array_fill_keys(
-            Enemy::query()
-                ->where('mapping_version_id', $mappingVersion->id)
-                ->whereNotNull('npc_id')
-                ->distinct()
-                ->pluck('npc_id')
-                ->all(),
+            $this->enemyRepository->getNpcIdsByMappingVersionId($mappingVersion->id)->all(),
             true,
         );
 
@@ -532,10 +524,7 @@ class EnemyForcesDb2Service implements EnemyForcesDb2ServiceInterface
         ksort($comparedNpcIds);
         ksort($unmappedNpcEnemyForces);
 
-        $npcNames = Npc::query()
-            ->whereIn('id', array_keys($comparedNpcIds))
-            ->pluck('name', 'id')
-            ->all();
+        $npcNames = $this->npcRepository->getNamesById(collect(array_keys($comparedNpcIds)))->all();
 
         $npcDiffs = [];
         foreach (array_keys($comparedNpcIds) as $npcId) {

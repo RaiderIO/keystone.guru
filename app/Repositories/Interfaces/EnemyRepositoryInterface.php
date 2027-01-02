@@ -39,6 +39,11 @@ interface EnemyRepositoryInterface extends BaseRepositoryInterface
     public function hasDungeonDifficultyEnemies(MappingVersion $mappingVersion): bool;
 
     /**
+     * @return Collection<int, int> The id of every NPC the mapping version places an enemy of
+     */
+    public function getNpcIdsByMappingVersionId(int $mappingVersionId): Collection;
+
+    /**
      * The npc_ids of every boss and final boss mapped in each of the given mapping versions.
      *
      * @param  array<int, int>                  $mappingVersionIds

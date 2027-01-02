@@ -3,10 +3,9 @@
 namespace App\Console\Commands\Wowhead;
 
 use App\Models\Dungeon;
-use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\Wowhead\WowheadServiceInterface;
 use Illuminate\Console\Command;
-use Illuminate\Support\Collection;
 
 class RefreshDisplayIds extends Command
 {
@@ -27,10 +26,11 @@ class RefreshDisplayIds extends Command
     /**
      * Execute the console command.
      */
-    public function handle(WowheadServiceInterface $wowheadService): void
-    {
-        /** @var Collection<int, Npc> $npcsToRefresh */
-        $npcsToRefresh = Npc::with('dungeons')->whereNull('display_id')->get();
+    public function handle(
+        WowheadServiceInterface $wowheadService,
+        NpcRepositoryInterface  $npcRepository,
+    ): void {
+        $npcsToRefresh = $npcRepository->getWithoutDisplayId();
 
         $this->info(sprintf('Refreshing display_ids for %d npcs..', $npcsToRefresh->count()));
 

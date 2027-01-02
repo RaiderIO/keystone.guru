@@ -5,7 +5,8 @@ namespace App\Console\Commands\Spell;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
-use App\Models\Spell\SpellDungeon;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 
@@ -28,16 +29,19 @@ class AssignMissingSpellDungeons extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
-    {
-        $bar = $this->output->createProgressBar(Npc::count());
+    public function handle(
+        NpcRepositoryInterface          $npcRepository,
+        SpellDungeonRepositoryInterface $spellDungeonRepository,
+    ): int {
+        $bar = $this->output->createProgressBar($npcRepository->countAll());
         $bar->start();
 
         $npcId = $this->argument('npc');
 
-        Npc::with(['npcDungeons', 'npcSpells.spell.spellDungeons'])
-            ->when($npcId !== null, fn($q) => $q->where('id', $npcId))
-            ->chunk(100, function (Collection $npcs) use ($bar) {
+        $npcRepository->chunkWithDungeonsAndSpellDungeons(
+            $npcId === null ? null : (int)$npcId,
+            100,
+            function (Collection $npcs) use ($spellDungeonRepository, $bar): void {
                 foreach ($npcs as $npc) {
                     /** @var Npc $npc */
                     // No dungeons assigned, cannot infer anything
@@ -46,7 +50,7 @@ class AssignMissingSpellDungeons extends Command
                     }
 
                     // For each spell this NPC can cast, ensure that that spell is also assigned to the same dungeon(s)
-                    $npc->npcSpells->each(function (NpcSpell $npcSpell) use ($npc) {
+                    $npc->npcSpells->each(function (NpcSpell $npcSpell) use ($npc, $spellDungeonRepository) {
                         /** @var Spell|null $spell */
                         $spell = $npcSpell->spell;
 
@@ -66,16 +70,14 @@ class AssignMissingSpellDungeons extends Command
                                 continue;
                             }
 
-                            SpellDungeon::firstOrCreate([
-                                'spell_id'   => $spell->id,
-                                'dungeon_id' => $npcDungeon->dungeon_id,
-                            ]);
+                            $spellDungeonRepository->firstOrCreateLink($spell->id, $npcDungeon->dungeon_id);
                         }
                     });
                 }
 
                 $bar->advance($npcs->count());
-            });
+            },
+        );
 
         $bar->finish();
         $this->newLine();

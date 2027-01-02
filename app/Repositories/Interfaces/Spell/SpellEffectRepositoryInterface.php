@@ -19,4 +19,19 @@ use Illuminate\Support\Collection;
  */
 interface SpellEffectRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Inserts the rows, or overwrites the effect with the same spell and effect index.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     */
+    public function upsertBySpellIdAndEffectIndex(array $rows): void;
+
+    /**
+     * Deletes the effects of one spell, except those with the given indexes. Without any given index it deletes
+     * nothing.
+     *
+     * @param  array<int, int> $effectIndexes
+     * @return int             The number of rows deleted
+     */
+    public function deleteBySpellIdExceptEffectIndexes(int $spellId, array $effectIndexes): int;
 }
