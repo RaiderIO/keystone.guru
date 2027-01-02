@@ -20,7 +20,7 @@ import {SOURCE_MAP_DIR} from './source-maps.mjs';
  * Build orchestrator (stage 2 of #3449, see #3491/#3492).
  *
  * Everything webpack.mix.js used to do now runs here: the node steps extracted in stage 1 plus
- * the esbuild app.ts bundle and the four sass entries — laravel-mix and webpack are gone.
+ * the esbuild app.ts bundle and the sass entries — laravel-mix and webpack are gone.
  *
  * In --watch mode every step is rebuilt on change (chokidar).
  *

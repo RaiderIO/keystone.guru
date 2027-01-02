@@ -13,7 +13,7 @@ $line-height-base: 1.6;
 
 // Links
 // Bootstrap 4 did not underline links (hover only); Bootstrap 5 underlines them by default. Set
-// once here (before the theme imports in app.scss) instead of repeating it in every theme scss.
+// once here (every theme scss imports this file first) instead of repeating it in every theme scss.
 // Safe to set globally: no bootswatch theme overrides these vars, and the value is identical across
 // all themes.
 $link-decoration: none;
