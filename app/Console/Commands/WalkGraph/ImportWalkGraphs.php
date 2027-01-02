@@ -3,14 +3,11 @@
 namespace App\Console\Commands\WalkGraph;
 
 use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
+use App\Service\RemoteApi\Exceptions\RemoteApiException;
+use App\Service\RemoteApi\RemoteApiClient;
 use Database\Seeders\WalkGraphSeeder;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Downloads walk graphs from a keystone.guru deployment's `api/v1/walkgraphs` export into the
@@ -35,13 +32,6 @@ class ImportWalkGraphs extends Command
     ];
 
     private const string DIRECTORY_NAME_PATTERN = '/^[A-Za-z0-9_-]+$/';
-
-    private const int MAX_ATTEMPTS = 4;
-
-    private const int RETRY_DELAY_MILLISECONDS = 500;
-
-    /** Longest `Retry-After` honoured; the export's rate limit window is one minute. */
-    private const int MAX_RETRY_AFTER_SECONDS = 60;
 
     /**
      * The name and signature of the console command.
@@ -69,22 +59,10 @@ class ImportWalkGraphs extends Command
         }
 
         $baseUrl = rtrim((string)config('keystoneguru.walk_graph.import_url'), '/');
-        // Retry only what a retry can fix - a connection failure, a 5xx or a 429 - never another 4xx. The export
-        // allows an ai_agent 30 requests a minute, fewer than a full import makes.
-        $http = Http::withHeaders(['Authorization' => $authorization])
-            ->acceptJson()
-            ->timeout(120)
-            ->retry(
-                self::MAX_ATTEMPTS,
-                static fn(int $attempt, Throwable $exception): int => self::retryDelayInMilliseconds($exception),
-                static fn(Throwable $exception): bool => $exception instanceof ConnectionException ||
-                    ($exception instanceof RequestException &&
-                        ($exception->response->serverError() || $exception->response->status() === 429)),
-                throw: false,
-            );
+        $client  = new RemoteApiClient($baseUrl, $authorization);
 
         $dungeonKey = $this->option('dungeon') === null ? null : (string)$this->option('dungeon');
-        $uiMapIds   = $this->resolveUiMapIds($http, $baseUrl, $dungeonKey);
+        $uiMapIds   = $this->resolveUiMapIds($client, $baseUrl, $dungeonKey);
         if ($uiMapIds === null) {
             return self::FAILURE;
         }
@@ -100,7 +78,7 @@ class ImportWalkGraphs extends Command
         /** @var array<string, array<int, array<string, mixed>>> $downloadedEntries File path => ui map id => entry */
         $downloadedEntries = [];
         foreach ($uiMapIds as $uiMapId) {
-            $walkGraphEntry = $this->downloadWalkGraphEntry($http, $baseUrl, $uiMapId, $dungeonKey, $dungeonDataPath);
+            $walkGraphEntry = $this->downloadWalkGraphEntry($client, $uiMapId, $dungeonKey, $dungeonDataPath);
             if ($walkGraphEntry === null) {
                 $this->error('No walk graph files were written');
 
@@ -138,16 +116,12 @@ class ImportWalkGraphs extends Command
     private function readAuthorization(): ?string
     {
         if ($this->option('credentials-stdin')) {
-            if (function_exists('posix_isatty') && posix_isatty(STDIN)) {
-                $this->error(sprintf(
-                    'Nothing piped on stdin; pipe the credentials file, e.g. docker compose exec -T app php artisan %s --credentials-stdin < ~/.config/keystone-guru/combatlog-production-basic-auth',
-                    $this->getName(),
-                ));
+            $credentials = $this->readPipedCredentials(sprintf(
+                'Nothing piped on stdin; pipe the credentials file, e.g. docker compose exec -T app php artisan %s --credentials-stdin < ~/.config/keystone-guru/combatlog-production-basic-auth',
+                $this->getName(),
+            ));
 
-                return null;
-            }
-
-            return $this->toAuthorization((string)stream_get_contents(STDIN), 'stdin');
+            return $credentials === null ? null : $this->toAuthorization($credentials, 'stdin');
         }
 
         return $this->readAuthorizationFromFile(
@@ -159,7 +133,7 @@ class ImportWalkGraphs extends Command
     /**
      * @return array<int, int>|null The ui map ids to import, or null (after printing why) when they could not be resolved.
      */
-    private function resolveUiMapIds(PendingRequest $http, string $baseUrl, ?string $dungeonKey): ?array
+    private function resolveUiMapIds(RemoteApiClient $client, string $baseUrl, ?string $dungeonKey): ?array
     {
         $uiMapIds = [];
         foreach ((array)$this->option('ui-map') as $uiMapId) {
@@ -176,7 +150,7 @@ class ImportWalkGraphs extends Command
             return array_values(array_unique($uiMapIds));
         }
 
-        $index = $this->getData($http, sprintf('%s/api/v1/walkgraphs', $baseUrl), 'The walk graph index');
+        $index = $this->getData($client, 'api/v1/walkgraphs', 'The walk graph index');
         if ($index === null) {
             return null;
         }
@@ -204,14 +178,13 @@ class ImportWalkGraphs extends Command
      *                                                        graph cannot be written.
      */
     private function downloadWalkGraphEntry(
-        PendingRequest $http,
-        string         $baseUrl,
-        int            $uiMapId,
-        ?string        $dungeonKey,
-        string         $dungeonDataPath,
+        RemoteApiClient $client,
+        int             $uiMapId,
+        ?string         $dungeonKey,
+        string          $dungeonDataPath,
     ): ?array {
         $description = sprintf('The walk graph of ui map %d', $uiMapId);
-        $walkGraph   = $this->getData($http, sprintf('%s/api/v1/walkgraphs/%d', $baseUrl, $uiMapId), $description);
+        $walkGraph   = $this->getData($client, sprintf('api/v1/walkgraphs/%d', $uiMapId), $description);
         if ($walkGraph === null) {
             return null;
         }
@@ -290,41 +263,25 @@ class ImportWalkGraphs extends Command
     /**
      * @return array<array-key, mixed>|null The response's `data`, or null (after printing why) when the request failed.
      */
-    private function getData(PendingRequest $http, string $url, string $description): ?array
+    private function getData(RemoteApiClient $client, string $path, string $description): ?array
     {
         try {
-            $response = $http->get($url);
-        } catch (ConnectionException $exception) {
-            $this->error(sprintf('%s could not be downloaded from %s: %s', $description, $url, $exception->getMessage()));
+            return $client->get($path)['data'];
+        } catch (RemoteApiException $exception) {
+            $this->error(match ($exception->status) {
+                null     => sprintf('%s could not be downloaded from %s: %s', $description, $exception->url, $exception->getMessage()),
+                404      => sprintf('%s does not exist on %s (HTTP 404)', $description, $exception->url),
+                401, 403 => sprintf(
+                    '%s was refused by %s (HTTP %d): the credentials are wrong or lack the admin or ai_agent role',
+                    $description,
+                    $exception->url,
+                    $exception->status,
+                ),
+                default => sprintf('%s could not be downloaded from %s (HTTP %d)', $description, $exception->url, $exception->status),
+            });
 
             return null;
         }
-
-        if ($response->status() === 404) {
-            $this->error(sprintf('%s does not exist on %s (HTTP 404)', $description, $url));
-
-            return null;
-        }
-
-        if (in_array($response->status(), [401, 403], true)) {
-            $this->error(sprintf(
-                '%s was refused by %s (HTTP %d): the credentials are wrong or lack the admin or ai_agent role',
-                $description,
-                $url,
-                $response->status(),
-            ));
-
-            return null;
-        }
-
-        $data = $response->json('data');
-        if (!$response->successful() || !is_array($data)) {
-            $this->error(sprintf('%s could not be downloaded from %s (HTTP %d)', $description, $url, $response->status()));
-
-            return null;
-        }
-
-        return $data;
     }
 
     /**
@@ -338,19 +295,5 @@ class ImportWalkGraphs extends Command
             "%s\n",
             json_encode(array_values($entriesByUiMapId), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION | JSON_THROW_ON_ERROR),
         );
-    }
-
-    /**
-     * A rate-limited response is retried once its `Retry-After` has passed, anything else after a short pause.
-     */
-    private static function retryDelayInMilliseconds(Throwable $exception): int
-    {
-        if (!$exception instanceof RequestException || $exception->response->status() !== 429) {
-            return self::RETRY_DELAY_MILLISECONDS;
-        }
-
-        $retryAfterSeconds = (int)$exception->response->header('Retry-After');
-
-        return max(1, min(self::MAX_RETRY_AFTER_SECONDS, $retryAfterSeconds)) * 1000;
     }
 }

@@ -174,6 +174,40 @@ final class ImportEnemyResolutionsCommandTest extends PublicTestCase
     }
 
     #[Test]
+    public function handle_givenSecondPageFails_keepsFirstPageAndWarnsThatTheRestIsMissing(): void
+    {
+        // Arrange
+        $stale = $this->createLocalResolution(['npc_id' => 1, 'source' => 'production']);
+        $local = $this->createLocalResolution(['npc_id' => 2]);
+        Http::fake([
+            self::BASE_URL . '/api/v1/combatlog/enemy-resolutions/*' => Http::sequence()
+                ->push(self::page([$this->remoteRow(10, 501, 'KEY-A'), $this->remoteRow(11, 502, 'KEY-B')], 11, true))
+                ->push(['error' => 'Unauthenticated'], 401),
+        ]);
+
+        // Act
+        $this->artisan('combatlog:importenemyresolutions', [
+            'dungeon'            => $this->dungeon->key,
+            '--credentials-file' => $this->credentialsFile,
+        ])
+            ->expectsOutputToContain('Request failed: HTTP 401 (Unauthenticated)')
+            ->expectsOutputToContain('The local rows were already replaced - 2 rows imported before the failure, the rest is missing.')
+            ->assertExitCode(1)
+            ->run();
+
+        // Assert
+        $importedNpcIds = CombatLogRouteEnemyResolution::query()
+            ->where('dungeon_id', $this->dungeon->id)
+            ->where('source', 'production')
+            ->orderBy('id')
+            ->pluck('npc_id')
+            ->all();
+        $this->assertSame([501, 502], $importedNpcIds);
+        $this->assertNull(CombatLogRouteEnemyResolution::find($stale->id));
+        $this->assertNotNull(CombatLogRouteEnemyResolution::find($local->id));
+    }
+
+    #[Test]
     public function handle_givenUnreachableHost_returnsFailureWithoutTouchingLocalRows(): void
     {
         // Arrange

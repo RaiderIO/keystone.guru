@@ -2,13 +2,10 @@
 
 namespace App\Console\Commands\Patreon;
 
+use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
+use App\Service\RemoteApi\Exceptions\RemoteApiException;
+use App\Service\RemoteApi\RemoteApiClient;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * A client for the read-only `/api/v1/patreon` diagnostics endpoints on a remote deployment.
@@ -19,6 +16,8 @@ use Throwable;
  */
 class DiagnosePatreonSync extends Command
 {
+    use ReadsAuthorizationCredentials;
+
     /**
      * The name and signature of the console command.
      *
@@ -52,7 +51,6 @@ class DiagnosePatreonSync extends Command
 
             return self::FAILURE;
         }
-        $baseUrl = rtrim($baseUrl, '/');
 
         $user      = $this->option('user');
         $email     = $this->option('email');
@@ -68,56 +66,43 @@ class DiagnosePatreonSync extends Command
             return self::FAILURE;
         }
 
-        $credentials = $this->readCredentials();
-        if ($credentials === null) {
+        $authorization = $this->readBasicAuthorization($this->option('credentials-file'), '--runs');
+        if ($authorization === null) {
             return self::FAILURE;
         }
-        [$authUser, $authPassword] = $credentials;
-
-        // Retry only what a retry can fix - a connection failure or a 5xx - never a 4xx. The campaign
-        // endpoints walk every page of the Patreon API, hence the generous timeout
-        $http = Http::withBasicAuth($authUser, $authPassword)
-            ->acceptJson()
-            ->timeout(180)
-            ->retry(
-                2,
-                500,
-                static fn(Throwable $exception): bool => $exception instanceof ConnectionException ||
-                    ($exception instanceof RequestException && $exception->response->serverError()),
-                throw: false,
-            );
+        $client = new RemoteApiClient($baseUrl, $authorization);
 
         // Each section runs even when an earlier one failed: an unreachable campaign endpoint should not
         // withhold the run history
         $failed = false;
 
-        if ($showRuns && !$this->showSyncRuns($http, $baseUrl)) {
+        if ($showRuns && !$this->showSyncRuns($client)) {
             $failed = true;
         }
 
-        if ($campaign && !$this->showCampaign($http, $baseUrl)) {
+        if ($campaign && !$this->showCampaign($client)) {
             $failed = true;
         }
 
-        if ($dryRun && !$this->showDryRun($http, $baseUrl)) {
+        if ($dryRun && !$this->showDryRun($client)) {
             $failed = true;
         }
 
-        if ($reconcile && !$this->showReconciliation($http, $baseUrl)) {
+        if ($reconcile && !$this->showReconciliation($client)) {
             $failed = true;
         }
 
         if (($user !== null || $email !== null) &&
-            !$this->showUser($http, $baseUrl, is_string($user) ? $user : null, is_string($email) ? $email : null)) {
+            !$this->showUser($client, is_string($user) ? $user : null, is_string($email) ? $email : null)) {
             $failed = true;
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;
     }
 
-    private function showSyncRuns(PendingRequest $http, string $baseUrl): bool
+    private function showSyncRuns(RemoteApiClient $client): bool
     {
-        $body = $this->fetch($http, sprintf('%s/api/v1/patreon/sync-runs', $baseUrl), ['limit' => (int)$this->option('limit')]);
+        $body = $this->fetch($client, 'api/v1/patreon/sync-runs', ['limit' => (int)$this->option('limit')]);
         if ($body === null) {
             return false;
         }
@@ -173,9 +158,9 @@ class DiagnosePatreonSync extends Command
         return true;
     }
 
-    private function showCampaign(PendingRequest $http, string $baseUrl): bool
+    private function showCampaign(RemoteApiClient $client): bool
     {
-        $body = $this->fetch($http, sprintf('%s/api/v1/patreon/campaign', $baseUrl));
+        $body = $this->fetch($client, 'api/v1/patreon/campaign');
         if ($body === null) {
             return false;
         }
@@ -221,9 +206,9 @@ class DiagnosePatreonSync extends Command
         return true;
     }
 
-    private function showDryRun(PendingRequest $http, string $baseUrl): bool
+    private function showDryRun(RemoteApiClient $client): bool
     {
-        $body = $this->fetch($http, sprintf('%s/api/v1/patreon/sync-dry-run', $baseUrl));
+        $body = $this->fetch($client, 'api/v1/patreon/sync-dry-run');
         if ($body === null) {
             return false;
         }
@@ -283,9 +268,9 @@ class DiagnosePatreonSync extends Command
      * the blocked ones move as soon as the tier or benefit title is resolved, and the downgrades correct
      * themselves within the hour, which is why the latter are a single number rather than a table.
      */
-    private function showReconciliation(PendingRequest $http, string $baseUrl): bool
+    private function showReconciliation(RemoteApiClient $client): bool
     {
-        $body = $this->fetch($http, sprintf('%s/api/v1/patreon/benefit-reconciliation', $baseUrl));
+        $body = $this->fetch($client, 'api/v1/patreon/benefit-reconciliation');
         if ($body === null) {
             return false;
         }
@@ -335,7 +320,7 @@ class DiagnosePatreonSync extends Command
         return true;
     }
 
-    private function showUser(PendingRequest $http, string $baseUrl, ?string $user, ?string $email): bool
+    private function showUser(RemoteApiClient $client, ?string $user, ?string $email): bool
     {
         $query = [];
         if ($user !== null) {
@@ -346,7 +331,7 @@ class DiagnosePatreonSync extends Command
             $query['email'] = $email;
         }
 
-        $body = $this->fetch($http, sprintf('%s/api/v1/patreon/user', $baseUrl), $query);
+        $body = $this->fetch($client, 'api/v1/patreon/user', $query);
         if ($body === null) {
             return false;
         }
@@ -462,30 +447,25 @@ class DiagnosePatreonSync extends Command
      * @param  array<string, mixed>      $query
      * @return array<string, mixed>|null Null (after printing why) when the request did not succeed
      */
-    private function fetch(PendingRequest $http, string $url, array $query = []): ?array
+    private function fetch(RemoteApiClient $client, string $path, array $query = []): ?array
     {
         try {
-            $response = $http->get($url, $query);
-        } catch (ConnectionException $exception) {
-            $this->error(sprintf('%s: %s', $url, $exception->getMessage()));
+            return $client->get($path, $query);
+        } catch (RemoteApiException $exception) {
+            if ($exception->isConnectionFailure()) {
+                $this->error(sprintf('%s: %s', $exception->url, $exception->getMessage()));
 
-            return null;
-        }
+                return null;
+            }
 
-        if (!$response->successful()) {
-            $this->error(sprintf('%s failed: HTTP %d %s', $url, $response->status(), $this->describeErrorResponse($response)));
+            $this->error(sprintf('%s failed: %s', $exception->url, $exception->getMessage()));
 
-            if ($response->status() === 401 || $response->status() === 403) {
+            if ($exception->status === 401 || $exception->status === 403) {
                 $this->line('The account behind the credentials needs the admin or ai_agent role on that deployment.');
             }
 
             return null;
         }
-
-        /** @var array<string, mixed> $body */
-        $body = $response->json() ?? [];
-
-        return $body;
     }
 
     /**
@@ -500,50 +480,5 @@ class DiagnosePatreonSync extends Command
         $this->line((string)json_encode($body, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
         return true;
-    }
-
-    /**
-     * @return array{0: string, 1: string}|null [user, password], or null (after printing why) when none could be read
-     */
-    private function readCredentials(): ?array
-    {
-        $credentialsFile = $this->option('credentials-file');
-
-        if ($credentialsFile !== null) {
-            if (!is_readable((string)$credentialsFile)) {
-                $this->error(sprintf('Credentials file %s does not exist or is not readable', $credentialsFile));
-
-                return null;
-            }
-
-            $line = (string)file_get_contents((string)$credentialsFile);
-        } else {
-            if (function_exists('posix_isatty') && posix_isatty(STDIN)) {
-                $this->error('No --credentials-file given and nothing piped on stdin. Pipe a "user:password" line, e.g.: ' .
-                    'docker compose exec -T app php artisan patreon:diagnose --runs < ~/.config/keystone-guru/combatlog-production-basic-auth');
-
-                return null;
-            }
-
-            $line = (string)stream_get_contents(STDIN);
-        }
-
-        $line = trim($line);
-        if ($line === '' || !str_contains($line, ':')) {
-            $this->error('Credentials must be a single "user:password" line');
-
-            return null;
-        }
-
-        [$user, $password] = explode(':', $line, 2);
-
-        return [$user, $password];
-    }
-
-    private function describeErrorResponse(Response $response): string
-    {
-        $error = $response->json('error') ?? $response->json('message');
-
-        return is_string($error) ? sprintf('(%s)', $error) : '';
     }
 }

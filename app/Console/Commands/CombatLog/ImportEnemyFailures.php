@@ -2,16 +2,13 @@
 
 namespace App\Console\Commands\CombatLog;
 
+use App\Console\Commands\Traits\ReadsAuthorizationCredentials;
 use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
+use App\Service\RemoteApi\Exceptions\RemoteApiException;
+use App\Service\RemoteApi\RemoteApiClient;
 use Illuminate\Console\Command;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Pulls the Auto Route Creator enemy failures of one dungeon from another keystone.guru deployment (production by
@@ -28,6 +25,8 @@ use Throwable;
  */
 class ImportEnemyFailures extends Command
 {
+    use ReadsAuthorizationCredentials;
+
     private const int INSERT_CHUNK_SIZE = 500;
 
     /**
@@ -70,31 +69,19 @@ class ImportEnemyFailures extends Command
             return self::FAILURE;
         }
 
-        $credentials = $this->readCredentials();
-        if ($credentials === null) {
+        $authorization = $this->readBasicAuthorization($this->option('credentials-file'), '<dungeon>');
+        if ($authorization === null) {
             return self::FAILURE;
         }
-        [$user, $password] = $credentials;
+        $client = new RemoteApiClient($baseUrl, $authorization);
 
         $mappingVersionId = $this->option('mapping-version') === null ? null : (int)$this->option('mapping-version');
         $since            = $this->option('since') === null ? null : (string)$this->option('since');
         $pageSize         = max(1, min(1000, (int)$this->option('page-size')));
         $postBodiesDir    = $this->option('download-post-bodies') === null ? null : (string)$this->option('download-post-bodies');
 
-        // Retry only what a retry can fix - a connection failure or a 5xx - never a 4xx (a 404 post body is an answer)
-        $http = Http::withBasicAuth($user, $password)
-            ->acceptJson()
-            ->timeout(120)
-            ->retry(
-                2,
-                500,
-                static fn(Throwable $exception): bool => $exception instanceof ConnectionException ||
-                    ($exception instanceof RequestException && $exception->response->serverError()),
-                throw: false,
-            );
-
-        $failuresUrl = sprintf('%s/api/v1/combatlog/enemy-failures/%s', rtrim($baseUrl, '/'), $dungeon->slug);
-        $this->info(sprintf('Importing enemy failures for %s (%d) from %s', $dungeonKey, $dungeon->id, $failuresUrl));
+        $failuresPath = sprintf('api/v1/combatlog/enemy-failures/%s', $dungeon->slug);
+        $this->info(sprintf('Importing enemy failures for %s (%d) from %s', $dungeonKey, $dungeon->id, $client->url($failuresPath)));
 
         $afterId          = 0;
         $importedCount    = 0;
@@ -110,9 +97,10 @@ class ImportEnemyFailures extends Command
                 'since'              => $since,
             ], static fn($value) => $value !== null);
 
-            $response = $this->get($http, $failuresUrl, $query);
-            if ($response === null || !$response->successful()) {
-                $this->error(sprintf('Request failed: %s', $response === null ? 'could not connect' : sprintf('HTTP %d %s', $response->status(), $this->describeErrorResponse($response))));
+            try {
+                $body = $client->get($failuresPath, $query);
+            } catch (RemoteApiException $exception) {
+                $this->error(sprintf('Request failed: %s', $this->describeFailure($exception)));
                 if ($localRowsDeleted) {
                     $this->warn(sprintf('The local rows were already replaced - %d rows imported before the failure, the rest is missing. Re-run to retry.', $importedCount));
                 }
@@ -120,10 +108,8 @@ class ImportEnemyFailures extends Command
                 return self::FAILURE;
             }
 
-            /** @var array<string, mixed> $body */
-            $body = $response->json();
             /** @var array<int, array<string, mixed>> $rows */
-            $rows = $body['data'] ?? [];
+            $rows = $body['data'];
             /** @var array{count?: int, next_after_id?: int|null, has_more?: bool} $meta */
             $meta = $body['meta'] ?? [];
 
@@ -172,54 +158,16 @@ class ImportEnemyFailures extends Command
         $this->info(sprintf('Imported %d enemy failures from %d distinct routes', $importedCount, count($routePublicKeys)));
 
         if ($postBodiesDir !== null) {
-            $this->downloadPostBodies($http, rtrim($baseUrl, '/'), array_keys($routePublicKeys), $postBodiesDir);
+            $this->downloadPostBodies($client, array_keys($routePublicKeys), $postBodiesDir);
         }
 
         return self::SUCCESS;
     }
 
     /**
-     * @return array{0: string, 1: string}|null [user, password], or null (after printing why) when none could be read
-     */
-    private function readCredentials(): ?array
-    {
-        $credentialsFile = $this->option('credentials-file');
-
-        if ($credentialsFile !== null) {
-            if (!is_readable((string)$credentialsFile)) {
-                $this->error(sprintf('Credentials file %s does not exist or is not readable', $credentialsFile));
-
-                return null;
-            }
-
-            $line = (string)file_get_contents((string)$credentialsFile);
-        } else {
-            if (function_exists('posix_isatty') && posix_isatty(STDIN)) {
-                $this->error('No --credentials-file given and nothing piped on stdin. Pipe a "user:password" line, e.g.: ' .
-                    'docker compose exec -T app php artisan combatlog:importenemyfailures <dungeon> < ~/.config/keystone-guru/combatlog-production-basic-auth');
-
-                return null;
-            }
-
-            $line = (string)stream_get_contents(STDIN);
-        }
-
-        $line = trim($line);
-        if ($line === '' || !str_contains($line, ':')) {
-            $this->error('Credentials must be a single "user:password" line');
-
-            return null;
-        }
-
-        [$user, $password] = explode(':', $line, 2);
-
-        return [$user, $password];
-    }
-
-    /**
      * @param string[] $publicKeys
      */
-    private function downloadPostBodies(PendingRequest $http, string $baseUrl, array $publicKeys, string $directory): void
+    private function downloadPostBodies(RemoteApiClient $client, array $publicKeys, string $directory): void
     {
         File::ensureDirectoryExists($directory);
 
@@ -235,27 +183,20 @@ class ImportEnemyFailures extends Command
                 continue;
             }
 
-            $response = $this->get($http, sprintf('%s/api/v1/combatlog/route/%s/post-body', $baseUrl, $publicKey));
-            if ($response === null) {
-                $this->error(sprintf('Post body request for %s failed: could not connect', $publicKey));
+            try {
+                $body = $client->getRaw(sprintf('api/v1/combatlog/route/%s/post-body', $publicKey));
+            } catch (RemoteApiException $exception) {
+                if ($exception->status === 404) {
+                    $this->warn(sprintf('Route %s has no stored post body', $publicKey));
+                    $missing++;
+                } else {
+                    $this->error(sprintf('Post body request for %s failed: %s', $publicKey, $this->describeFailure($exception)));
+                }
 
                 continue;
             }
 
-            if ($response->status() === 404) {
-                $this->warn(sprintf('Route %s has no stored post body', $publicKey));
-                $missing++;
-
-                continue;
-            }
-
-            if (!$response->successful()) {
-                $this->error(sprintf('Post body request for %s failed: HTTP %d %s', $publicKey, $response->status(), $this->describeErrorResponse($response)));
-
-                continue;
-            }
-
-            File::put($target, $response->body());
+            File::put($target, $body);
             $downloaded++;
         }
 
@@ -263,26 +204,16 @@ class ImportEnemyFailures extends Command
     }
 
     /**
-     * A GET that answers null instead of throwing when the host stays unreachable after the retries - with throw: false
-     * the client still throws ConnectionException once the retries are exhausted, only response errors are suppressed.
-     *
-     * @param array<string, mixed> $query
+     * @return string Why the request failed, after printing the connection error of an unreachable host.
      */
-    private function get(PendingRequest $http, string $url, array $query = []): ?Response
+    private function describeFailure(RemoteApiException $exception): string
     {
-        try {
-            return $http->get($url, $query);
-        } catch (ConnectionException $exception) {
-            $this->warn(sprintf('%s: %s', $url, $exception->getMessage()));
-
-            return null;
+        if (!$exception->isConnectionFailure()) {
+            return $exception->getMessage();
         }
-    }
 
-    private function describeErrorResponse(Response $response): string
-    {
-        $error = $response->json('error') ?? $response->json('message');
+        $this->warn(sprintf('%s: %s', $exception->url, $exception->getMessage()));
 
-        return is_string($error) ? sprintf('(%s)', $error) : '';
+        return 'could not connect';
     }
 }
