@@ -59,6 +59,10 @@ return [
     // callable syntax (`BeforeSend::apply(...)`) either - that is a Closure too.
     'before_send' => [\App\Logging\Sentry\BeforeSend::class, 'apply'],
 
+    // The SDK does not run before_send for transactions, whose spans and breadcrumbs hold the query string of every
+    // outbound HTTP request. An array callable for the same reason as before_send.
+    'before_send_transaction' => [\App\Logging\Sentry\SensitiveDataScrubber::class, 'apply'],
+
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#ignore_transactions
     'ignore_transactions' => [
         // Ignore Laravel's default health URL

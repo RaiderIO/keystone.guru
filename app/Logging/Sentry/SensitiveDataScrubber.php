@@ -7,11 +7,12 @@ use Sentry\Breadcrumb;
 use Sentry\Event;
 use Sentry\EventHint;
 use Sentry\Stacktrace;
+use Sentry\Tracing\Span;
 use Throwable;
 
 /**
- * Sentry `before_send` callback that redacts secrets before an event leaves the application, using the patterns in
- * {@see SensitiveDataRedactor}. Secrets reach events through query strings (the full request URL in the shared log
+ * Sentry callback for `before_send` and `before_send_transaction` that redacts secrets before an event leaves the
+ * application, using the patterns in {@see SensitiveDataRedactor}. Secrets reach events through query strings (the full request URL in the shared log
  * context, a puppeteer command line quoted in a `ProcessTimedOutException` message), through same-named array keys in
  * log context, through a `QueryException`'s interpolated bindings, through stack frame arguments and through the request
  * the SDK attaches. Cookies, credential headers and the client IP are removed whatever `send_default_pii` says; the
@@ -58,6 +59,10 @@ class SensitiveDataScrubber
             self::scrubBreadcrumb(...),
             $event->getBreadcrumbs(),
         ));
+
+        foreach ($event->getSpans() as $span) {
+            self::scrubSpan($span);
+        }
 
         return $event;
     }
@@ -122,5 +127,15 @@ class SensitiveDataScrubber
         }
 
         return $breadcrumb;
+    }
+
+    private static function scrubSpan(Span $span): void
+    {
+        $description = $span->getDescription();
+        if ($description !== null) {
+            $span->setDescription(SensitiveDataRedactor::scrubString($description));
+        }
+
+        $span->setData(SensitiveDataRedactor::scrubArray($span->getData()));
     }
 }

@@ -4,7 +4,7 @@ namespace App\Service\Wowhead;
 
 use App\Models\Dungeon;
 use App\Models\GameVersion\GameVersion;
-use App\Service\Traits\Curl;
+use App\Service\Traits\SendsHttpRequests;
 use App\Service\Wowhead\Logging\WowheadTranslationServiceLoggingInterface;
 use Illuminate\Support\Collection;
 use PHPHtmlParser\Dom;
@@ -19,7 +19,7 @@ use Str;
 
 class WowheadTranslationService implements WowheadTranslationServiceInterface
 {
-    use Curl;
+    use SendsHttpRequests;
 
     private const string IDENTIFYING_TOKEN_ZONE_NAMES = 'var g_zone_areas = ';
 
@@ -29,6 +29,9 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
 
     /** Wowhead answers its zone pages with a 403 bot challenge for a full browser user agent, but not for this one. */
     private const string ZONE_PAGE_USER_AGENT = 'Mozilla/5.0';
+
+    /** The list of all spell names is 40 MB and took 7 seconds to download on a fast connection. */
+    private const int NAME_LIST_TIMEOUT_SECONDS = 120;
 
     private const array LOCALE_URL_MAPPING = [
         'en_US' => '',
@@ -60,7 +63,10 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
 
         $result = collect();
         if ($env !== null) {
-            $data = $this->curlGet(sprintf('https://nether.wowhead.com/data/npc-names?dataEnv=%s', $env));
+            $data = $this->httpGet(
+                sprintf('https://nether.wowhead.com/data/npc-names?dataEnv=%s', $env),
+                $this->http()->timeout(self::NAME_LIST_TIMEOUT_SECONDS),
+            );
 
             $dataArr = json_decode($data, true);
 
@@ -142,7 +148,10 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
                 default          => '0', // en_US, uk_UA
             };
 
-            $data = $this->curlGet(sprintf('https://nether.wowhead.com/data/spell-names?dataEnv=%d&locale=%d', $env, $wowheadLocale));
+            $data = $this->httpGet(
+                sprintf('https://nether.wowhead.com/data/spell-names?dataEnv=%d&locale=%d', $env, $wowheadLocale),
+                $this->http()->timeout(self::NAME_LIST_TIMEOUT_SECONDS),
+            );
 
             $dataArr = json_decode($data, true);
 
@@ -181,7 +190,7 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
                     $url = sprintf('https://wowhead.com/%szones/instances', $wowheadLocale);
                     $this->log->getDungeonNamesWowheadUrl(url: $url);
 
-                    $response = $this->curlGet($url, [CURLOPT_USERAGENT => self::ZONE_PAGE_USER_AGENT]);
+                    $response = $this->httpGet($url, $this->http(self::ZONE_PAGE_USER_AGENT));
 
                     $response = Str::replace('data.page.listPage.listviews', 'dataPageListPageListviews', $response);
 
@@ -236,7 +245,7 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
     {
         $result = [];
         foreach (self::LOCALE_URL_MAPPING as $locale => $wowheadLocale) {
-            $response = $this->curlGet(sprintf('https://nether.wowhead.com/%sdata/zones', $wowheadLocale));
+            $response = $this->httpGet(sprintf('https://nether.wowhead.com/%sdata/zones', $wowheadLocale));
 
             $lines = explode(PHP_EOL, $response);
             foreach ($lines as $line) {
@@ -273,9 +282,9 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
         }
 
         foreach (self::LOCALE_URL_MAPPING as $locale => $wowheadLocale) {
-            $response = $this->curlGet(
+            $response = $this->httpGet(
                 sprintf('https://www.wowhead.com/%s%szones', $gameVersionPath, $wowheadLocale),
-                [CURLOPT_USERAGENT => self::ZONE_PAGE_USER_AGENT],
+                $this->http(self::ZONE_PAGE_USER_AGENT),
             );
 
             if (preg_match(self::LISTVIEW_PATTERN, $response, $matches) !== 1) {
@@ -304,7 +313,7 @@ class WowheadTranslationService implements WowheadTranslationServiceInterface
     {
         $result = collect();
         foreach (self::LOCALE_URL_MAPPING as $locale => $wowheadLocale) {
-            $response = $this->curlGet(sprintf('https://nether.wowhead.com/%sdata/zones', $wowheadLocale));
+            $response = $this->httpGet(sprintf('https://nether.wowhead.com/%sdata/zones', $wowheadLocale));
 
             $start = strpos($response, self::IDENTIFYING_TOKEN_CONTINENT_NAMES);
             if ($start === false) {

@@ -17,7 +17,7 @@ use RuntimeException;
  * MDT mapping for an icon that was already placed by hand duplicates it on the next reimport (#3993).
  *
  * To get the raw icon: do **not** scrape wowhead.com, its pages 403 the app container - not because of the
- * container, but because {@see \App\Service\Traits\Curl} sends a spoofed Chrome user agent that Cloudflare
+ * container, but because {@see \App\Service\Traits\SendsHttpRequests} sends a spoofed Chrome user agent that Cloudflare
  * rejects (plain curl from the same container gets a 200). Resolve the icon file name from a texture
  * FileDataID through wago.tools' ManifestInterfaceData DB2 and download it off Wowhead's CDN at
  * `wow.zamimg.com`, which serves us fine - `mapicon:downloadmdtitemicons` does exactly that for every MDT
