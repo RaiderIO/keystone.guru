@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCase;
 use Tests\Tier\Tier;
 
@@ -22,6 +23,7 @@ use Tests\Tier\Tier;
  */
 #[Group('Environment')]
 #[Group(Tier::FULL)]
+#[NeedsFullApplication('It checks the application that the full tests run on')]
 final class CachedApplicationStateTest extends TestCase
 {
     private const string RUNTIME_APP_NAME = 'changed-by-cached-application-state-test';

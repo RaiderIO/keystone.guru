@@ -9,6 +9,7 @@ use Monolog\Handler\NoopHandler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCases\PublicTestCase;
 use Tests\Tier\Tier;
 
@@ -104,6 +105,7 @@ final class SentryLogChannelTest extends PublicTestCase
 
     #[Test]
     #[Group(Tier::FULL)]
+    #[NeedsFullApplication('Without the Sentry provider the channel sends nothing at all')]
     public function sentryChannel_givenConfiguredDsn_ignoresRecordsBelowError(): void
     {
         // Arrange
@@ -118,6 +120,7 @@ final class SentryLogChannelTest extends PublicTestCase
 
     #[Test]
     #[Group(Tier::FULL)]
+    #[NeedsFullApplication('Without the Sentry provider the channel sends nothing at all')]
     public function sentryChannel_givenConfiguredDsn_appliesTheExceptionMirrorFilter(): void
     {
         // Arrange

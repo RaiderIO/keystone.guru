@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Html\Html;
 use Symfony\Component\HttpFoundation\Response;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCase;
 use Tests\Tier\Tier;
 
@@ -37,6 +38,7 @@ final class OctaneFlushTest extends TestCase
 
     #[Test]
     #[Group(Tier::FULL)]
+    #[NeedsFullApplication('Without Spatie\'s provider the builder is no singleton, so nothing has to be flushed')]
     public function flushTemporaryContainerInstances_givenSecondRequest_returnsHtmlBuilderReadingSecondRequestState(): void
     {
         // Arrange

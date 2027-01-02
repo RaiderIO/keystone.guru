@@ -22,6 +22,8 @@ final class Tier
 
     public const string DEFAULT_TIER_VARIABLE = 'TEST_DEFAULT_TIER';
 
+    private static bool $lightForced = false;
+
     private function __construct()
     {
     }
@@ -41,7 +43,19 @@ final class Tier
             ));
         }
 
+        if (self::$lightForced) {
+            return self::LIGHT;
+        }
+
         return $declared[0] ?? self::validated($default ?? self::configuredDefault());
+    }
+
+    /**
+     * For the rest of the process, whatever a test declares: how OverTierCheckExtension finds a needless declaration.
+     */
+    public static function forceLight(): void
+    {
+        self::$lightForced = true;
     }
 
     private static function configuredDefault(): string

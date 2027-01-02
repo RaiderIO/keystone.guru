@@ -65,6 +65,7 @@ final class LightRuntimeGuardTest extends TestCase
             'Redis cache store'   => [static fn() => cache()->store('redis')->get('key'), 'Redis'],
             'actingAs'            => [static fn(self $test) => $test->actingAs(new User()), 'the session'],
             'router'              => [static fn() => Route::has('home'), 'the router'],
+            'view'                => [static fn() => view('common.general.alert'), 'a view'],
             'network'             => [static fn() => Http::get('http://127.0.0.1:9/ping'), 'the network (http://127.0.0.1:9/ping'],
             'network past a fake' => [
                 static function (): void {

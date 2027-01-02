@@ -36,7 +36,6 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\TranslationServiceProvider;
 use Illuminate\Validation\ValidationServiceProvider;
-use Illuminate\View\ViewServiceProvider;
 use ReflectionProperty;
 use Tests\TestCase;
 
@@ -61,7 +60,6 @@ final class LightApplication extends Application
         QueueServiceProvider::class,
         TranslationServiceProvider::class,
         ValidationServiceProvider::class,
-        ViewServiceProvider::class,
     ];
 
     /**
@@ -89,6 +87,7 @@ final class LightApplication extends Application
         'router'                => 'the router',
         'session'               => 'the session',
         'session.store'         => 'the session',
+        'view'                  => 'a view',
     ];
 
     private static ?self $prototype = null;

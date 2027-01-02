@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Attributes\NeedsFullApplication;
 use Tests\TestCase;
 use Tests\Tier\Tier;
 
@@ -23,6 +24,7 @@ use Tests\Tier\Tier;
  */
 #[Group('Environment')]
 #[Group(Tier::FULL)]
+#[NeedsFullApplication('It checks the application that the full tests run on')]
 final class TestEnvironmentTest extends TestCase
 {
     #[Test]

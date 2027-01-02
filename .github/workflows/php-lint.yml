@@ -1,7 +1,7 @@
 name: PHP Lint
 
-# PHPStan + php-cs-fixer in one job (#4343). Renamed from `phpstan` — the required status
-# context in branch protection must follow the rename.
+# PHPStan, php-cs-fixer and the over-tier check in one job. Branch protection requires the job by its
+# name, so the two have to change together.
 #
 # No base-branch filter on pull_request: stacked PRs (one PR targeting another open PR's branch)
 # must run the same analysis as PRs against master (#4074).
@@ -29,10 +29,11 @@ jobs:
 
     steps:
       - name: Checkout for local actions
-        # Shallow on purpose: nothing in CI reads git history (the only git command is
-        # `git rev-parse HEAD` for the version file), and a full fetch of 46 branches + 448 tags
-        # cost 10-15 minutes per job (#4135).
+        # Shallow on purpose: a full fetch of every branch and tag costs 10-15 minutes per job.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Depth 2 brings the first parent of the merge commit, for the over-tier check's diff.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
       - name: Common PHP/Laravel setup
         uses: ./.github/actions/php-ci-setup
@@ -57,6 +58,11 @@ jobs:
 
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=1G
+
+      # Here and not in php-tests: it needs no database, and this job reports first.
+      - name: Check that no changed test declares the full tier without needing it
+        if: github.event_name == 'pull_request'
+        run: scripts/ci/check-over-tier.sh --changed-since HEAD^1
 
       - name: Save the PHP CS Fixer and PHPStan result caches
         if: github.event_name == 'push'
