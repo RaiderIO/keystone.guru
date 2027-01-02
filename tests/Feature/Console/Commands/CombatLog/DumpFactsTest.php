@@ -56,6 +56,7 @@ final class DumpFactsTest extends PublicTestCase
             // The run context the Rust fixtures test passes too
             'run context'                  => ['npcworth_run_context', ['--key-level' => '14', '--affix-ids' => '9,152']],
             'walk graph'                   => ['walkgraph_challenge_mode', []],
+            'walk graph infinite position' => ['walkgraph_infinite_position', []],
             'encounter attempts'           => ['encountermechanic_encounter_attempts', []],
             'encounter data float formats' => ['encountermechanic_float_formats', []],
             'npc sightings'                => ['createmissingnpc_sightings', []],
