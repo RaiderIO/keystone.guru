@@ -2,54 +2,30 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\Brushline\BrushlineChangedEvent;
-use App\Events\Models\Brushline\BrushlineDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
 use App\Exceptions\Model\ModelNotPersistedException;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Brushline\APIBrushlineFormRequest;
 use App\Models\Brushline;
 use App\Models\DungeonRoute\DungeonRoute;
-use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Override;
 use Throwable;
 
-class AjaxBrushlineController extends AjaxMappingModelBaseController
+class AjaxBrushlineController extends Controller
 {
     /**
-     * @return Brushline|Response
-     *
-     * @throws AuthorizationException
      * @throws Throwable
      */
     public function store(
-        APIBrushlineFormRequest     $request,
-        CoordinatesServiceInterface $coordinatesService,
-        DungeonRoute                $dungeonRoute,
-        ?Brushline                  $brushline = null,
-    ) {
-        $validated = $request->validated();
-
-        return $this->storeModel(
-            $coordinatesService,
-            null,
-            array_merge($validated, [
-                'dungeon_route_id' => $dungeonRoute->id,
-                'polyline_id'      => $brushline?->polyline_id ?? -1, // @phpstan-ignore nullsafe.neverNull
-            ]),
-            Brushline::class,
-            $brushline,
-            null,
-            $dungeonRoute,
-        );
+        APIBrushlineFormRequest   $request,
+        MapObjectServiceInterface $mapObjectService,
+        DungeonRoute              $dungeonRoute,
+        ?Brushline                $brushline = null,
+    ): Brushline {
+        return $mapObjectService->saveMapObject(Brushline::class, $brushline, $request->validated(), null, $dungeonRoute, $request->user());
     }
 
     /**
@@ -72,67 +48,18 @@ class AjaxBrushlineController extends AjaxMappingModelBaseController
     }
 
     /**
-     * @return Response|ResponseFactory
-     *
-     * @throws AuthorizationException
+     * @throws Throwable
      */
-    public function delete(Request $request, DungeonRoute $dungeonRoute, Brushline $brushline)
-    {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteBrushline($request, $dungeonRoute, $brushline);
-    }
-
-    /**
-     * @return Response|ResponseFactory
-     *
-     * @throws AuthorizationException
-     */
-    private function deleteBrushline(Request $request, DungeonRoute $dungeonRoute, Brushline $brushline)
-    {
-        $deleted = DB::transaction(function () use ($dungeonRoute, $brushline): bool {
-            // Nothing has been written yet, so there is nothing to roll back
-            if (!$brushline->delete()) {
-                return false;
-            }
-
-            $this->dungeonRouteChanged($dungeonRoute, $brushline, null);
-
-            // Touch the route so that the thumbnail gets updated
-            $dungeonRoute->touch();
-
-            return true;
-        });
-
-        if ($deleted) {
-            // Broadcast only once the delete is committed, so no listener can read pre-commit state
-            if (Auth::check()) {
-                /** @var \App\Models\User $user */
-                $user = Auth::getUser();
-
-                try {
-                    broadcast(new BrushlineDeletedEvent($dungeonRoute, $user, $brushline));
-                } catch (BroadcastException) {
-                    // We don't really care if the broadcast fails, so just catch the exception and move on
-                }
-            }
-
-            $result = response()->noContent();
-        } else {
+    public function delete(
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        DungeonRoute              $dungeonRoute,
+        Brushline                 $brushline,
+    ): Response {
+        if (!$mapObjectService->deleteMapObject($brushline, $dungeonRoute, $request->user())) {
             throw new ModelNotPersistedException(__('controller.brushline.error.unable_to_delete_brushline'));
         }
 
-        return $result;
-    }
-
-    #[Override]
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Brushline|Model             $model,
-    ): ModelChangedEvent {
-        return new BrushlineChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }

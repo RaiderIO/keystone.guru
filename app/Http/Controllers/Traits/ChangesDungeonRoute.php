@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Traits;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteChange;
+use App\Models\User;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,20 @@ trait ChangesDungeonRoute
         ?Model       $afterModel,
         ?callable    $modifyAttributes = null,
     ): void {
+        $this->dungeonRouteChangedBy($dungeonRoute, Auth::user(), $beforeModel, $afterModel, $modifyAttributes);
+    }
+
+    /**
+     * @param  User|null $user The user the change is logged for, null when nobody is logged in
+     * @throws Exception
+     */
+    public function dungeonRouteChangedBy(
+        DungeonRoute $dungeonRoute,
+        ?User        $user,
+        ?Model       $beforeModel,
+        ?Model       $afterModel,
+        ?callable    $modifyAttributes = null,
+    ): void {
         // We only care for these changes when the route is part of a team
         if ($dungeonRoute->team_id === -1) {
             return;
@@ -36,8 +51,6 @@ trait ChangesDungeonRoute
         if ($beforeModel === null && $afterModel === null) {
             throw new Exception('Must have at least a $beforeModel OR $afterModel');
         }
-
-        $user = Auth::user();
 
         $boolToInt        = fn($value) => is_bool($value) ? (int)$value : $value;
         $beforeAttributes = $beforeModel !== null ? array_map($boolToInt, $beforeModel->getAttributes()) : [];

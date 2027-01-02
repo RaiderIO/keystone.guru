@@ -2,97 +2,40 @@
 
 namespace App\Http\Controllers\Ajax;
 
-use App\Events\Models\EnemyForcesCheckpoint\EnemyForcesCheckpointChangedEvent;
-use App\Events\Models\EnemyForcesCheckpoint\EnemyForcesCheckpointDeletedEvent;
-use App\Events\Models\ModelChangedEvent;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\EnemyForcesCheckpoint\EnemyForcesCheckpointFormRequest;
 use App\Models\EnemyForcesCheckpoint;
 use App\Models\Mapping\MappingVersion;
-use App\Models\User;
-use App\Service\Coordinates\CoordinatesServiceInterface;
-use DB;
-use Illuminate\Broadcasting\BroadcastException;
-use Illuminate\Contracts\Routing\ResponseFactory;
-use Illuminate\Database\Eloquent\Model;
+use App\Service\MapObject\MapObjectServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
 use Throwable;
 
-class AjaxEnemyForcesCheckpointController extends AjaxMappingModelBaseController
+class AjaxEnemyForcesCheckpointController extends Controller
 {
     /**
-     * @return EnemyForcesCheckpoint
-     *
      * @throws Throwable
      */
     public function store(
         EnemyForcesCheckpointFormRequest $request,
-        CoordinatesServiceInterface      $coordinatesService,
+        MapObjectServiceInterface        $mapObjectService,
         MappingVersion                   $mappingVersion,
         ?EnemyForcesCheckpoint           $enemyForcesCheckpoint = null,
     ): EnemyForcesCheckpoint {
-        /** @var EnemyForcesCheckpoint */
-        return $this->storeModel(
-            $coordinatesService,
-            $mappingVersion,
-            $request->validated(),
-            EnemyForcesCheckpoint::class,
-            $enemyForcesCheckpoint,
-        );
+        return $mapObjectService->saveMapObject(EnemyForcesCheckpoint::class, $enemyForcesCheckpoint, $request->validated(), $mappingVersion, null, $request->user());
     }
 
     /**
-     * @return Response|ResponseFactory
-     *
      * @throws Throwable
      */
-    public function delete(Request $request, MappingVersion $mappingVersion, EnemyForcesCheckpoint $enemyForcesCheckpoint)
-    {
-        // route:cache serializes this method; a body whose only $this usage sits inside a
-        // nested closure is reconstructed unbound. Delegating keeps a top-level $this read
-        // here, and the closures below compile normally inside a regular method (#4329).
-        return $this->deleteEnemyForcesCheckpoint($request, $mappingVersion, $enemyForcesCheckpoint);
-    }
+    public function delete(
+        Request                   $request,
+        MapObjectServiceInterface $mapObjectService,
+        MappingVersion            $mappingVersion,
+        EnemyForcesCheckpoint     $enemyForcesCheckpoint,
+    ): Response {
+        $mapObjectService->deleteMapObject($enemyForcesCheckpoint, null, $request->user());
 
-    /**
-     * @return Response|ResponseFactory
-     *
-     * @throws Throwable
-     */
-    private function deleteEnemyForcesCheckpoint(Request $request, MappingVersion $mappingVersion, EnemyForcesCheckpoint $enemyForcesCheckpoint)
-    {
-        return DB::transaction(function () use ($enemyForcesCheckpoint) {
-            // The model's `deleted` hook releases its member enemies, so they don't keep pointing at
-            // a deleted checkpoint.
-            if ($enemyForcesCheckpoint->delete()) {
-                // Trigger mapping changed event so the mapping gets saved across all environments
-                $this->mappingChanged($enemyForcesCheckpoint, null);
-
-                if (Auth::check()) {
-                    /** @var User $user */
-                    $user = Auth::user();
-
-                    try {
-                        broadcast(new EnemyForcesCheckpointDeletedEvent($enemyForcesCheckpoint->floor->dungeon, $user, $enemyForcesCheckpoint));
-                    } catch (BroadcastException) {
-                        // Ignore broadcast failures
-                    }
-                }
-            }
-
-            $result = response()->noContent();
-
-            return $result;
-        });
-    }
-
-    protected function getModelChangedEvent(
-        CoordinatesServiceInterface $coordinatesService,
-        Model                       $context,
-        User                        $user,
-        Model                       $model,
-    ): ModelChangedEvent {
-        return new EnemyForcesCheckpointChangedEvent($context, $user, $model);
+        return response()->noContent();
     }
 }

@@ -1,13 +1,8 @@
 <?php
-/**
- * Created by PhpStorm.
- * User: wouterk
- * Date: 18-2-2019
- * Time: 17:51
- */
 
-namespace App\Http\Controllers\Traits;
+namespace App\Service\MapObject\Traits;
 
+use App\Http\Controllers\Traits\ChangesDungeonRoute;
 use App\Logic\Structs\LatLng;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Floor\Floor;
@@ -15,10 +10,10 @@ use App\Models\Interfaces\HasPolylineInterface;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Patreon\PatreonBenefit;
 use App\Models\Polyline;
+use App\Models\User;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use Exception;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 trait SavesPolylines
@@ -44,6 +39,7 @@ trait SavesPolylines
         Polyline                    $polyline,
         HasPolylineInterface&Model  $ownerModel,
         array                       $data,
+        ?User                       $user,
         bool                        $requireRealFloor = false,
         ?Floor                      $storedFloor = null,
     ): Polyline {
@@ -80,7 +76,6 @@ trait SavesPolylines
 
             // The submitted vertices were validated against this limit, but their real-floor equivalents can be longer
             if (strlen($data['vertices_json']) > Polyline::VERTICES_JSON_MAX_LENGTH) {
-                // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
                 throw ValidationException::withMessages([
                     'polyline.vertices_json' => __('validation.max.string', [
                         'attribute' => 'polyline.vertices_json',
@@ -96,14 +91,14 @@ trait SavesPolylines
             'model_id'       => $ownerModel->getKey(),
             'model_class'    => $ownerModel::class,
             'color'          => $data['color'],
-            'color_animated' => Auth::user()?->hasPatreonBenefit(PatreonBenefit::ANIMATED_POLYLINES) ?
+            'color_animated' => $user?->hasPatreonBenefit(PatreonBenefit::ANIMATED_POLYLINES) ?
                     $data['color_animated'] : null,
             'weight'        => (int)($data['weight'] ?? 3),
             'vertices_json' => $data['vertices_json'],
         ]);
 
         if ($dungeonRoute !== null) {
-            $this->dungeonRouteChanged($dungeonRoute, $beforePolyline->exists ? $beforePolyline : null, $polyline);
+            $this->dungeonRouteChangedBy($dungeonRoute, $user, $beforePolyline->exists ? $beforePolyline : null, $polyline);
         }
 
         // Couple the model to the newly created/updated polyline
@@ -147,7 +142,6 @@ trait SavesPolylines
         }
 
         if (count($realFloors) > 1) {
-            // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
             throw ValidationException::withMessages([
                 'polyline.vertices_json' => __('validation.custom.facade_location.straddles_floor_union_areas'),
             ]);
@@ -159,7 +153,6 @@ trait SavesPolylines
 
         $realFloor = array_values($realFloors)[0] ?? $storedFloor;
         if ($realFloor === null) {
-            // @phpstan-ignore controllerValidation.exception (only the facade conversion inside the save transaction finds this; a Form Request would have to repeat it)
             throw ValidationException::withMessages([
                 'polyline.vertices_json' => __('validation.custom.facade_location.outside_floor_union_areas'),
             ]);
