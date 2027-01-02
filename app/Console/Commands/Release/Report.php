@@ -20,6 +20,16 @@ class Report extends Command
      */
     private const int DISCORD_EMBED_DESCRIPTION_LIMIT = 4096;
 
+    /**
+     * @var int Discord shows the images of up to four embeds with the same URL together, as one embed
+     */
+    private const int DISCORD_EMBED_IMAGE_LIMIT = 4;
+
+    /**
+     * @var string An image in Markdown, or as the tag that GitHub's editor makes of an upload, with the space before it
+     */
+    private const string IMAGE_PATTERN = '/\s*(?|!\[[^\]]*\]\(\s*<?([^\s<>)]+)>?[^)]*\)|<img\b[^>]*?\bsrc="([^"]+)"[^>]*>)/i';
+
     private const string PLATFORM_DISCORD = 'discord';
 
     private const string PLATFORM_NOTIFICATION = 'notification';
@@ -216,7 +226,9 @@ class Report extends Command
      */
     private function getDiscordEmbeds(array $githubRelease, ?array $previousGithubRelease): array
     {
-        $body = trim((string)$githubRelease['body']);
+        // Discord shows an image in a description as its Markdown
+        $body      = trim((string)preg_replace(self::IMAGE_PATTERN, '', (string)$githubRelease['body']));
+        $imageUrls = $this->getImageUrls((string)$githubRelease['body']);
         // Only mention everyone for major upgrades
         if ($this->isMajorUpgrade($githubRelease, $previousGithubRelease)) {
             $body = sprintf("@everyone\n%s", $body);
@@ -246,7 +258,7 @@ class Report extends Command
             $description = sprintf("%s\n\n%s", $truncatedBody, $footer);
         }
 
-        return [
+        $embeds = [
             [
                 'color' => 14641434,
                 // '#DF691A'
@@ -260,6 +272,29 @@ class Report extends Command
                 ],
             ],
         ];
+
+        foreach ($imageUrls as $index => $imageUrl) {
+            $embeds[$index] = [
+                ...($embeds[$index] ?? ['url' => $githubRelease['html_url']]),
+                'image' => ['url' => $imageUrl],
+            ];
+        }
+
+        return $embeds;
+    }
+
+    /**
+     * @return list<string> The images that Discord can show, in the order of the text
+     */
+    private function getImageUrls(string $body): array
+    {
+        preg_match_all(self::IMAGE_PATTERN, $body, $matches);
+
+        return array_slice(
+            array_values(array_filter($matches[1], static fn(string $imageUrl): bool => str_starts_with($imageUrl, 'https://'))),
+            0,
+            self::DISCORD_EMBED_IMAGE_LIMIT,
+        );
     }
 
     /** @param array<string, mixed> $githubRelease */
