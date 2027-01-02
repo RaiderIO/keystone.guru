@@ -59,6 +59,14 @@ $howItWorks = [
 ?>
 @extends('layouts.sitepage', ['title' => __('view_compendium.index.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_compendium.index.title'),
+        'description' => __('view_compendium.index.linkpreview_description'),
+        'descriptionIsComplete' => true,
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_compendium.index.header') }}
 @endsection

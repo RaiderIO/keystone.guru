@@ -20,6 +20,10 @@ use Illuminate\Support\Collection;
     'title'             => __('view_compendium.spell.show.title', ['name' => $spell->getTranslatedName()]),
 ])
 
+@section('linkpreview')
+    @include('compendium.spell.sections.linkpreview')
+@endsection
+
 @section('scripts')
     @parent
 

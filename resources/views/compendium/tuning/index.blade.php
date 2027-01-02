@@ -12,15 +12,30 @@ use Illuminate\Support\Collection;
  * @var array<string, Collection<int, SpellTuningChange>>                                                $changesByBuild      keyed by to_build
  * @var Collection<int, Dungeon>                                                                         $gameVersionDungeons
  */
+
+$title = $contextDungeon === null
+    ? __('view_compendium.tuning.index.title')
+    : __('view_compendium.tuning.index.title_dungeon', ['dungeon' => __($contextDungeon->name)]);
 ?>
 @extends('layouts.sitepage', [
     'breadcrumbs'         => $contextDungeon === null ? 'compendium.tuning.index' : 'compendium.tuning',
     'breadcrumbsParams'   => $contextDungeon === null ? [] : [$contextDungeon],
-    'title'               => __('view_compendium.tuning.index.title'),
+    'title'               => $title,
     'dungeonContextLinks' => $gameVersionDungeons->mapWithKeys(fn (Dungeon $dungeon) => [
         $dungeon->key => route('compendium.tuning', ['dungeon' => $dungeon])
     ]),
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => $contextDungeon === null
+            ? __('view_compendium.tuning.index.linkpreview_description')
+            : __('view_compendium.tuning.index.linkpreview_description_dungeon', ['dungeon' => __($contextDungeon->name)]),
+        'descriptionIsComplete' => true,
+        'image' => $contextDungeon?->getLinkPreviewImageUrl(),
+    ])
+@endsection
 
 @section('scripts')
     @parent

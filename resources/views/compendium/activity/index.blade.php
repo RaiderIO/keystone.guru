@@ -13,14 +13,25 @@ use Illuminate\Support\Collection;
  * @var array<string, Collection<int, CombatLogNpcEvent|CombatLogSpellEvent>> $eventsByDay
  * @var Collection<int, Dungeon>                                              $gameVersionDungeons
  */
+
+$title = __('view_compendium.activity.index.title', ['dungeon' => __($contextDungeon->name)]);
 ?>
 @extends('layouts.sitepage', [
     'breadcrumbsParams' => [$contextDungeon],
-    'title'             => __('view_compendium.activity.index.title'),
+    'title'             => $title,
     'dungeonContextLinks' => $gameVersionDungeons->mapWithKeys(fn (Dungeon $dungeon) => [
         $dungeon->key => route('compendium.activity', ['dungeon' => $dungeon])
     ]),
 ])
+
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => $title,
+        'description' => __('view_compendium.activity.index.linkpreview_description', ['dungeon' => __($contextDungeon->name)]),
+        'descriptionIsComplete' => true,
+        'image' => $contextDungeon->getLinkPreviewImageUrl(),
+    ])
+@endsection
 
 @section('header-title')
     {{ __('view_compendium.activity.index.header') }}

@@ -2,10 +2,11 @@
 
 return [
     'index' => [
-        'title'       => 'Compendium',
-        'header'      => 'Compendium',
-        'intro'       => 'The Compendium is a community-powered encyclopedia of all dungeons in the current season of the game. Look up exactly what each NPC does, which spells they cast, how to counter them, and which crowd control works on them.',
-        'data_source' => [
+        'title'                   => 'Compendium',
+        'header'                  => 'Compendium',
+        'linkpreview_description' => 'Look up any enemy or spell in the World of Warcraft dungeons: which spells an enemy casts, what counters them and which crowd control works on it.',
+        'intro'                   => 'The Compendium is a community-powered encyclopedia of all dungeons in the current season of the game. Look up exactly what each NPC does, which spells they cast, how to counter them, and which crowd control works on them.',
+        'data_source'             => [
             'title'       => 'Always up-to-date',
             'description' => 'The Compendium is kept real-time by combat logs that players upload automatically through the Raider.IO client. Every tracked run quietly improves the data for everyone.',
             'cta'         => 'Install the Raider.IO client',
@@ -91,18 +92,32 @@ return [
     ],
     'npc' => [
         'index' => [
-            'title'                 => 'NPC Compendium',
-            'header'                => 'NPC Compendium',
-            'boss'                  => 'Boss',
-            'table_header_name'     => 'Name',
-            'table_header_dungeons' => 'Dungeons',
-            'table_header_spells'   => 'Spells',
+            'title'                   => ':dungeon - NPC Compendium',
+            'header'                  => 'NPC Compendium',
+            'linkpreview_description' => 'All bosses and other enemies in :dungeon and the spells they cast. Open one for its health, what counters its spells and which crowd control works on it.',
+            'boss'                    => 'Boss',
+            'table_header_name'       => 'Name',
+            'table_header_dungeons'   => 'Dungeons',
+            'table_header_spells'     => 'Spells',
         ],
         'show' => [
             'title'   => ':name - NPC Compendium',
             'wowhead' => 'View on Wowhead',
         ],
         'sections' => [
+            'linkpreview' => [
+                'classification' => [
+                    'normal'    => ':name is an enemy in :dungeons.',
+                    'elite'     => ':name is an elite enemy in :dungeons.',
+                    'rare'      => ':name is a rare enemy in :dungeons.',
+                    'boss'      => ':name is a boss in :dungeons.',
+                    'finalboss' => ':name is the final boss of :dungeons.',
+                ],
+                'no_dungeon'                   => ':name is an enemy in World of Warcraft.',
+                'spells'                       => '{1} See the spell :first, with its damage school, dispel type and what counters it.|[2,*] See spells such as :first and :second, with their damage school, dispel type and what counters them.',
+                'no_spells'                    => 'See its health, creature type and which crowd control works on it.',
+                'no_spells_no_characteristics' => 'See its health, creature type and how it reacts to players.',
+            ],
             'header' => [
                 'level'             => 'Level',
                 'dangerous'         => 'Dangerous',
@@ -223,17 +238,27 @@ return [
     ],
     'spell' => [
         'index' => [
-            'title'                 => 'Spell Compendium',
-            'header'                => 'Spell Compendium',
-            'table_header_name'     => 'Name',
-            'table_header_dungeons' => 'Dungeons',
-            'table_header_used_by'  => 'Used by',
+            'title'                   => ':dungeon - Spell Compendium',
+            'header'                  => 'Spell Compendium',
+            'linkpreview_description' => 'All spells that enemies cast in :dungeon and who casts them. Open one for what it does, its damage school, dispel type, cast time and what counters it.',
+            'table_header_name'       => 'Name',
+            'table_header_dungeons'   => 'Dungeons',
+            'table_header_used_by'    => 'Used by',
         ],
         'show' => [
             'title'   => ':name - Spell Compendium',
             'wowhead' => 'View on Wowhead',
         ],
         'sections' => [
+            'linkpreview' => [
+                'cast_by_in'  => ':spell is a spell cast by :casters in :dungeons.',
+                'cast_by'     => ':spell is a spell cast by :casters.',
+                'class_spell' => ':spell is a spell of the :class class.',
+                'seen_in'     => ':spell is a spell used in :dungeons.',
+                'unknown'     => ':spell is a spell in World of Warcraft.',
+                'casters'     => '{1} :first|{2} :first and :second|[3,*] :first and :others other enemies',
+                'details'     => 'See its damage school, cast time, dispel type and what counters it.',
+            ],
             'header' => [
                 'aura'   => 'Aura',
                 'debuff' => 'Debuff',
@@ -282,17 +307,22 @@ return [
     ],
     'activity' => [
         'index' => [
-            'title'  => 'Compendium Activity',
-            'header' => 'Compendium Activity',
-            'empty'  => 'No activity recorded yet. Check back later while we gather a baseline for this dungeon - the first day a dungeon is observed is skipped, because everything about it is new at once.',
+            'title'                   => ':dungeon - Compendium Activity',
+            'header'                  => 'Compendium Activity',
+            'linkpreview_description' => 'What combat logs showed to be new or different in :dungeon, day by day: enemy spells, what counters them and which crowd control works.',
+            'empty'                   => 'No activity recorded yet. Check back later while we gather a baseline for this dungeon - the first day a dungeon is observed is skipped, because everything about it is new at once.',
         ],
         'day' => [
-            'title'  => ':date - Compendium Activity',
-            'header' => 'Compendium Activity for :date',
-            'empty'  => 'No activity recorded for this day.',
+            'title'                   => ':dungeon, :date - Compendium Activity',
+            'header'                  => 'Compendium Activity for :date',
+            'linkpreview_description' => '{0} Nothing new was recorded about the enemies and spells of :dungeon on :date.|{1} :count change to what is known about the enemies of :dungeon on :date: their spells, what counters them and which crowd control works.|[2,*] :count changes to what is known about the enemies of :dungeon on :date: their spells, what counters them and which crowd control works.',
+            'empty'                   => 'No activity recorded for this day.',
         ],
     ],
     'sections' => [
+        'linkpreview' => [
+            'dungeons' => '{1} :first|{2} :first and :second|[3,*] :first and :others other dungeons',
+        ],
         // Shared primitive rendering a list of spell tuning changes (compendium/sections/tuning_change_list)
         'tuning_change_list' => [
             'kinds' => [
@@ -317,27 +347,32 @@ return [
     ],
     'tuning' => [
         'index' => [
-            'title'                    => 'Spell Tuning',
-            'header'                   => 'Spell Tuning',
-            'header_dungeon'           => 'Spell Tuning - :dungeon',
-            'intro'                    => 'What each game patch changed about NPC spells, in the numbers players actually see. Only changes to the numbers count - a reworded description with the same numbers is not listed.',
-            'empty'                    => 'No tuning changes recorded yet.',
-            'all_dungeons'             => 'All dungeons',
-            'show_all_dungeons'        => 'Show all dungeons',
-            'build_title'              => 'Build :build',
-            'build_subtitle'           => 'compared with :from',
-            'changed_spells'           => ':count spell changed|:count spells changed',
-            'build_no_changes'         => 'This build did not change the numbers of any NPC spell.',
-            'build_no_changes_dungeon' => 'This build did not change the numbers of any NPC spell in this dungeon.',
+            'title'                           => 'Spell Tuning',
+            'title_dungeon'                   => ':dungeon - Spell Tuning',
+            'header'                          => 'Spell Tuning',
+            'header_dungeon'                  => 'Spell Tuning - :dungeon',
+            'linkpreview_description'         => 'What each World of Warcraft patch changed about the spells of dungeon enemies: damage, durations and cooldowns, with the old and the new numbers.',
+            'linkpreview_description_dungeon' => 'What each patch changed about the spells of the enemies in :dungeon: damage, durations and cooldowns, with the old and the new numbers.',
+            'intro'                           => 'What each game patch changed about NPC spells, in the numbers players actually see. Only changes to the numbers count - a reworded description with the same numbers is not listed.',
+            'empty'                           => 'No tuning changes recorded yet.',
+            'all_dungeons'                    => 'All dungeons',
+            'show_all_dungeons'               => 'Show all dungeons',
+            'build_title'                     => 'Build :build',
+            'build_subtitle'                  => 'compared with :from',
+            'changed_spells'                  => ':count spell changed|:count spells changed',
+            'build_no_changes'                => 'This build did not change the numbers of any NPC spell.',
+            'build_no_changes_dungeon'        => 'This build did not change the numbers of any NPC spell in this dungeon.',
         ],
     ],
     'class' => [
         'index' => [
-            'title'  => 'Class Compendium',
-            'header' => 'Class Compendium',
+            'title'                   => 'Class Compendium',
+            'header'                  => 'Class Compendium',
+            'linkpreview_description' => 'Pick your class to see its crowd control spells per dungeon: which bosses they work on, and which enemies were never affected by them.',
         ],
         'show' => [
-            'title'                       => ':name - By Class',
+            'title'                       => ':name in :dungeon - By Class',
+            'linkpreview_description'     => 'Crowd control spells of the :name class in :dungeon: what each one does, which bosses it works on and which enemies were never affected by it.',
             'table_header_spell'          => 'Spell',
             'table_header_characteristic' => 'Characteristic',
             'table_header_npcs'           => 'Notable NPCs',

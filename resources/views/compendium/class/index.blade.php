@@ -12,6 +12,14 @@ use Illuminate\Support\Facades\Auth;
 ?>
 @extends('layouts.sitepage', ['title' => __('view_compendium.class.index.title')])
 
+@section('linkpreview')
+    @include('common.general.linkpreview', [
+        'title' => __('view_compendium.class.index.title'),
+        'description' => __('view_compendium.class.index.linkpreview_description'),
+        'descriptionIsComplete' => true,
+    ])
+@endsection
+
 @section('header-title')
     {{ __('view_compendium.class.index.header') }}
 @endsection
