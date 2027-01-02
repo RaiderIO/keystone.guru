@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\DungeonRoute;
 
-use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Illuminate\Console\Command;
 
@@ -22,10 +22,11 @@ class QueueThumbnail extends Command
      */
     protected $description = 'Path B: queues a route thumbnail refresh onto the shared queue for Horizon (the only Chrome-capable container) to render to the public disk, visible to all stacks. See the generating-thumbnails skill.';
 
-    public function handle(ThumbnailServiceInterface $thumbnailService): int
-    {
-        /** @var DungeonRoute|null $dungeonRoute */
-        $dungeonRoute = DungeonRoute::where('public_key', $this->argument('publicKey'))->first();
+    public function handle(
+        ThumbnailServiceInterface       $thumbnailService,
+        DungeonRouteRepositoryInterface $dungeonRouteRepository,
+    ): int {
+        $dungeonRoute = $dungeonRouteRepository->findByPublicKey((string)$this->argument('publicKey'));
 
         if ($dungeonRoute === null) {
             $this->error(sprintf('No dungeon route found with public key %s.', $this->argument('publicKey')));

@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\Models\DungeonStart;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -26,6 +27,13 @@ interface DungeonStartRepositoryInterface extends BaseRepositoryInterface
      * start has no comment or no such start exists.
      */
     public function findMatchingDungeonStartIdInMappingVersion(int $dungeonStartId, int $mappingVersionId): ?int;
+
+    /**
+     * The starts of the mapping version by id, with their floor loaded.
+     *
+     * @return Collection<int, DungeonStart>
+     */
+    public function getByMappingVersionWithFloor(MappingVersion $mappingVersion): Collection;
 
     /**
      * Every dungeon start, in any mapping version, that points at the given dungeon - with its floor and that

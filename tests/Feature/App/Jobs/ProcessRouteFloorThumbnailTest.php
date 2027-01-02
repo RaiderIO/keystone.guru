@@ -47,7 +47,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
             // Act
             $this->expectException(Exception::class);
 
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
         } finally {
             // Assert - the job never dispatches a copy of itself; the queue worker retries it instead
             Queue::assertNotPushed(ProcessRouteFloorThumbnail::class);
@@ -73,7 +73,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
 
             // Assert
             Queue::assertNotPushed(ProcessRouteFloorThumbnail::class);
@@ -105,7 +105,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
             $this->expectException(ThumbnailRenderFailedException::class);
 
             // Act - outside a queue worker attempts() is 1
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
         } finally {
             $dungeonRoute->delete();
         }
@@ -131,7 +131,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
         } finally {
             $dungeonRoute->delete();
         }
@@ -228,7 +228,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
 
             // Assert - no exception, so $tries is untouched and the job simply completes
             Queue::assertNotPushed(ProcessRouteFloorThumbnail::class);
@@ -263,7 +263,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true), 'handle']);
 
             // Assert
             $dungeonRoute->refresh();
@@ -298,7 +298,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1, true, DungeonRouteThumbnailVariant::Hero)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1, true, DungeonRouteThumbnailVariant::Hero), 'handle']);
 
             // Assert
             $this->assertSame($queuedAt, $dungeonRoute->refresh()->thumbnail_refresh_queued_at->toDateTimeString());
@@ -328,7 +328,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1), 'handle']);
 
             // Assert - also the expectation set on the thumbnail service mock above
             $this->assertSame(1, $events->count('handleThumbnailAlreadyUpToDate'));
@@ -358,7 +358,7 @@ final class ProcessRouteFloorThumbnailTest extends PublicTestCase
 
         try {
             // Act
-            new ProcessRouteFloorThumbnail($dungeonRoute, 1)->handle();
+            app()->call([new ProcessRouteFloorThumbnail($dungeonRoute, 1), 'handle']);
 
             // Assert - also the expectation set on the thumbnail service mock above
             $this->assertSame(0, $events->count('handleThumbnailAlreadyUpToDate'));

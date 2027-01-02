@@ -30,6 +30,21 @@ interface NpcEnemyForcesRepositoryInterface extends BaseRepositoryInterface
     public function findByMappingVersionAndNpcId(MappingVersion $mappingVersion, int $npcId): ?NpcEnemyForces;
 
     /**
+     * What each NPC of the mapping version gives in enemy forces, without the rest of the row.
+     *
+     * @return Collection<int, int> NPC id => enemy forces
+     */
+    public function getEnemyForcesOfMappingVersionByNpcId(MappingVersion $mappingVersion): Collection;
+
+    /**
+     * The enemy forces of these NPCs in the mapping version, with their NPC loaded.
+     *
+     * @param  array<int, int>                 $npcIds
+     * @return Collection<int, NpcEnemyForces> By NPC id
+     */
+    public function getWithNpcByMappingVersionKeyedByNpcId(MappingVersion $mappingVersion, array $npcIds): Collection;
+
+    /**
      * The enemy forces of the mapping version, optionally only of the given NPCs, keyed by NPC id.
      *
      * @param  Collection<int, int>|null       $npcIds

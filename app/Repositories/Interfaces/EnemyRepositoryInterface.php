@@ -5,6 +5,7 @@ namespace App\Repositories\Interfaces;
 use App\Models\Enemy;
 use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,6 +21,28 @@ use Illuminate\Support\Collection;
  */
 interface EnemyRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Every enemy of the mapping version.
+     *
+     * @return Collection<int, Enemy>
+     */
+    public function getByMappingVersion(MappingVersion $mappingVersion): Collection;
+
+    /**
+     * Every enemy of the mapping version, with its NPC and floor loaded.
+     *
+     * @return EloquentCollection<int, Enemy>
+     */
+    public function getByMappingVersionWithNpcAndFloor(MappingVersion $mappingVersion): EloquentCollection;
+
+    /**
+     * The enemies a planned route can pull: on a floor, of an NPC, and neither teeming nor seasonal. By id, with their
+     * NPC, its health and their floor loaded.
+     *
+     * @return Collection<int, Enemy>
+     */
+    public function getForRoutePlanning(MappingVersion $mappingVersion): Collection;
+
     /**
      * @param  MappingVersion         $mappingVersion
      * @return Collection<int, Enemy>

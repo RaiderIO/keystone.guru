@@ -118,6 +118,11 @@ class DungeonRepository extends DatabaseRepository implements DungeonRepositoryI
         return Dungeon::whereIn('id', $dungeonIds)->get();
     }
 
+    public function getByKeys(array $keys): Collection
+    {
+        return Dungeon::query()->whereIn('key', $keys)->get();
+    }
+
     /**
      * @param  array<int, int>          $zoneIds
      * @return Collection<int, Dungeon>

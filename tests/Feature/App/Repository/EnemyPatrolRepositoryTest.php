@@ -59,6 +59,25 @@ final class EnemyPatrolRepositoryTest extends PublicTestCase
         }
     }
 
+    #[Test]
+    public function countByMappingVersion_givenPatrolsInTwoMappingVersions_returnsTheCountOfTheGivenOne(): void
+    {
+        // Arrange
+        $dungeon        = $this->createDungeon();
+        $otherDungeon   = $this->createDungeon();
+        $floorId        = $dungeon->floors()->firstOrFail()->id;
+        $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
+        $this->createPatrol($mappingVersion->id, $floorId);
+        $this->createPatrol($mappingVersion->id, $floorId);
+        $this->createPatrol($otherDungeon->mappingVersions()->firstOrFail()->id, $floorId);
+
+        // Act
+        $result = $this->repository->countByMappingVersion($mappingVersion);
+
+        // Assert
+        $this->assertSame(2, $result);
+    }
+
     private function createPatrol(int $mappingVersionId, int $floorId): EnemyPatrol
     {
         return EnemyPatrol::create([

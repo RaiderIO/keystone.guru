@@ -69,6 +69,12 @@ interface DungeonRepositoryInterface extends BaseRepositoryInterface
     public function getByIds(array $dungeonIds): Collection;
 
     /**
+     * @param  array<int, string>       $keys
+     * @return Collection<int, Dungeon>
+     */
+    public function getByKeys(array $keys): Collection;
+
+    /**
      * @param  array<int, int>          $zoneIds
      * @return Collection<int, Dungeon>
      */

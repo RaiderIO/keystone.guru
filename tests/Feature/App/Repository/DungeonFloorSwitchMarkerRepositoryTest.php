@@ -47,6 +47,26 @@ final class DungeonFloorSwitchMarkerRepositoryTest extends PublicTestCase
         $this->assertSame(['id', 'lat', 'lng'], array_keys($result->firstOrFail()->getAttributes()));
     }
 
+    #[Test]
+    public function getByMappingVersionWithFloor_givenMarkersInTwoMappingVersions_returnsThoseOfTheGivenOneOrderedByIdWithFloor(): void
+    {
+        // Arrange
+        $dungeon        = $this->createDungeon();
+        $otherDungeon   = $this->createDungeon();
+        $floor          = $dungeon->floors()->firstOrFail();
+        $mappingVersion = $dungeon->mappingVersions()->firstOrFail();
+        $first          = $this->createMarker($mappingVersion->id, $floor->id);
+        $second         = $this->createMarker($mappingVersion->id, $floor->id);
+        $this->createMarker($otherDungeon->mappingVersions()->firstOrFail()->id, $floor->id);
+
+        // Act
+        $result = $this->repository->getByMappingVersionWithFloor($mappingVersion);
+
+        // Assert
+        $this->assertSame([$first->id, $second->id], $result->pluck('id')->all());
+        $this->assertTrue($result->firstOrFail()->relationLoaded('floor'));
+    }
+
     private function createMarker(int $mappingVersionId, int $floorId): DungeonFloorSwitchMarker
     {
         return DungeonFloorSwitchMarker::create([

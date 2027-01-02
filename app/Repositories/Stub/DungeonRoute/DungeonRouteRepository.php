@@ -5,6 +5,7 @@ namespace App\Repositories\Stub\DungeonRoute;
 use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRouteAiProvider;
+use App\Models\DungeonRoute\DungeonRouteCollection;
 use App\Models\GameServerRegion;
 use App\Models\Season;
 use App\Models\User;
@@ -15,6 +16,7 @@ use App\Repositories\Interfaces\DungeonRoute\Dtos\DungeonRouteSearchFilter;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Stub\StubRepository;
 use Closure;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
@@ -97,6 +99,11 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return $dungeonRouteIds->count();
     }
 
+    public function resetThumbnailRefreshQueuedAt(int $dungeonRouteId): int
+    {
+        return 1;
+    }
+
     /**
      * @return Collection<string, Collection<int, WeeklyRoute>>
      */
@@ -119,6 +126,11 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     public function findRoutes(DungeonRouteSearchFilter $filter): Collection
     {
         return collect();
+    }
+
+    public function findWithChallengeModeRunData(int $dungeonRouteId): ?DungeonRoute
+    {
+        return null;
     }
 
     public function findCombatLogRouteByPublicKey(?string $publicKey): ?DungeonRoute
@@ -154,6 +166,16 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     public function getClonesOf(Collection $publicKeys): Collection
     {
         return collect();
+    }
+
+    public function getTaggedByAuthor(string $tagName, ?User $author, int $limit): Collection
+    {
+        return collect();
+    }
+
+    public function countTaggedByAuthor(string $tagName, ?User $author): int
+    {
+        return 0;
     }
 
     public function hasNonSandboxRoutesByAuthor(User $user): bool
@@ -197,6 +219,16 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
     }
 
     public function getOpenToTeamForCards(int $teamId, int $dungeonId): Collection
+    {
+        return collect();
+    }
+
+    public function getWithoutExpiryByAuthorAndSeasonWithHasEnemyForces(User $user, Season $season): EloquentCollection
+    {
+        return new EloquentCollection();
+    }
+
+    public function getByCollectionAndPublishedStateIds(DungeonRouteCollection $dungeonRouteCollection, Collection $publishedStateIds): Collection
     {
         return collect();
     }

@@ -4,11 +4,13 @@ namespace App\Service\DungeonRoute;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
-use App\Models\EnemyPatrol;
 use App\Models\KillZone\KillZoneEnemy;
 use App\Models\Mapping\MapObjectTeeming;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcEnemyForces;
+use App\Repositories\Interfaces\EnemyPatrolRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\Dtos\MappingVersionUpgradeDiff;
 use App\Service\DungeonRoute\Dtos\MappingVersionUpgradeDiffEnemy;
@@ -23,7 +25,10 @@ use Override;
 readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgradeDiffServiceInterface
 {
     public function __construct(
-        private CoordinatesServiceInterface $coordinatesService,
+        private CoordinatesServiceInterface       $coordinatesService,
+        private EnemyRepositoryInterface          $enemyRepository,
+        private EnemyPatrolRepositoryInterface    $enemyPatrolRepository,
+        private NpcEnemyForcesRepositoryInterface $npcEnemyForcesRepository,
     ) {
     }
 
@@ -49,8 +54,8 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
         $oldMappingVersion = $original->getMappingVersionOrFail();
         $teeming           = (bool)$original->teeming;
 
-        $oldEnemies = $this->loadEnemies($oldMappingVersion);
-        $newEnemies = $this->loadEnemies($newMappingVersion);
+        $oldEnemies = $this->enemyRepository->getByMappingVersionWithNpcAndFloor($oldMappingVersion);
+        $newEnemies = $this->enemyRepository->getByMappingVersionWithNpcAndFloor($newMappingVersion);
 
         $oldEnemiesById      = $oldEnemies->keyBy('id');
         $newEnemiesByPullKey = $newEnemies
@@ -143,20 +148,9 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
             newEnemyForcesRequired: $this->enemyForcesRequiredOf($newMappingVersion, $teeming),
             addedEnemyCount: $this->countEnemiesOnlyIn($newEnemies, $oldEnemies),
             removedEnemyCount: $this->countEnemiesOnlyIn($oldEnemies, $newEnemies),
-            oldEnemyPatrolCount: EnemyPatrol::query()->where('mapping_version_id', $oldMappingVersion->id)->count(),
-            newEnemyPatrolCount: EnemyPatrol::query()->where('mapping_version_id', $newMappingVersion->id)->count(),
+            oldEnemyPatrolCount: $this->enemyPatrolRepository->countByMappingVersion($oldMappingVersion),
+            newEnemyPatrolCount: $this->enemyPatrolRepository->countByMappingVersion($newMappingVersion),
         );
-    }
-
-    /**
-     * @return EloquentCollection<int, Enemy>
-     */
-    private function loadEnemies(MappingVersion $mappingVersion): EloquentCollection
-    {
-        return Enemy::query()
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->with(['npc', 'floor'])
-            ->get();
     }
 
     /**
@@ -285,8 +279,8 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
             return $changes;
         }
 
-        $oldNpcEnemyForces = $this->loadNpcEnemyForces($oldMappingVersion, $npcIds);
-        $newNpcEnemyForces = $this->loadNpcEnemyForces($newMappingVersion, $npcIds);
+        $oldNpcEnemyForces = $this->npcEnemyForcesRepository->getWithNpcByMappingVersionKeyedByNpcId($oldMappingVersion, $npcIds);
+        $newNpcEnemyForces = $this->npcEnemyForcesRepository->getWithNpcByMappingVersionKeyedByNpcId($newMappingVersion, $npcIds);
 
         foreach ($npcIds as $npcId) {
             $old = $oldNpcEnemyForces->get($npcId);
@@ -308,20 +302,6 @@ readonly class MappingVersionUpgradeDiffService implements MappingVersionUpgrade
         }
 
         return $changes;
-    }
-
-    /**
-     * @param  array<int, int>                 $npcIds
-     * @return Collection<int, NpcEnemyForces>
-     */
-    private function loadNpcEnemyForces(MappingVersion $mappingVersion, array $npcIds): Collection
-    {
-        return NpcEnemyForces::query()
-            ->where('mapping_version_id', $mappingVersion->id)
-            ->whereIn('npc_id', $npcIds)
-            ->with('npc')
-            ->get()
-            ->keyBy('npc_id');
     }
 
     private function enemyForcesOf(?NpcEnemyForces $npcEnemyForces, bool $teeming): ?int

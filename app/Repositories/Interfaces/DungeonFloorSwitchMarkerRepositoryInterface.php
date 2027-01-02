@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces;
 
 use App\Models\DungeonFloorSwitchMarker;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\BaseRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -25,4 +26,11 @@ interface DungeonFloorSwitchMarkerRepositoryInterface extends BaseRepositoryInte
      * @return Collection<int, DungeonFloorSwitchMarker>
      */
     public function getLocationsOnFloor(int $mappingVersionId, int $floorId): Collection;
+
+    /**
+     * The markers of the mapping version by id, with their floor loaded.
+     *
+     * @return Collection<int, DungeonFloorSwitchMarker>
+     */
+    public function getByMappingVersionWithFloor(MappingVersion $mappingVersion): Collection;
 }

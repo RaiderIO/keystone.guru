@@ -58,6 +58,25 @@ final class EnemyPackRepositoryTest extends PublicTestCase
         $this->assertSame(['id', 'enemy_pack_id', 'floor_id', 'lat', 'lng'], array_keys($result->firstOrFail()->enemies->firstOrFail()->getAttributes()));
     }
 
+    #[Test]
+    public function getByIdsWithFloor_givenIds_returnsOnlyThosePacksWithTheirFloor(): void
+    {
+        // Arrange
+        $dungeon          = $this->createDungeon();
+        $mappingVersionId = $dungeon->mappingVersions()->firstOrFail()->id;
+        $floorId          = $dungeon->floors()->firstOrFail()->id;
+        $firstPack        = $this->createPack($mappingVersionId, $floorId);
+        $secondPack       = $this->createPack($mappingVersionId, $floorId);
+        $this->createPack($mappingVersionId, $floorId);
+
+        // Act
+        $result = $this->repository->getByIdsWithFloor(collect([$secondPack->id, $firstPack->id]));
+
+        // Assert
+        $this->assertEqualsCanonicalizing([$firstPack->id, $secondPack->id], $result->pluck('id')->all());
+        $this->assertTrue($result->firstOrFail()->relationLoaded('floor'));
+    }
+
     private function createPack(int $mappingVersionId, int $floorId): EnemyPack
     {
         return EnemyPack::create([

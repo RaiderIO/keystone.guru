@@ -3,6 +3,7 @@
 namespace App\Repositories\Database;
 
 use App\Models\DungeonFloorSwitchMarker;
+use App\Models\Mapping\MappingVersion;
 use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
 use Illuminate\Support\Collection;
 
@@ -19,5 +20,14 @@ class DungeonFloorSwitchMarkerRepository extends DatabaseRepository implements D
             ->where('mapping_version_id', $mappingVersionId)
             ->where('floor_id', $floorId)
             ->get(['id', 'lat', 'lng']);
+    }
+
+    public function getByMappingVersionWithFloor(MappingVersion $mappingVersion): Collection
+    {
+        return DungeonFloorSwitchMarker::query()
+            ->with('floor')
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->orderBy('id')
+            ->get();
     }
 }

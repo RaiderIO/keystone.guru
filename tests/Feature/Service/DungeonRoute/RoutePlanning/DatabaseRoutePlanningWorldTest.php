@@ -14,6 +14,11 @@ use App\Models\Mapping\MapObjectFaction;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcType;
+use App\Repositories\Interfaces\DungeonFloorSwitchMarkerRepositoryInterface;
+use App\Repositories\Interfaces\DungeonStartRepositoryInterface;
+use App\Repositories\Interfaces\EnemyPackRepositoryInterface;
+use App\Repositories\Interfaces\EnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcEnemyForcesRepositoryInterface;
 use App\Service\Coordinates\CoordinatesServiceInterface;
 use App\Service\DungeonRoute\RoutePlanning\DatabaseRoutePlanningWorld;
 use App\Service\WalkGraph\PackDistanceServiceInterface;
@@ -250,6 +255,11 @@ final class DatabaseRoutePlanningWorldTest extends PublicTestCase
             app(PackDistanceServiceInterface::class),
             $packReachabilityService ?? app(PackReachabilityServiceInterface::class),
             app(WalkGraphServiceInterface::class),
+            app(EnemyRepositoryInterface::class),
+            app(EnemyPackRepositoryInterface::class),
+            app(NpcEnemyForcesRepositoryInterface::class),
+            app(DungeonStartRepositoryInterface::class),
+            app(DungeonFloorSwitchMarkerRepositoryInterface::class),
             $mappingVersion,
         );
     }

@@ -5,6 +5,7 @@ namespace App\Console\Commands\DungeonRoute;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\File;
 use App\Models\Floor\Floor;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Service\DungeonRoute\ThumbnailServiceInterface;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
@@ -26,16 +27,17 @@ class RenderThumbnail extends Command
      */
     protected $description = 'Dev-only (Path A): renders a route thumbnail from THIS checkout\'s code to a file WITHOUT touching the shared database, so you can inspect how the current code renders. Must run in a Chrome-capable container - see the generating-thumbnails skill.';
 
-    public function handle(ThumbnailServiceInterface $thumbnailService): int
-    {
+    public function handle(
+        ThumbnailServiceInterface       $thumbnailService,
+        DungeonRouteRepositoryInterface $dungeonRouteRepository,
+    ): int {
         if (app()->isProduction()) {
             $this->error('This command must not be run in production.');
 
             return self::FAILURE;
         }
 
-        /** @var DungeonRoute|null $dungeonRoute */
-        $dungeonRoute = DungeonRoute::where('public_key', $this->argument('publicKey'))->first();
+        $dungeonRoute = $dungeonRouteRepository->findByPublicKey((string)$this->argument('publicKey'));
 
         if ($dungeonRoute === null) {
             $this->error(sprintf('No dungeon route found with public key %s.', $this->argument('publicKey')));

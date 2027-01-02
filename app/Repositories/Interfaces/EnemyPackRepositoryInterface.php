@@ -26,4 +26,12 @@ interface EnemyPackRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, EnemyPack>
      */
     public function getWithEnemyLocationsOnFloor(int $mappingVersionId, int $floorId): Collection;
+
+    /**
+     * The packs with these ids, with their floor loaded.
+     *
+     * @param  Collection<int, int>       $enemyPackIds
+     * @return Collection<int, EnemyPack>
+     */
+    public function getByIdsWithFloor(Collection $enemyPackIds): Collection;
 }
