@@ -581,6 +581,50 @@
     color: unset !important;
 }
 
+/** A pull in the list: every part of its first line is as high as an enemy portrait */
+.route_sidebar .map_killzonessidebar_killzone {
+    --pull-row-line-height: 32px;
+    padding-bottom: 2px;
+    padding-top: 2px;
+}
+
+.map_killzonessidebar_killzone .pull_row_line {
+    height: var(--pull-row-line-height);
+}
+
+.map_killzonessidebar_killzone .btn.pull_row_line {
+    padding-bottom: 0;
+    padding-top: 0;
+}
+
+.map_killzonessidebar_killzone .pull_row_portrait {
+    border: 2px solid;
+    border-radius: 50%;
+    display: block;
+    height: var(--pull-row-line-height);
+    width: var(--pull-row-line-height);
+}
+
+.map_killzonessidebar_killzone .pull_row_state_overlay {
+    height: var(--pull-row-line-height);
+    line-height: var(--pull-row-line-height);
+    margin-top: calc(-1 * var(--pull-row-line-height));
+    position: relative;
+}
+
+.map_killzonessidebar_killzone .pull_row_state_overlay span {
+    background-color: black;
+    border-radius: 100px;
+    font-size: 24px;
+}
+
+.map_killzonessidebar_killzone .pull_row_enemy_count {
+    line-height: 20px;
+    margin-top: -20px;
+    position: relative;
+    text-shadow: black 1px 1px;
+}
+
 /** A chained pull: one band that runs from the pull above it, across any floor switch in between, to its own end */
 .route_sidebar .map_killzonessidebar_killzone,
 .route_sidebar .map_killzonessidebar_floor_switch {
