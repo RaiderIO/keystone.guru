@@ -7,6 +7,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
+use Tests\Tier\Tier;
 
 #[Group('SeasonService')]
 #[Group('GetSeasonFromShortString')]
@@ -39,6 +40,7 @@ final class GetSeasonFromShortStringTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getSeasonFromShortString_GivenUnknownExpansionShortName_ShouldReturnNull(): void
     {
         // Arrange
@@ -52,6 +54,7 @@ final class GetSeasonFromShortStringTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getSeasonFromShortString_GivenValidBfaS1String_ShouldReturnBfaS1(): void
     {
         // Arrange
@@ -66,6 +69,7 @@ final class GetSeasonFromShortStringTest extends PublicTestCase
     }
 
     #[Test]
+    #[Group(Tier::FULL)]
     public function getSeasonFromShortString_GivenValidMidnightS1String_ShouldReturnMidnightS1(): void
     {
         // Arrange
@@ -83,6 +87,7 @@ final class GetSeasonFromShortStringTest extends PublicTestCase
      * @throws \Exception
      */
     #[Test]
+    #[Group(Tier::FULL)]
     #[DataProvider('getSeasonFromShortString_GivenValidStrings_ShouldReturnCorrectSeason_dataProvider')]
     public function getSeasonFromShortString_GivenValidString_ShouldReturnCorrectSeason(
         string $shortString,
