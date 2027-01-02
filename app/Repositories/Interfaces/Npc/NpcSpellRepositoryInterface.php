@@ -41,6 +41,14 @@ interface NpcSpellRepositoryInterface extends BaseRepositoryInterface
     public function insertOrIgnore(array $rows): int;
 
     /**
+     * Deletes every row of the given spells, whatever the NPC.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of rows deleted
+     */
+    public function deleteBySpellIds(array $spellIds): int;
+
+    /**
      * Re-point every spell row from one NPC id to another. A spell the new id already has keeps its row there, and
      * the old id's row goes.
      *

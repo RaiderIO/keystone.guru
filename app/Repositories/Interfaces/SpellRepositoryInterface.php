@@ -2,10 +2,12 @@
 
 namespace App\Repositories\Interfaces;
 
+use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Spell\Spell;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -131,6 +133,21 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, Spell>
      */
     public function getVisibleSpellsByCounterBitForDungeon(int $counterBit, Dungeon $dungeon, ?MappingVersion $mappingVersion): Collection;
+
+    /**
+     * The number of spells observed in any of the dungeons that have the property set.
+     *
+     * @param Collection<int, int> $dungeonIds
+     */
+    public function countWithPropertyInDungeons(SpellProperty $property, Collection $dungeonIds): int;
+
+    /**
+     * Walks the spells observed in any of the dungeons that have the property set, by id.
+     *
+     * @param Collection<int, int>                  $dungeonIds
+     * @param Closure(Collection<int, Spell>): void $callback
+     */
+    public function chunkWithPropertyInDungeons(SpellProperty $property, Collection $dungeonIds, int $chunkSize, Closure $callback): void;
 
     /**
      * The visible spells that were observed being reflected in the dungeon. Restricted to the mapping

@@ -17,6 +17,11 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
         parent::__construct(CombatLogSpellEvent::class);
     }
 
+    public function deleteBySpellIds(array $spellIds): int
+    {
+        return CombatLogSpellEvent::query()->whereIn('spell_id', $spellIds)->toBase()->delete();
+    }
+
     public function getLatestBySpellIds(Collection $spellIds, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection
     {
         if ($spellIds->isEmpty()) {

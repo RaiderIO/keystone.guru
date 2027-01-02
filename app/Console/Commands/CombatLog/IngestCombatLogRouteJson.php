@@ -5,6 +5,7 @@ namespace App\Console\Commands\CombatLog;
 use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Logging\StructuredLogging;
 use App\Models\User;
+use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteDungeonRouteServiceInterface;
 use Exception;
 use Illuminate\Console\Command;
@@ -34,8 +35,10 @@ class IngestCombatLogRouteJson extends Command
      *
      * @throws Exception
      */
-    public function handle(CombatLogRouteDungeonRouteServiceInterface $combatLogRouteBodyDungeonRouteService): int
-    {
+    public function handle(
+        CombatLogRouteDungeonRouteServiceInterface $combatLogRouteBodyDungeonRouteService,
+        UserRepositoryInterface                    $userRepository,
+    ): int {
         ini_set('memory_limit', '2G');
 
         $filePath = $this->argument('filePath');
@@ -44,7 +47,7 @@ class IngestCombatLogRouteJson extends Command
         $log  = (bool)$this->option('log');
 
         // We are the admin
-        $admin = User::findOrFail(1);
+        $admin = $userRepository->findOrFail(1);
 
         return $this->parseCreateRouteCombatLogJsonRecursively($filePath, function (string $filePath) use (
             $combatLogRouteBodyDungeonRouteService,

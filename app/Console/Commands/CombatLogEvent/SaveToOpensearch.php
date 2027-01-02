@@ -3,7 +3,7 @@
 namespace App\Console\Commands\CombatLogEvent;
 
 use App\Logging\StructuredLogging;
-use App\Models\CombatLog\CombatLogEvent;
+use App\Repositories\Interfaces\CombatLog\CombatLogEventRepositoryInterface;
 use App\Service\ChallengeModeRunData\ChallengeModeRunDataServiceInterface;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Helper\ProgressBar;
@@ -27,12 +27,14 @@ class SaveToOpensearch extends Command
     /**
      * Execute the console command.
      */
-    public function handle(ChallengeModeRunDataServiceInterface $challengeModeRunDataService): int
-    {
+    public function handle(
+        ChallengeModeRunDataServiceInterface $challengeModeRunDataService,
+        CombatLogEventRepositoryInterface    $combatLogEventRepository,
+    ): int {
         // We don't care for logging atm, we got a progress bar baby
         StructuredLogging::disable();
 
-        $count       = CombatLogEvent::count();
+        $count       = $combatLogEventRepository->countAll();
         $progressBar = $this->output->createProgressBar($count);
         $progressBar->setFormat(ProgressBar::FORMAT_DEBUG);
 

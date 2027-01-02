@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\Npc;
 
 use App\Models\Npc\NpcCharacteristic;
 use App\Repositories\BaseRepositoryInterface;
+use Closure;
 use Illuminate\Support\Collection;
 
 /**
@@ -19,6 +20,28 @@ use Illuminate\Support\Collection;
  */
 interface NpcCharacteristicRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * The number of characteristics of the NPCs in any of the dungeons.
+     *
+     * @param Collection<int, int> $dungeonIds
+     */
+    public function countInDungeons(Collection $dungeonIds): int;
+
+    /**
+     * Walks the characteristics of the NPCs in any of the dungeons, by id.
+     *
+     * @param Collection<int, int>                              $dungeonIds
+     * @param Closure(Collection<int, NpcCharacteristic>): void $callback
+     */
+    public function chunkInDungeons(Collection $dungeonIds, int $chunkSize, Closure $callback): void;
+
+    /**
+     * Deletes one row, provided it still belongs to the NPC it was read with.
+     *
+     * @return int The number of rows deleted
+     */
+    public function deleteByIdAndNpcId(int $id, int $npcId): int;
+
     /**
      * Re-point every characteristic row from one NPC id to another. A characteristic the new id already has keeps its
      * row there, and the old id's row goes.

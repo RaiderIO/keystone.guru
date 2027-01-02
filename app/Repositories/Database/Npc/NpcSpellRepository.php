@@ -48,6 +48,11 @@ class NpcSpellRepository extends DatabaseRepository implements NpcSpellRepositor
         return NpcSpell::query()->insertOrIgnore($rows);
     }
 
+    public function deleteBySpellIds(array $spellIds): int
+    {
+        return NpcSpell::query()->whereIn('spell_id', $spellIds)->toBase()->delete();
+    }
+
     public function updateNpcId(int $oldNpcId, int $newNpcId): int
     {
         if ($oldNpcId === $newNpcId) {

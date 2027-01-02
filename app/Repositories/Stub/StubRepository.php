@@ -87,6 +87,11 @@ abstract class StubRepository extends BaseRepository
         return true;
     }
 
+    public function countAll(): int
+    {
+        return 0;
+    }
+
     /**
      * @return Collection<int, Model>
      */

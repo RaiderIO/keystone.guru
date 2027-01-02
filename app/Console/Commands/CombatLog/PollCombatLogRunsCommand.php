@@ -6,7 +6,6 @@ use App\Jobs\CombatLog\ProcessCombatLogSegments;
 use App\Models\CharacterClassSpecialization;
 use App\Models\CharacterRace;
 use App\Models\CombatLog\CombatLogParsingCriterion;
-use App\Models\CombatLog\ParsedCombatLog;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Interfaces\CombatLogCriterionModelInterface;
@@ -414,7 +413,7 @@ class PollCombatLogRunsCommand extends Command
             // Another invocation of this command may have claimed the run between our lookup in
             // markAlreadyParsedRuns() and this insert. The unique index on run_id makes the insert the
             // arbiter: the loser must neither dispatch a second job nor count against the budget.
-            $inserted = ParsedCombatLog::query()->insertOrIgnore([
+            $inserted = $this->parsedCombatLogRepository->insertOrIgnore([
                 'run_id'     => $run->id,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -457,7 +456,7 @@ class PollCombatLogRunsCommand extends Command
             // and it only ever removes the row this invocation inserted a moment ago. A run claimed for its
             // retry keeps its row and gets the unspent retry back instead.
             if ($isFirstAttempt) {
-                ParsedCombatLog::query()->where('run_id', $run->id)->delete();
+                $this->parsedCombatLogRepository->deleteByRunId($run->id);
             } elseif ($updatedAtBeforeClaim !== null) {
                 $this->parsedCombatLogRepository->releaseRetryClaim($run->id, $now, $updatedAtBeforeClaim);
             }

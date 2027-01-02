@@ -28,6 +28,15 @@ interface CombatLogNpcEventRepositoryInterface extends BaseRepositoryInterface
     public function updateNpcId(int $oldNpcId, int $newNpcId): int;
 
     /**
+     * Deletes the `SpellAssigned` events that point at one of the given spells. Every other event stays, also one of
+     * another type or model class with the same model id.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of rows deleted
+     */
+    public function deleteSpellAssignedBySpellIds(array $spellIds): int;
+
+    /**
      * The most recent events for a single NPC, excluding any event pointing at a hidden spell.
      *
      * @param  Collection<int, int>               $hiddenSpellIds

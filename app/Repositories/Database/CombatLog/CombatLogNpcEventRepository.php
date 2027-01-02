@@ -3,6 +3,7 @@
 namespace App\Repositories\Database\CombatLog;
 
 use App\Models\CombatLog\CombatLogNpcEvent;
+use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\GameVersion\GameVersion;
 use App\Models\Spell\Spell;
 use App\Repositories\Database\DatabaseRepository;
@@ -21,6 +22,16 @@ class CombatLogNpcEventRepository extends DatabaseRepository implements CombatLo
     public function updateNpcId(int $oldNpcId, int $newNpcId): int
     {
         return CombatLogNpcEvent::query()->where('npc_id', $oldNpcId)->update(['npc_id' => $newNpcId]);
+    }
+
+    public function deleteSpellAssignedBySpellIds(array $spellIds): int
+    {
+        return CombatLogNpcEvent::query()
+            ->where('event_type', CombatLogNpcEventType::SpellAssigned)
+            ->where('model_class', Spell::class)
+            ->whereIn('model_id', $spellIds)
+            ->toBase()
+            ->delete();
     }
 
     public function getLatestByNpcId(int $npcId, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection

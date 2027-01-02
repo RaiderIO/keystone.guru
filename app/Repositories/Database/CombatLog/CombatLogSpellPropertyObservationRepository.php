@@ -17,11 +17,6 @@ class CombatLogSpellPropertyObservationRepository extends DatabaseRepository imp
         parent::__construct(CombatLogSpellPropertyObservation::class);
     }
 
-    public function countAll(): int
-    {
-        return CombatLogSpellPropertyObservation::query()->count();
-    }
-
     public function getObservedOnDateRange(): array
     {
         /** @var object{min_date: ?string, max_date: ?string, date_count: int}|null $row */
@@ -34,6 +29,21 @@ class CombatLogSpellPropertyObservationRepository extends DatabaseRepository imp
             'max'   => $row?->max_date === null ? null : Carbon::parse($row->max_date),
             'count' => (int)($row->date_count ?? 0),
         ];
+    }
+
+    public function getObservedOnDates(): Collection
+    {
+        /** @var Collection<int, Carbon> $result */
+        $result = CombatLogSpellPropertyObservation::query()
+            ->distinct()
+            ->pluck('observed_on');
+
+        return $result;
+    }
+
+    public function deleteObservedBefore(string $date): int
+    {
+        return CombatLogSpellPropertyObservation::query()->where('observed_on', '<', $date)->delete();
     }
 
     public function getDensityHistogram(): array
@@ -128,5 +138,19 @@ class CombatLogSpellPropertyObservationRepository extends DatabaseRepository imp
             (int)($row->subject_days ?? 0),
             (int)($row->recent_subject_days ?? 0),
         );
+    }
+
+    public function getSpellIdsObservedSince(Collection $spellIds, SpellProperty $property, string $date): Collection
+    {
+        return CombatLogSpellPropertyObservation::query()
+            ->whereIn('spell_id', $spellIds)
+            ->where('property', $property)
+            ->where('observed_on', '>=', $date)
+            ->pluck('spell_id');
+    }
+
+    public function deleteBySpellIds(array $spellIds): int
+    {
+        return CombatLogSpellPropertyObservation::query()->whereIn('spell_id', $spellIds)->toBase()->delete();
     }
 }

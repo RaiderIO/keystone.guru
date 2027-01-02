@@ -19,4 +19,11 @@ use Illuminate\Support\Collection;
  */
 interface SpellDungeonRepositoryInterface extends BaseRepositoryInterface
 {
+    /**
+     * Deletes every row of the given spells, whatever the dungeon.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of rows deleted
+     */
+    public function deleteBySpellIds(array $spellIds): int;
 }

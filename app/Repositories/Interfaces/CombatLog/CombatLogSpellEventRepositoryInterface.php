@@ -21,6 +21,14 @@ use Illuminate\Support\Collection;
 interface CombatLogSpellEventRepositoryInterface extends BaseRepositoryInterface
 {
     /**
+     * Deletes every event of the given spells, whatever its type.
+     *
+     * @param  array<int, int> $spellIds
+     * @return int             The number of rows deleted
+     */
+    public function deleteBySpellIds(array $spellIds): int;
+
+    /**
      * The most recent events for the given spells, excluding any event on a hidden spell.
      *
      * @param  Collection<int, int>                 $spellIds

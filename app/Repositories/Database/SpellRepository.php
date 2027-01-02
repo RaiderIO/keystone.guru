@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Database;
 
+use App\Models\CombatLog\SpellProperty;
 use App\Models\Dungeon;
 use App\Models\Mapping\MappingVersion;
 use App\Models\Npc\NpcSpell;
@@ -9,6 +10,7 @@ use App\Models\Spell\Spell;
 use App\Models\Spell\SpellMissType;
 use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\Characteristics\CharacteristicEvidenceRule;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -189,6 +191,16 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
             ->get();
     }
 
+    public function countWithPropertyInDungeons(SpellProperty $property, Collection $dungeonIds): int
+    {
+        return $this->withPropertyInDungeons($property, $dungeonIds)->count();
+    }
+
+    public function chunkWithPropertyInDungeons(SpellProperty $property, Collection $dungeonIds, int $chunkSize, Closure $callback): void
+    {
+        $this->withPropertyInDungeons($property, $dungeonIds)->chunkById($chunkSize, $callback);
+    }
+
     public function getVisibleReflectedSpellsForDungeon(Dungeon $dungeon, ?MappingVersion $mappingVersion): Collection
     {
         return Spell::query()
@@ -258,5 +270,25 @@ class SpellRepository extends DatabaseRepository implements SpellRepositoryInter
     public function getSelectableIds(array $spellIds): Collection
     {
         return Spell::query()->where('selectable', true)->whereIn('id', $spellIds)->pluck('id')->map(static fn($id) => (int)$id);
+    }
+
+    /**
+     * @param  Collection<int, int> $dungeonIds
+     * @return Builder<Spell>
+     */
+    private function withPropertyInDungeons(SpellProperty $property, Collection $dungeonIds): Builder
+    {
+        $query = Spell::query()
+            ->whereIn('id', static function ($q) use ($dungeonIds): void {
+                $q->select('spell_id')->from('spell_dungeons')->whereIn('dungeon_id', $dungeonIds);
+            });
+
+        return match (true) {
+            $property === SpellProperty::Aura   => $query->where('aura', true),
+            $property === SpellProperty::Debuff => $query->where('debuff', true),
+            $property->isCounter()              => $query->whereRaw('counters_mask & ? != 0', [$property->maskBit()]),
+            $property->isImmunityBypass()       => $query->whereRaw('bypasses_immunities_mask & ? != 0', [$property->maskBit()]),
+            default                             => $query->whereRaw('miss_types_mask & ? != 0', [$property->maskBit()]),
+        };
     }
 }

@@ -4,6 +4,7 @@ namespace App\Console\Commands\CombatLog;
 
 use App\Models\GameVersion\GameVersion;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\CombatLog\CombatLogMappingVersionServiceInterface;
 use App\Service\CombatLog\Exceptions\DungeonHasNoNpcsException;
 
@@ -26,8 +27,10 @@ class CreateMappingVersion extends BaseCombatLogCommand
     /**
      * Execute the console command.
      */
-    public function handle(CombatLogMappingVersionServiceInterface $combatLogMappingVersionService): int
-    {
+    public function handle(
+        CombatLogMappingVersionServiceInterface $combatLogMappingVersionService,
+        MappingVersionRepositoryInterface       $mappingVersionRepository,
+    ): int {
         $filePath         = $this->argument('filePath');
         $gameVersionKey   = $this->argument('gameVersion');
         $mappingVersionId = $this->option('mappingVersion');
@@ -36,7 +39,7 @@ class CreateMappingVersion extends BaseCombatLogCommand
         $gameVersion    = GameVersion::where('key', $gameVersionKey)->firstOrFail();
         $mappingVersion = null;
         if (is_numeric($mappingVersionId)) {
-            $mappingVersion = MappingVersion::findOrFail($mappingVersionId);
+            $mappingVersion = $mappingVersionRepository->findOrFail((int)$mappingVersionId);
 
             if ($mappingVersion->enemies()->count() > 0) {
                 $this->error(sprintf(

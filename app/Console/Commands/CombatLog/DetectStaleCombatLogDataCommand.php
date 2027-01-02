@@ -3,20 +3,21 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Models\CombatLog\CombatLogNpcCharacteristicObservation;
-use App\Models\CombatLog\CombatLogNpcEvent;
-use App\Models\CombatLog\CombatLogNpcEventType;
-use App\Models\CombatLog\CombatLogSpellEvent;
-use App\Models\CombatLog\CombatLogSpellPropertyObservation;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\GameServerRegion;
-use App\Models\Npc\NpcCharacteristic;
-use App\Models\Npc\NpcSpell;
 use App\Models\Spell\KnownSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCounter;
-use App\Models\Spell\SpellDungeon;
 use App\Models\Spell\SpellImmunity;
 use App\Models\Spell\SpellMissType;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcCharacteristicObservationRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellPropertyObservationRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcCharacteristicRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use Illuminate\Console\Command;
@@ -42,8 +43,16 @@ class DetectStaleCombatLogDataCommand extends Command
     private ?Collection $dataDates = null;
 
     public function __construct(
-        private readonly SeasonServiceInterface                 $seasonService,
-        private readonly CombatLogActivityEventServiceInterface $activityEventService,
+        private readonly SeasonServiceInterface                                   $seasonService,
+        private readonly CombatLogActivityEventServiceInterface                   $activityEventService,
+        private readonly CombatLogNpcCharacteristicObservationRepositoryInterface $npcCharacteristicObservationRepository,
+        private readonly CombatLogSpellPropertyObservationRepositoryInterface     $spellPropertyObservationRepository,
+        private readonly CombatLogNpcEventRepositoryInterface                     $npcEventRepository,
+        private readonly CombatLogSpellEventRepositoryInterface                   $spellEventRepository,
+        private readonly NpcCharacteristicRepositoryInterface                     $npcCharacteristicRepository,
+        private readonly NpcSpellRepositoryInterface                              $npcSpellRepository,
+        private readonly SpellRepositoryInterface                                 $spellRepository,
+        private readonly SpellDungeonRepositoryInterface                          $spellDungeonRepository,
     ) {
         parent::__construct();
     }
@@ -112,14 +121,10 @@ class DetectStaleCombatLogDataCommand extends Command
             return $this->dataDates;
         }
 
-        $npcDates = CombatLogNpcCharacteristicObservation::query()
-            ->distinct()
-            ->pluck('observed_on')
+        $npcDates = $this->npcCharacteristicObservationRepository->getObservedOnDates()
             ->map(fn(Carbon $date) => $date->toDateString());
 
-        $spellDates = CombatLogSpellPropertyObservation::query()
-            ->distinct()
-            ->pluck('observed_on')
+        $spellDates = $this->spellPropertyObservationRepository->getObservedOnDates()
             ->map(fn(Carbon $date) => $date->toDateString());
 
         return $this->dataDates = $npcDates->merge($spellDates)
@@ -160,16 +165,11 @@ class DetectStaleCombatLogDataCommand extends Command
     {
         $blockedSpellIds = KnownSpell::combatLogBlockedSpellIds();
 
-        $npcSpellCount     = NpcSpell::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
-        $spellDungeonCount = SpellDungeon::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
-        $npcEventCount     = CombatLogNpcEvent::query()
-            ->where('event_type', CombatLogNpcEventType::SpellAssigned)
-            ->where('model_class', Spell::class)
-            ->whereIn('model_id', $blockedSpellIds)
-            ->toBase()
-            ->delete();
-        $spellEventCount       = CombatLogSpellEvent::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
-        $spellObservationCount = CombatLogSpellPropertyObservation::query()->whereIn('spell_id', $blockedSpellIds)->toBase()->delete();
+        $npcSpellCount         = $this->npcSpellRepository->deleteBySpellIds($blockedSpellIds);
+        $spellDungeonCount     = $this->spellDungeonRepository->deleteBySpellIds($blockedSpellIds);
+        $npcEventCount         = $this->npcEventRepository->deleteSpellAssignedBySpellIds($blockedSpellIds);
+        $spellEventCount       = $this->spellEventRepository->deleteBySpellIds($blockedSpellIds);
+        $spellObservationCount = $this->spellPropertyObservationRepository->deleteBySpellIds($blockedSpellIds);
 
         $this->info(sprintf(
             'combatlog:detectstaledata — blocked spells removed npc_spells=%d spell_dungeons=%d npc_events=%d spell_events=%d spell_observations=%d',
@@ -197,54 +197,39 @@ class DetectStaleCombatLogDataCommand extends Command
             return;
         }
 
-        $total = NpcCharacteristic::query()
-            ->whereIn('npc_id', function ($q) use ($currentSeasonDungeonIds): void {
-                $q->select('npc_id')->from('npc_dungeons')->whereIn('dungeon_id', $currentSeasonDungeonIds);
-            })
-            ->count();
+        $total = $this->npcCharacteristicRepository->countInDungeons($currentSeasonDungeonIds);
 
         $removedCount = 0;
 
-        NpcCharacteristic::query()
-            ->whereIn('npc_id', function ($q) use ($currentSeasonDungeonIds): void {
-                $q->select('npc_id')->from('npc_dungeons')->whereIn('dungeon_id', $currentSeasonDungeonIds);
-            })
-            ->chunkById(200, function (Collection $chunk) use ($cutoff, &$removedCount): void {
-                $freshKeys = CombatLogNpcCharacteristicObservation::query()
-                    ->select(['npc_id', 'characteristic_id'])
-                    ->whereIn('npc_id', $chunk->pluck('npc_id')->unique())
-                    ->where('observed_on', '>=', $cutoff)
-                    ->get()
-                    ->map(fn(CombatLogNpcCharacteristicObservation $obs) => sprintf('%d_%d', $obs->npc_id, $obs->characteristic_id))
-                    ->flip()
-                    ->all();
+        $this->npcCharacteristicRepository->chunkInDungeons($currentSeasonDungeonIds, 200, function (Collection $chunk) use ($cutoff, &$removedCount): void {
+            $freshKeys = $this->npcCharacteristicObservationRepository
+                ->getFactsObservedSince($chunk->pluck('npc_id')->unique(), $cutoff)
+                ->map(fn(CombatLogNpcCharacteristicObservation $obs) => sprintf('%d_%d', $obs->npc_id, $obs->characteristic_id))
+                ->flip()
+                ->all();
 
-                foreach ($chunk as $npcCharacteristic) {
-                    $key = sprintf('%d_%d', $npcCharacteristic->npc_id, $npcCharacteristic->characteristic_id);
-                    if (array_key_exists($key, $freshKeys)) {
-                        continue;
-                    }
-
-                    // An admin changing the NPC's id since the chunk was read moves the row and its observations to
-                    // the new id, about which nothing was judged here
-                    $deletedCount = NpcCharacteristic::query()
-                        ->whereKey($npcCharacteristic->getKey())
-                        ->where('npc_id', $npcCharacteristic->npc_id)
-                        ->toBase()
-                        ->delete();
-                    if ($deletedCount === 0) {
-                        continue;
-                    }
-
-                    $removedCount++;
-
-                    $this->activityEventService->recordNpcCharacteristicRemoved(
-                        $npcCharacteristic->npc_id,
-                        $npcCharacteristic->characteristic_id,
-                        Carbon::parse($cutoff),
-                    );
+            foreach ($chunk as $npcCharacteristic) {
+                $key = sprintf('%d_%d', $npcCharacteristic->npc_id, $npcCharacteristic->characteristic_id);
+                if (array_key_exists($key, $freshKeys)) {
+                    continue;
                 }
-            });
+
+                // An admin changing the NPC's id since the chunk was read moves the row and its observations to
+                // the new id, about which nothing was judged here
+                $deletedCount = $this->npcCharacteristicRepository->deleteByIdAndNpcId($npcCharacteristic->id, $npcCharacteristic->npc_id);
+                if ($deletedCount === 0) {
+                    continue;
+                }
+
+                $removedCount++;
+
+                $this->activityEventService->recordNpcCharacteristicRemoved(
+                    $npcCharacteristic->npc_id,
+                    $npcCharacteristic->characteristic_id,
+                    Carbon::parse($cutoff),
+                );
+            }
+        });
 
         $this->info(sprintf('combatlog:detectstaledata — npc_characteristics scanned=%d removed=%d', $total, $removedCount));
     }
@@ -279,28 +264,12 @@ class DetectStaleCombatLogDataCommand extends Command
      */
     private function removeStaleSpellProperty(SpellProperty $property, string $cutoff, Collection $currentSeasonDungeonIds): int
     {
-        $query = Spell::query()
-            ->whereIn('id', function ($q) use ($currentSeasonDungeonIds): void {
-                $q->select('spell_id')->from('spell_dungeons')->whereIn('dungeon_id', $currentSeasonDungeonIds);
-            });
-
-        match (true) {
-            $property === SpellProperty::Aura   => $query->where('aura', true),
-            $property === SpellProperty::Debuff => $query->where('debuff', true),
-            $property->isCounter()              => $query->whereRaw('counters_mask & ? != 0', [$this->getCounterBit($property)]),
-            $property->isImmunityBypass()       => $query->whereRaw('bypasses_immunities_mask & ? != 0', [$this->getImmunityBit($property)]),
-            default                             => $query->whereRaw('miss_types_mask & ? != 0', [$this->getMissTypeBit($property)]),
-        };
-
-        $total        = (clone $query)->count();
+        $total        = $this->spellRepository->countWithPropertyInDungeons($property, $currentSeasonDungeonIds);
         $removedCount = 0;
 
-        $query->chunkById(200, function (Collection $spells) use ($property, $cutoff, &$removedCount): void {
-            $freshSpellIds = CombatLogSpellPropertyObservation::query()
-                ->whereIn('spell_id', $spells->pluck('id'))
-                ->where('property', $property)
-                ->where('observed_on', '>=', $cutoff)
-                ->pluck('spell_id')
+        $this->spellRepository->chunkWithPropertyInDungeons($property, $currentSeasonDungeonIds, 200, function (Collection $spells) use ($property, $cutoff, &$removedCount): void {
+            $freshSpellIds = $this->spellPropertyObservationRepository
+                ->getSpellIdsObservedSince($spells->pluck('id'), $property, $cutoff)
                 ->flip()
                 ->all();
 
@@ -378,8 +347,8 @@ class DetectStaleCombatLogDataCommand extends Command
             return;
         }
 
-        $npcCount   = CombatLogNpcCharacteristicObservation::query()->where('observed_on', '<', $pruneDate)->delete();
-        $spellCount = CombatLogSpellPropertyObservation::query()->where('observed_on', '<', $pruneDate)->delete();
+        $npcCount   = $this->npcCharacteristicObservationRepository->deleteObservedBefore($pruneDate);
+        $spellCount = $this->spellPropertyObservationRepository->deleteObservedBefore($pruneDate);
 
         $this->info(sprintf(
             'combatlog:detectstaledata — pruned npc_observations=%d spell_observations=%d cutoff=%s',
