@@ -248,7 +248,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         $this->assertSame(2, $row->count);
         $this->assertSame(12_000, $row->duration_ms);
         $this->assertSame(self::RUN_COUNT, $row->run_count);
-        $this->assertSame(['attackable' => true, 'summoned_by_boss' => true], $row->data);
+        $this->assertSame(['attackable' => true, 'start_health_pct' => null, 'summoned_by_boss' => true], $row->data);
     }
 
     #[Test]
@@ -271,7 +271,7 @@ final class NpcEncounterMechanicServiceTest extends PublicTestCase
         $this->assertNull($row->cooldown_ms);
         $this->assertNull($row->duration_ms);
         $this->assertSame(5, $row->count);
-        $this->assertSame(['attackable' => false, 'summoned_by_boss' => false], $row->data);
+        $this->assertSame(['attackable' => false, 'start_health_pct' => null, 'summoned_by_boss' => false], $row->data);
     }
 
     #[Test]

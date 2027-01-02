@@ -23,6 +23,8 @@ use App\Logic\Utils\Statistics;
  *     maxHp: int,
  *     hpPct: float|null,
  *     minHpPct: float|null,
+ *     startHpPct: float|null,
+ *     absorbedBeforeStartHp: int,
  *     hpSamples: array<int, float>,
  *     playerDamageEvents: int,
  *     lastPlayerDamageMs: int|null,
@@ -190,6 +192,8 @@ class EncounterObservation
             'maxHp'                   => 0,
             'hpPct'                   => null,
             'minHpPct'                => null,
+            'startHpPct'              => null,
+            'absorbedBeforeStartHp'   => 0,
             'hpSamples'               => [],
             'playerDamageEvents'      => 0,
             'lastPlayerDamageMs'      => null,
@@ -219,6 +223,36 @@ class EncounterObservation
     {
         if (isset($this->units[$guid])) {
             $this->units[$guid]['playerOwned'] = true;
+        }
+    }
+
+    public function hasStartHealth(string $guid): bool
+    {
+        return ($this->units[$guid]['startHpPct'] ?? null) !== null;
+    }
+
+    /**
+     * The health a unit appeared with. Its first health sighting usually is a hit that already lowered it, and an
+     * absorb shield can stand in for all of its health, so both count.
+     *
+     * @param int $hp health and absorb shield from before the event that shows them
+     */
+    public function recordStartHealth(string $guid, int $hp, int $maxHp): void
+    {
+        if ($maxHp <= 0 || !isset($this->units[$guid]) || $this->hasStartHealth($guid)) {
+            return;
+        }
+
+        $this->units[$guid]['startHpPct'] = (float)min(100, 100 * ($hp + $this->units[$guid]['absorbedBeforeStartHp']) / $maxHp);
+    }
+
+    /**
+     * A hit a shield absorbed in full: the log shows no health with it.
+     */
+    public function recordAbsorbedHit(string $guid, int $amount): void
+    {
+        if (isset($this->units[$guid]) && !$this->hasStartHealth($guid)) {
+            $this->units[$guid]['absorbedBeforeStartHp'] += $amount;
         }
     }
 
@@ -378,7 +412,7 @@ class EncounterObservation
      *         deaths: int,
      *         summoned_by_npc_id: int|null,
      *         min_hp_pct: float|null,
-     *         waves: list<array{t: int, count: int, boss_hp_pct: float|null}>,
+     *         waves: list<array{t: int, count: int, boss_hp_pct: float|null, start_hp_pct: float|null}>,
      *         lifetimes_ms: list<int>,
      *         vanished_after_ms: list<int>,
      *     }>,
@@ -417,6 +451,7 @@ class EncounterObservation
     /**
      * lifetimes_ms holds the units with a UNIT_DIED. Some units never log one, not even when players kill them; those
      * that were gone before the encounter ended are in vanished_after_ms, from their first to their last sighting.
+     * The start_hp_pct of a wave is the median over its units.
      *
      * @param array<string, TrackedUnit> $units non-player-owned, ordered by first sighting
      * @return array<int, array{
@@ -427,7 +462,7 @@ class EncounterObservation
      *     deaths: int,
      *     summoned_by_npc_id: int|null,
      *     min_hp_pct: float|null,
-     *     waves: list<array{t: int, count: int, boss_hp_pct: float|null}>,
+     *     waves: list<array{t: int, count: int, boss_hp_pct: float|null, start_hp_pct: float|null}>,
      *     lifetimes_ms: list<int>,
      *     vanished_after_ms: list<int>,
      * }>
@@ -450,7 +485,9 @@ class EncounterObservation
             $lifetimesMs        = [];
             $vanishedAfterMs    = [];
             /** @var list<array{t: int, count: int, boss_hp_pct: float|null}> $waves */
-            $waves           = [];
+            $waves = [];
+            /** @var array<int, list<float>> $startHpPcts keyed by the index of the wave */
+            $startHpPcts     = [];
             $lastFirstSeenMs = null;
 
             foreach ($npcUnits as $unit) {
@@ -486,6 +523,10 @@ class EncounterObservation
                     ];
                 }
 
+                if ($unit['startHpPct'] !== null) {
+                    $startHpPcts[count($waves) - 1][] = $unit['startHpPct'];
+                }
+
                 $lastFirstSeenMs = $unit['firstSeenMs'];
             }
 
@@ -497,9 +538,12 @@ class EncounterObservation
                 'deaths'               => $deaths,
                 'summoned_by_npc_id'   => $summonedByNpcId,
                 'min_hp_pct'           => self::roundPct($minHpPct),
-                'waves'                => $waves,
-                'lifetimes_ms'         => $lifetimesMs,
-                'vanished_after_ms'    => $vanishedAfterMs,
+                'waves'                => array_map(static fn(array $wave, int $index) => [
+                    ...$wave,
+                    'start_hp_pct' => isset($startHpPcts[$index]) ? self::roundPct(Statistics::median($startHpPcts[$index])) : null,
+                ], $waves, array_keys($waves)),
+                'lifetimes_ms'      => $lifetimesMs,
+                'vanished_after_ms' => $vanishedAfterMs,
             ];
         }
 

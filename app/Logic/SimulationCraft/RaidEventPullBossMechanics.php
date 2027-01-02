@@ -131,12 +131,16 @@ class RaidEventPullBossMechanics
             $durationMs = min($durationMs, $mechanic->cooldown_ms);
         }
 
+        // SimulationCraft spawns adds at full health, so an add that appears with half of it gets half the health
+        $health = RaidEventPullEnemy::calculateNpcHealth($options, $npc, $this->isAffixExempt($npc->id)) *
+            ($mechanic->data['start_health_pct'] ?? 100) / 100;
+
         return new RaidEventPullAdds(
             $pullIndex,
             $timing,
             sprintf('Adds_%02d_%s', $pullIndex, RaidEventPullEnemy::getNpcSlug($npc)),
             max(1, $mechanic->count ?? 1),
-            RaidEventPullEnemy::calculateNpcHealth($options, $npc, $this->isAffixExempt($npc->id)),
+            max(1, (int)round($health)),
             $durationMs,
         );
     }

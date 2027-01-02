@@ -99,6 +99,46 @@ final class EncounterMechanicAggregatorTest extends TestCase
         ];
     }
 
+    #[Test]
+    public function aggregate_givenWavesThatAppearDamaged_takesTheMedianStartHealthOverAllWaves(): void
+    {
+        // Arrange - the wave whose health never showed does not count
+        $runs = [
+            ['waves' => [$this->wave(14.6), $this->wave(5.5)]],
+            ['waves' => [$this->wave(14.4), $this->wave(null)]],
+            ['waves' => [$this->wave(12.3), $this->wave(0.9)]],
+        ];
+
+        // Act
+        $row = $this->aggregateAdds($runs);
+
+        // Assert
+        $this->assertSame(12.3, $row['data']['start_health_pct']);
+    }
+
+    #[Test]
+    public function aggregate_givenObservationsFromBeforeStartHealthWasRecorded_usesTheOthersOrLeavesItUnknown(): void
+    {
+        // Arrange
+        $withStartHealth = ['waves' => [$this->wave(50.0)]];
+
+        // Act
+        $mixedRow = $this->aggregateAdds([[], [], $withStartHealth]);
+        $oldRow   = $this->aggregateAdds([[], [], []]);
+
+        // Assert
+        $this->assertSame(50.0, $mixedRow['data']['start_health_pct']);
+        $this->assertNull($oldRow['data']['start_health_pct']);
+    }
+
+    /**
+     * @return array{t: int, count: int, boss_hp_pct: float, start_hp_pct: float|null}
+     */
+    private function wave(?float $startHpPct): array
+    {
+        return ['t' => 30_000, 'count' => 1, 'boss_hp_pct' => 70.0, 'start_hp_pct' => $startHpPct];
+    }
+
     /**
      * @param  list<array<string, mixed>> $adds one run each, over the defaults of an add players kill
      * @return array<string, mixed>

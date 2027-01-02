@@ -100,6 +100,60 @@ final class EncounterObservationTest extends TestCase
         );
     }
 
+    #[Test]
+    public function toData_givenUnitsOfTwoWaves_writesTheMedianStartHealthOfEachWave(): void
+    {
+        // Arrange - the health a unit is at later on does not count, nor does a unit whose health never showed
+        $observation = $this->createObservation();
+        $this->see($observation, 1, 10_000);
+        $this->see($observation, 2, 10_500);
+        $this->see($observation, 3, 11_000);
+        $this->see($observation, 4, 11_500);
+        $this->see($observation, 5, 40_000);
+        $observation->recordStartHealth($this->guid(1), 146, 1_000);
+        $observation->recordStartHealth($this->guid(1), 20, 1_000);
+        $observation->recordStartHealth($this->guid(2), 144, 1_000);
+        $observation->recordStartHealth($this->guid(3), 900, 1_000);
+        $observation->recordStartHealth($this->guid(5), 55, 1_000);
+
+        // Act
+        $add = $this->getAdd($observation, 60_000);
+
+        // Assert
+        $this->assertSame([14.6, 5.5], array_column($add['waves'], 'start_hp_pct'));
+    }
+
+    #[Test]
+    public function toData_givenAUnitWithMoreHealthAndShieldThanItsMaximum_writesFullStartHealth(): void
+    {
+        // Arrange
+        $observation = $this->createObservation();
+        $this->see($observation, 1, 10_000);
+        $observation->recordStartHealth($this->guid(1), 7_000, 1_000);
+
+        // Act
+        $add = $this->getAdd($observation, 60_000);
+
+        // Assert
+        $this->assertSame(100.0, $add['waves'][0]['start_hp_pct']);
+    }
+
+    #[Test]
+    public function toData_givenAWaveWhoseHealthNeverShowed_writesNoStartHealth(): void
+    {
+        // Arrange - the health of the second wave did show
+        $observation = $this->createObservation();
+        $this->see($observation, 1, 10_000);
+        $this->see($observation, 2, 40_000);
+        $observation->recordStartHealth($this->guid(2), 500, 1_000);
+
+        // Act
+        $add = $this->getAdd($observation, 60_000);
+
+        // Assert
+        $this->assertSame([null, 50.0], array_column($add['waves'], 'start_hp_pct'));
+    }
+
     private function createObservation(): EncounterObservation
     {
         return new EncounterObservation(8_001, 1, 16, null, self::START_MS);
