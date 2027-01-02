@@ -16,6 +16,8 @@ use App\Service\LiveSession\LiveSessionOverpullDetectionServiceInterface;
 use App\Service\LiveSession\LiveSessionStateServiceInterface;
 use App\Service\LiveSession\OverpulledEnemyServiceInterface;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -419,6 +421,89 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
     // -------------------------------------------------------------------------
 
     #[Test]
+    public function processResolvedKills_givenMoreKills_sendsTheSameNumberOfQueries(): void
+    {
+        // Arrange
+        [$dungeonRoute, $liveSession, $killZone1] = $this->arrangeFreeholdSession();
+        $onRouteEnemy                             = Enemy::findOrFail(self::ON_ROUTE_ENEMY_ID);
+        /** @var Collection<int, Enemy> $enemies */
+        $enemies = Enemy::query()
+            ->where('mapping_version_id', $onRouteEnemy->mapping_version_id)
+            ->whereKeyNot($onRouteEnemy->id)
+            ->whereNotNull(['npc_id', 'mdt_id'])
+            ->orderBy('id')
+            ->limit(24)
+            ->get()
+            ->unique(static fn(Enemy $enemy): string => sprintf('%s-%s', $enemy->npc_id, $enemy->mdt_id));
+        $onRouteEnemies = $enemies->take(10);
+        foreach ($onRouteEnemies as $enemy) {
+            KillZoneEnemy::query()->create([
+                'kill_zone_id' => $killZone1->id,
+                'npc_id'       => $enemy->npc_id,
+                'mdt_id'       => $enemy->mdt_id,
+                'enemy_id'     => $enemy->id,
+            ]);
+        }
+        $offRouteEnemies = $enemies->slice(10, 10);
+
+        try {
+            $this->countQueries($liveSession, $onRouteEnemies->take(1)->concat($offRouteEnemies->take(1)));
+
+            // Act - each pass finds kills no earlier one did
+            $queriesForTwoKills    = $this->countQueries($liveSession, $onRouteEnemies->slice(1, 1)->concat($offRouteEnemies->slice(1, 1)));
+            $queriesForTwentyKills = $this->countQueries($liveSession, $onRouteEnemies->concat($offRouteEnemies));
+
+            // Assert
+            $this->assertSame($queriesForTwoKills, $queriesForTwentyKills);
+            $this->assertSame(10, LiveSessionEnemyState::query()->where('state', LiveSessionEnemyStateType::Killed)->where('live_session_id', $liveSession->id)->count());
+            $this->assertSame(10, LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSession->id)->count());
+        } finally {
+            $this->cleanupSession($liveSession->id, [$killZone1->id]);
+            $liveSession->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
+    public function processResolvedKills_givenAnotherPassRecordedTheOverpullWhileThisOneWaitedForTheLock_doesNotDuplicateIt(): void
+    {
+        // Arrange
+        [$dungeonRoute, $liveSession, $killZone1] = $this->arrangeFreeholdSession();
+        $offRouteEnemy                            = Enemy::findOrFail(self::OFF_ROUTE_ENEMY_ID);
+        $otherPassKillZoneId                      = $killZone1->id + 1;
+
+        $overpulledEnemyService = $this->createStubPublic(OverpulledEnemyServiceInterface::class);
+        $overpulledEnemyService->method('withOverpullLock')->willReturnCallback(
+            static function (LiveSession $liveSession, callable $callable) use ($offRouteEnemy, $otherPassKillZoneId): mixed {
+                LiveSessionOverpulledEnemy::factory()->create([
+                    'live_session_id' => $liveSession->id,
+                    'kill_zone_id'    => $otherPassKillZoneId,
+                    'npc_id'          => $offRouteEnemy->npc_id,
+                    'mdt_id'          => $offRouteEnemy->mdt_id,
+                ]);
+
+                return $callable();
+            },
+        );
+        $this->app->instance(OverpulledEnemyServiceInterface::class, $overpulledEnemyService);
+
+        try {
+            // Act
+            app(LiveSessionOverpullDetectionServiceInterface::class)->processResolvedKills($liveSession, collect([$offRouteEnemy]), collect());
+
+            // Assert
+            $this->assertSame(
+                [$otherPassKillZoneId],
+                LiveSessionOverpulledEnemy::query()->where('live_session_id', $liveSession->id)->pluck('kill_zone_id')->all(),
+            );
+        } finally {
+            $this->cleanupSession($liveSession->id, [$killZone1->id]);
+            $liveSession->delete();
+            $dungeonRoute->delete();
+        }
+    }
+
+    #[Test]
     public function processResolvedKills_givenRouteWithNoKillZones_doesNotThrowAndSkipsOverpull(): void
     {
         // Arrange
@@ -619,6 +704,23 @@ final class LiveSessionOverpullDetectionServiceTest extends PublicTestCase
         ]);
 
         return [$dungeonRoute, $liveSession, $killZone1];
+    }
+
+    /**
+     * @param Collection<int, Enemy> $kills
+     */
+    private function countQueries(LiveSession $liveSession, Collection $kills): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            app(LiveSessionOverpullDetectionServiceInterface::class)->processResolvedKills($liveSession, $kills, collect());
+
+            return count(DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+        }
     }
 
     /**

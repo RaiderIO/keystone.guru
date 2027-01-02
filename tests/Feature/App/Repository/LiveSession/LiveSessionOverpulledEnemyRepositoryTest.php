@@ -4,6 +4,7 @@ namespace Tests\Feature\App\Repository\LiveSession;
 
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
+use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Repositories\Interfaces\LiveSession\LiveSessionOverpulledEnemyRepositoryInterface;
@@ -118,35 +119,36 @@ final class LiveSessionOverpulledEnemyRepositoryTest extends PublicTestCase
     }
 
     #[Test]
-    public function firstOrCreateByEnemy_givenNoRow_createsOneInTheGivenKillZone(): void
+    public function createMissing_givenRecordedAndRepeatedEnemies_keepsTheKillZoneEachWasFirstAttributedTo(): void
     {
-        // Arrange
-        $liveSession = $this->createLiveSession();
-
-        // Act
-        $this->repository->firstOrCreateByEnemy($liveSession, $this->createEnemy(self::MDT_ID), self::KILL_ZONE_ID);
-
-        // Assert
-        $this->assertSame(
-            [self::KILL_ZONE_ID],
-            $this->overpulledKillZoneIds($liveSession),
-        );
-    }
-
-    #[Test]
-    public function firstOrCreateByEnemy_givenRowInAnotherKillZone_keepsTheKillZoneItWasFirstAttributedTo(): void
-    {
-        // Arrange
+        // Arrange - the other session's row for the new enemy must not count as recorded
         $liveSession = $this->createLiveSession();
         $this->createOverpulledEnemy($liveSession, self::MDT_ID);
+        $this->createOverpulledEnemy($this->createLiveSession(), self::MDT_ID + 1);
 
         // Act
-        $this->repository->firstOrCreateByEnemy($liveSession, $this->createEnemy(self::MDT_ID), self::KILL_ZONE_ID + 1);
+        $this->repository->createMissing($liveSession, [
+            ['enemy' => $this->createEnemy(self::MDT_ID), 'killZone' => $this->createKillZone(self::KILL_ZONE_ID + 1)],
+            ['enemy' => $this->createEnemy(self::MDT_ID + 1), 'killZone' => $this->createKillZone(self::KILL_ZONE_ID + 2)],
+            ['enemy' => $this->createEnemy(self::MDT_ID + 1), 'killZone' => $this->createKillZone(self::KILL_ZONE_ID + 3)],
+            ['enemy' => $this->createEnemy(null), 'killZone' => $this->createKillZone(self::KILL_ZONE_ID + 4)],
+            ['enemy' => $this->createEnemy(null), 'killZone' => $this->createKillZone(self::KILL_ZONE_ID + 5)],
+        ]);
 
         // Assert
         $this->assertSame(
-            [self::KILL_ZONE_ID],
-            $this->overpulledKillZoneIds($liveSession),
+            [
+                [self::MDT_ID, self::KILL_ZONE_ID],
+                [self::MDT_ID + 1, self::KILL_ZONE_ID + 2],
+                [null, self::KILL_ZONE_ID + 4],
+            ],
+            LiveSessionOverpulledEnemy::query()
+                ->where('live_session_id', $liveSession->id)
+                ->where('npc_id', self::NPC_ID)
+                ->orderBy('id')
+                ->get()
+                ->map(static fn(LiveSessionOverpulledEnemy $overpulledEnemy): array => [$overpulledEnemy->mdt_id, $overpulledEnemy->kill_zone_id])
+                ->all(),
         );
     }
 
@@ -168,7 +170,7 @@ final class LiveSessionOverpulledEnemyRepositoryTest extends PublicTestCase
         ]);
     }
 
-    private function createEnemy(int $mdtId): Enemy
+    private function createEnemy(?int $mdtId): Enemy
     {
         $enemy         = new Enemy();
         $enemy->npc_id = self::NPC_ID;
@@ -177,14 +179,11 @@ final class LiveSessionOverpulledEnemyRepositoryTest extends PublicTestCase
         return $enemy;
     }
 
-    /**
-     * @return array<int, int>
-     */
-    private function overpulledKillZoneIds(LiveSession $liveSession): array
+    private function createKillZone(int $id): KillZone
     {
-        return LiveSessionOverpulledEnemy::query()
-            ->where('live_session_id', $liveSession->id)
-            ->pluck('kill_zone_id')
-            ->all();
+        $killZone     = new KillZone();
+        $killZone->id = $id;
+
+        return $killZone;
     }
 }

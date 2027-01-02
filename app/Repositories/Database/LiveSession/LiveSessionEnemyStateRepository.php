@@ -28,6 +28,15 @@ class LiveSessionEnemyStateRepository extends DatabaseRepository implements Live
         ]) === 1;
     }
 
+    public function addEnemies(LiveSession $liveSession, LiveSessionEnemyStateType $state, Collection $enemies): int
+    {
+        if ($enemies->isEmpty()) {
+            return 0;
+        }
+
+        return LiveSessionEnemyState::query()->insertOrIgnore(self::toRows($liveSession, $state, $enemies));
+    }
+
     public function removeEnemy(LiveSession $liveSession, LiveSessionEnemyStateType $state, int $npcId, int $mdtId): bool
     {
         return LiveSessionEnemyState::query()
@@ -50,14 +59,7 @@ class LiveSessionEnemyStateRepository extends DatabaseRepository implements Live
                 return;
             }
 
-            LiveSessionEnemyState::query()->insert(
-                $enemies->map(static fn(Enemy $enemy): array => [
-                    'live_session_id' => $liveSession->id,
-                    'state'           => $state->value,
-                    'npc_id'          => $enemy->npc_id,
-                    'mdt_id'          => $enemy->mdt_id,
-                ])->values()->all(),
-            );
+            LiveSessionEnemyState::query()->insert(self::toRows($liveSession, $state, $enemies));
         });
     }
 
@@ -95,5 +97,20 @@ class LiveSessionEnemyStateRepository extends DatabaseRepository implements Live
                 ->map(static fn(mixed $enemyId): int => (int)$enemyId)
                 ->values(),
         ]);
+    }
+
+    /**
+     * @param Collection<int, Enemy> $enemies
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function toRows(LiveSession $liveSession, LiveSessionEnemyStateType $state, Collection $enemies): array
+    {
+        return $enemies->map(static fn(Enemy $enemy): array => [
+            'live_session_id' => $liveSession->id,
+            'state'           => $state->value,
+            'npc_id'          => $enemy->npc_id,
+            'mdt_id'          => $enemy->mdt_id,
+        ])->values()->all();
     }
 }

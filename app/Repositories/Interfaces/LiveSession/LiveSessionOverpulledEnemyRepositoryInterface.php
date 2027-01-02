@@ -3,6 +3,7 @@
 namespace App\Repositories\Interfaces\LiveSession;
 
 use App\Models\Enemy;
+use App\Models\KillZone\KillZone;
 use App\Models\LiveSession\LiveSession;
 use App\Models\LiveSession\LiveSessionOverpulledEnemy;
 use App\Repositories\BaseRepositoryInterface;
@@ -33,8 +34,11 @@ interface LiveSessionOverpulledEnemyRepositoryInterface extends BaseRepositoryIn
     public function firstOrNewByEnemy(LiveSession $liveSession, Enemy $enemy, int $killZoneId): LiveSessionOverpulledEnemy;
 
     /**
-     * Records the enemy's npc/mdt pair as overpulled into the given kill zone. A pair that is already recorded keeps
-     * the kill zone it was first attributed to.
+     * Records each enemy's npc/mdt pair as overpulled into the kill zone it comes with, with one read and at most one
+     * insert. A pair that is already recorded, or is given more than once, keeps the kill zone it was first attributed
+     * to. The table has no unique index, so the caller holds the session's overpull lock.
+     *
+     * @param array<int, array{enemy: Enemy, killZone: KillZone}> $overpulls
      */
-    public function firstOrCreateByEnemy(LiveSession $liveSession, Enemy $enemy, int $killZoneId): LiveSessionOverpulledEnemy;
+    public function createMissing(LiveSession $liveSession, array $overpulls): void;
 }

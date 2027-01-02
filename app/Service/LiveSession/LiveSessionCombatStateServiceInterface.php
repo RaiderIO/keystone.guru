@@ -11,12 +11,14 @@ use Illuminate\Support\Collection;
 interface LiveSessionCombatStateServiceInterface
 {
     /**
-     * Record that an enemy (identified by npc_id + mdt_id) has been killed in this session.
-     * If already present, the call is a no-op - also when a crashed buffer pass is redone.
+     * Record that enemies (identified by npc_id + mdt_id) have been killed in this session, in one statement.
+     * One that is already present is left as it is - also when a crashed buffer pass is redone.
      *
-     * @return bool True if the enemy was newly recorded, false if it already existed.
+     * @param Collection<int, Enemy> $enemies
+     *
+     * @return int How many enemies were newly recorded.
      */
-    public function setKilledEnemy(LiveSession $liveSession, int $npcId, int $mdtId): bool;
+    public function setKilledEnemies(LiveSession $liveSession, Collection $enemies): int;
 
     /**
      * Record that a viewer took back the overpull of an enemy (identified by npc_id + mdt_id), so overpull detection
@@ -36,7 +38,7 @@ interface LiveSessionCombatStateServiceInterface
 
     /**
      * Replace every enemy in the given state with exactly these enemies. Meant for the in-combat state, which is a
-     * snapshot; killed enemies only ever accumulate through {@see self::setKilledEnemy()}.
+     * snapshot; killed enemies only ever accumulate through {@see self::setKilledEnemies()}.
      *
      * @param Collection<int, Enemy> $enemies
      */

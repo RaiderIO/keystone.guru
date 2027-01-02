@@ -30,6 +30,16 @@ interface LiveSessionEnemyStateRepositoryInterface extends BaseRepositoryInterfa
     public function addEnemy(LiveSession $liveSession, LiveSessionEnemyStateType $state, int $npcId, int $mdtId): bool;
 
     /**
+     * Record enemies in the given state in one statement. An enemy that is already in that state, or is given more than
+     * once, is recorded once.
+     *
+     * @param Collection<int, Enemy> $enemies
+     *
+     * @return int How many enemies were newly recorded.
+     */
+    public function addEnemies(LiveSession $liveSession, LiveSessionEnemyStateType $state, Collection $enemies): int;
+
+    /**
      * Take one enemy out of the given state. Removing an enemy that is not in that state changes nothing.
      *
      * @return bool True if the enemy was in that state, false if it was not.
