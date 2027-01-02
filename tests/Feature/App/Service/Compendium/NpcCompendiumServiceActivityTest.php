@@ -14,7 +14,9 @@ use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
 use App\Service\Compendium\NpcCompendiumServiceInterface;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -537,6 +539,58 @@ final class NpcCompendiumServiceActivityTest extends PublicTestCase
         } finally {
             $hiddenNpcEvent->delete();
             $visibleNpcEvent->delete();
+            Spell::whereIn('id', [self::TEST_SPELL_ID, self::TEST_VISIBLE_SPELL_ID])->delete();
+            Npc::where('id', self::TEST_NPC_ID)->delete();
+        }
+    }
+
+    #[Test]
+    public function buildEventFeed_givenNpcWithItsSpellsLoaded_queriesOnlyTheSpellItDoesNotHave(): void
+    {
+        // Arrange - an assigned spell with an event of its own, and an event about a spell since taken off the NPC
+        $gameVersion = GameVersion::firstOrFail();
+
+        $npc = $this->createTestNpc();
+        $this->createTestSpell($gameVersion->id, 'TestLoadedFeedSpell', false);
+        $this->createTestSpell($gameVersion->id, 'TestDetachedFeedSpell', false, self::TEST_VISIBLE_SPELL_ID);
+        NpcSpell::create(['npc_id' => self::TEST_NPC_ID, 'spell_id' => self::TEST_SPELL_ID]);
+        $assignedEvent = $this->createSpellAssignedNpcEvent(self::TEST_SPELL_ID);
+        $detachedEvent = $this->createSpellAssignedNpcEvent(self::TEST_VISIBLE_SPELL_ID);
+        $spellEvent    = CombatLogSpellEvent::create([
+            'spell_id'   => self::TEST_SPELL_ID,
+            'event_type' => CombatLogSpellEventType::PropertyChanged->value,
+            'property'   => SpellProperty::Aura->value,
+        ]);
+        $npc->load(['npcSpells', 'spells']);
+
+        /** @var array<int, array<int, mixed>> $loadedSpellIds */
+        $loadedSpellIds = [];
+        DB::listen(static function (QueryExecuted $query) use (&$loadedSpellIds): void {
+            if (str_starts_with($query->sql, 'select * from `spells`')) {
+                $loadedSpellIds[] = $query->bindings;
+            }
+        });
+
+        try {
+            // Act
+            $events = $this->service->buildEventFeed($npc);
+
+            // Assert
+            $this->assertSame([[self::TEST_VISIBLE_SPELL_ID]], $loadedSpellIds);
+            $modelNamesByEventId = $events->whereInstanceOf(CombatLogNpcEvent::class)->mapWithKeys(
+                static fn(CombatLogNpcEvent $event): array => [$event->id => $event->model?->getAttribute('name')],
+            );
+            $this->assertSame('TestLoadedFeedSpell', $modelNamesByEventId->get($assignedEvent->id));
+            $this->assertSame('TestDetachedFeedSpell', $modelNamesByEventId->get($detachedEvent->id));
+            $this->assertSame(
+                'TestLoadedFeedSpell',
+                $events->whereInstanceOf(CombatLogSpellEvent::class)->firstOrFail('id', $spellEvent->id)->spell?->name,
+            );
+        } finally {
+            $assignedEvent->delete();
+            $detachedEvent->delete();
+            $spellEvent->delete();
+            NpcSpell::where('npc_id', self::TEST_NPC_ID)->delete();
             Spell::whereIn('id', [self::TEST_SPELL_ID, self::TEST_VISIBLE_SPELL_ID])->delete();
             Npc::where('id', self::TEST_NPC_ID)->delete();
         }

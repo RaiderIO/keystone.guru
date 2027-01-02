@@ -3,9 +3,11 @@
 namespace App\Repositories\Database\Npc;
 
 use App\Models\Npc\NpcEncounterMechanic;
+use App\Models\Spell\Spell;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\Npc\NpcEncounterMechanicRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -53,7 +55,10 @@ class NpcEncounterMechanicRepository extends DatabaseRepository implements NpcEn
         }
 
         return NpcEncounterMechanic::query()
-            ->with(['npc', 'spell.descriptionTranslation'])
+            ->with([
+                'npc',
+                'spell' => static fn(BelongsTo $query) => $query->with(Spell::getTooltipRelations()),
+            ])
             ->where(static function (Builder $query) use ($encounters) {
                 foreach ($encounters as $encounter) {
                     $query->orWhere(static function (Builder $query) use ($encounter) {

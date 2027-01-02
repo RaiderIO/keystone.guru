@@ -5,7 +5,14 @@ namespace Tests\Feature\View\Compendium;
 use App\Models\Characteristic;
 use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
+use App\Models\GameVersion\GameVersion;
+use App\Models\Npc\Npc;
+use App\Models\Npc\NpcType;
+use App\Models\Spell\Spell;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
+use Illuminate\View\View;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\PublicTestCase;
@@ -91,6 +98,42 @@ final class EventListTest extends PublicTestCase
         // Assert
         $this->assertStringContainsString('compendium_log_row', $result);
         $this->assertStringNotContainsString('compendium_log_evidence', $result);
+    }
+
+    #[Test]
+    public function render_givenSeveralEventsOfTheSameSpellAndNpc_rendersEachLinkOnce(): void
+    {
+        // Arrange - three assignments: the same NPC twice, and the same spell for all of them
+        $spell  = new Spell(['id' => 9995198, 'name' => 'Repeated Spell', 'icon_name' => 'inv_misc_questionmark', 'dispel_type' => '', 'schools_mask' => 1]);
+        $events = collect([self::NPC_ID, self::NPC_ID, self::NPC_ID + 1])->map(function (int $npcId) use ($spell): CombatLogNpcEvent {
+            $event = $this->makeNpcEvent(null, null, CombatLogNpcEventType::SpellAssigned);
+            $npc   = new Npc(['id' => $npcId, 'name' => sprintf('Npc %d', $npcId), 'classification_id' => 1, 'npc_type_id' => NpcType::HUMANOID]);
+            $npc->load(['classification', 'type'])
+                ->setRelation('characteristics', new EloquentCollection())
+                ->setRelation('npcHealths', new EloquentCollection());
+
+            return $event->setRelation('model', $spell)->setRelation('npc', $npc);
+        });
+
+        /** @var array<string, int> $renders */
+        $renders = ['common.spell.link' => 0, 'common.npc.link' => 0];
+        Event::listen(['composing: common.spell.link', 'composing: common.npc.link'], static function (View $view) use (&$renders): void {
+            $renders[$view->name()]++;
+        });
+
+        // Act
+        $result = view('compendium.sections.event_list', [
+            'events'                 => $events,
+            'emptyKey'               => 'view_compendium.activity.empty',
+            'showNpcSubject'         => true,
+            'currentUserGameVersion' => GameVersion::getDefaultGameVersion(),
+        ])->render();
+
+        // Assert
+        $this->assertSame(['common.spell.link' => 1, 'common.npc.link' => 2], $renders);
+        $this->assertSame(3, substr_count($result, 'Repeated Spell</a>'));
+        $this->assertSame(2, substr_count($result, sprintf('Npc %d', self::NPC_ID) . "\n"));
+        $this->assertSame(1, substr_count($result, sprintf('Npc %d', self::NPC_ID + 1) . "\n"));
     }
 
     private function makeNpcEvent(

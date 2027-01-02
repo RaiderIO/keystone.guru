@@ -68,9 +68,10 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
     /**
      * The ids of every spell flagged `hidden_on_map`.
      *
+     * @param  Collection<int, int>|null $spellIds when given, only these spells are considered
      * @return Collection<int, int>
      */
-    public function getHiddenOnMapSpellIds(): Collection;
+    public function getHiddenOnMapSpellIds(?Collection $spellIds = null): Collection;
 
     /**
      * The visible spells that at least one NPC has, without their relations.

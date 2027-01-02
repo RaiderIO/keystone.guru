@@ -20,6 +20,7 @@ use App\Service\Compendium\SpellCompendiumServiceInterface;
 use App\Service\Cookies\GuestContext;
 use App\Service\Dungeon\DungeonServiceInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -76,17 +77,20 @@ class SpellCompendiumController extends Controller
             return redirect(route('spell.compendium.show', $spell), 301);
         }
 
-        $spell->load(['gameVersion', 'dungeons.expansion', 'characteristic', 'descriptionTranslation']);
+        // The page shows no expansion, which a dungeon loads by default
+        $withoutExpansion = static fn(BelongsToMany $query) => $query->without('expansion');
+
+        $spell->load(Spell::getTooltipRelations())->load(['dungeons' => $withoutExpansion]);
 
         // type/characteristics/npcHealths are what the NPC links' hover tooltips read (#4096)
         $npcs = KnownSpell::isBlockedInCombatLogs($spell->id)
             ? new EloquentCollection()
-            : $spell->npcs()->with(['classification', 'dungeons', 'type', 'characteristics', 'npcHealths'])->get();
+            : $spell->npcs()->with(['classification', 'dungeons' => $withoutExpansion, 'type', 'characteristics', 'npcHealths'])->get();
 
         return view('compendium.spell.show', [
             'spell'     => $spell,
             'npcs'      => $npcs,
-            'eventFeed' => $spellCompendiumService->buildEventFeed($spell, $gameVersion),
+            'eventFeed' => $spellCompendiumService->buildEventFeed($spell, $gameVersion, $npcs),
             // Newest build first (the repository orders by build), values in description order within one
             'tuningChangesByBuild' => $spellTuningChangeRepository->getForSpell($spell->id)->groupBy('to_build'),
         ]);

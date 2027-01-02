@@ -36,6 +36,13 @@ interface CombatLogNpcEventRepositoryInterface extends BaseRepositoryInterface
     public function getLatestByNpcId(int $npcId, Collection $hiddenSpellIds, int $limit, ?GameVersion $gameVersion = null): Collection;
 
     /**
+     * The distinct spells the events of a single NPC point at, hidden ones included.
+     *
+     * @return Collection<int, int>
+     */
+    public function getSpellIdsByNpcId(int $npcId): Collection;
+
+    /**
      * The distinct calendar days (as `Y-m-d` strings) on which NPC events occurred.
      *
      * @param  Collection<int, int>      $hiddenSpellIds

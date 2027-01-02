@@ -4,14 +4,16 @@ namespace App\Repositories\Database\CombatLog;
 
 use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\GameVersion\GameVersion;
+use App\Repositories\Database\CombatLog\Traits\FiltersOnCreatedDates;
 use App\Repositories\Database\DatabaseRepository;
 use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class CombatLogSpellEventRepository extends DatabaseRepository implements CombatLogSpellEventRepositoryInterface
 {
+    use FiltersOnCreatedDates;
+
     public function __construct()
     {
         parent::__construct(CombatLogSpellEvent::class);
@@ -23,8 +25,7 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
             return collect();
         }
 
-        return $this->rejectHiddenSpellEvents(CombatLogSpellEvent::query(), $hiddenSpellIds)
-            ->whereIn('spell_id', $spellIds)
+        return $this->whereVisibleSpell(CombatLogSpellEvent::query(), $hiddenSpellIds, $spellIds)
             ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
             ->limit($limit)
@@ -33,9 +34,8 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
 
     public function getDistinctEventDates(Collection $hiddenSpellIds, ?Collection $spellIds = null, ?GameVersion $gameVersion = null): Collection
     {
-        return $this->rejectHiddenSpellEvents(CombatLogSpellEvent::query(), $hiddenSpellIds)
+        return $this->whereVisibleSpell(CombatLogSpellEvent::query(), $hiddenSpellIds, $spellIds)
             ->selectRaw('DATE(created_at) as event_date')
-            ->when($spellIds !== null, static fn(Builder $builder) => $builder->whereIn('spell_id', $spellIds))
             ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->groupByRaw('DATE(created_at)')
             ->pluck('event_date');
@@ -47,11 +47,10 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
             return collect();
         }
 
-        return $this->rejectHiddenSpellEvents(CombatLogSpellEvent::query(), $hiddenSpellIds)
-            ->whereIn(DB::raw('DATE(created_at)'), $dates->values()->all())
-            ->when($spellIds !== null, static fn(Builder $builder) => $builder->whereIn('spell_id', $spellIds))
+        return $this->whereCreatedOnDates($this->whereVisibleSpell(CombatLogSpellEvent::query(), $hiddenSpellIds, $spellIds), $dates)
             ->when($gameVersion, static fn(Builder $builder, GameVersion $gameVersion) => $builder->forGameVersion($gameVersion))
             ->latest('created_at')
+            ->latest('id')
             ->get();
     }
 
@@ -62,15 +61,20 @@ class CombatLogSpellEventRepository extends DatabaseRepository implements Combat
      *
      * @param Builder<CombatLogSpellEvent> $query
      * @param Collection<int, int>         $hiddenSpellIds
+     * @param Collection<int, int>|null    $spellIds       when given, only these spells are considered
      *
      * @return Builder<CombatLogSpellEvent>
      */
-    private function rejectHiddenSpellEvents(Builder $query, Collection $hiddenSpellIds): Builder
+    private function whereVisibleSpell(Builder $query, Collection $hiddenSpellIds, ?Collection $spellIds): Builder
     {
+        if ($spellIds !== null) {
+            return $query->whereIntegerInRaw('spell_id', $spellIds->diff($hiddenSpellIds));
+        }
+
         if ($hiddenSpellIds->isEmpty()) {
             return $query;
         }
 
-        return $query->whereNotIn('spell_id', $hiddenSpellIds);
+        return $query->whereIntegerNotInRaw('spell_id', $hiddenSpellIds);
     }
 }
