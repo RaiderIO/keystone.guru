@@ -84,6 +84,7 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
             'killed'     => [100, 2],
             'in_combat'  => [102],
             'obsolete'   => [],
+            'kept'       => [],
             'overpulled' => [[103, 4242]],
             'players'    => [],
         ];
@@ -212,6 +213,7 @@ final class MapContextLiveSessionHydrationTest extends PublicTestCase
                 'killed'     => [],
                 'in_combat'  => [],
                 'obsolete'   => [],
+                'kept'       => [],
                 'overpulled' => [],
                 'players'    => [],
             ], $array['liveSessionState']);

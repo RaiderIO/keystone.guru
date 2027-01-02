@@ -59,12 +59,12 @@ beforeEach(() => {
     vi.stubGlobal('EnemySelection', EnemySelection);
     vi.stubGlobal('AdminEnemy', AdminEnemy);
     // The Handlebars template that renders the tooltip body echoes the name so a test can change the rendered text
-    // by changing the npc, and renders the raid marker shortcut hint the same way the real template does -
-    // conditionally on show_raid_marker_shortcut.
+    // by changing the npc, and renders the click hint and the raid marker shortcut hint the same way the real template
+    // does - conditionally on click_hint and show_raid_marker_shortcut.
     vi.stubGlobal('Handlebars', {
         templates: {
             enemy_tooltip_template: (data) =>
-                `<div>${data.name}</div>${data.show_raid_marker_shortcut ? '<div>shift+right-click</div>' : ''}`,
+                `<div>${data.name}</div>${data.click_hint ? `<div>${data.click_hint}</div>` : ''}${data.show_raid_marker_shortcut ? '<div>shift+right-click</div>' : ''}`,
         },
     });
     // getHandlebarsDefaultVariables() reads these sitescripts globals.
@@ -177,6 +177,18 @@ describe('Enemy#bindTooltip (#3670)', () => {
         // Assert
         expect(layer.bindCount).toBe(2);
         expect(layer.getTooltip().text).toContain('Deathwhisper Necrolyte');
+    });
+
+    test('bindTooltip_givenAClickHint_showsItInTheTooltip', () => {
+        // Arrange
+        const {enemy, layer} = makeBoundEnemy();
+        enemy.getClickHint = () => 'Click to keep';
+
+        // Act
+        enemy.bindTooltip();
+
+        // Assert
+        expect(layer.getTooltip().text).toContain('<div>Click to keep</div>');
     });
 
     test('bindTooltip_givenNoLayer_doesNothing', () => {

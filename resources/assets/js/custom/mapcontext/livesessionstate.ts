@@ -17,6 +17,8 @@ export interface LiveSessionStateData {
     in_combat: number[];
     /** Sorted enemy ids, delta-encoded */
     obsolete: number[];
+    /** Sorted enemy ids, delta-encoded */
+    kept: number[];
     /** [enemy_id, kill_zone_id] pairs */
     overpulled: Array<Array<number>>;
     players: LiveSessionStatePlayer[];
@@ -30,6 +32,7 @@ export class LiveSessionState {
     declare killedEnemyIds: Set<number>;
     declare inCombatEnemyIds: Set<number>;
     declare obsoleteEnemyIds: Set<number>;
+    declare keptEnemyIds: Set<number>;
     declare overpulledKillZoneIdByEnemyId: Map<number, number>;
     declare players: LiveSessionStatePlayer[];
 
@@ -39,6 +42,7 @@ export class LiveSessionState {
         this.killedEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.killed));
         this.inCombatEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.in_combat));
         this.obsoleteEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.obsolete));
+        this.keptEnemyIds = new Set(LiveSessionState.decodeEnemyIds(data.kept));
         this.overpulledKillZoneIdByEnemyId = new Map((data.overpulled ?? []).map(pair => [pair[0], pair[1]]));
         this.players = data.players ?? [];
     }

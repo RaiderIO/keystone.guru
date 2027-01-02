@@ -179,6 +179,7 @@ final class LiveSessionCombatStateServiceTest extends PublicTestCase
             $this->service->setKilledEnemy($otherLiveSession, $this->npcIdOf($enemy), $this->mdtIdOf($enemy));
             $this->service->replaceEnemies($otherLiveSession, LiveSessionEnemyStateType::InCombat, collect([$enemy]));
             $this->service->setOverpullDismissed($otherLiveSession, $this->npcIdOf($enemy), $this->mdtIdOf($enemy));
+            $this->service->replaceEnemies($otherLiveSession, LiveSessionEnemyStateType::Kept, collect([$enemy]));
 
             foreach (LiveSessionEnemyStateType::cases() as $state) {
                 // Act

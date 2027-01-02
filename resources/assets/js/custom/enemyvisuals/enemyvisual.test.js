@@ -392,6 +392,19 @@ describe('EnemyVisual shown/hidden handling (#3723)', () => {
         expect(cleanupCalls).toEqual([]);
     });
 
+    test('constructor_givenTheEnemyIsKept_rebuildsTheVisual', () => {
+        // Arrange
+        const {visual, handlers} = makeVisual();
+        let buildCalls = 0;
+        visual.buildVisual = () => buildCalls++;
+
+        // Act
+        handlers['kept:changed']?.({});
+
+        // Assert
+        expect(buildCalls).toBe(1);
+    });
+
     test('cleanup_givenAnOpenCircleMenu_cleansItUpWithoutFadingOut', () => {
         // Arrange
         const {visual} = makeVisual();

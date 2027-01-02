@@ -289,8 +289,8 @@ export class RowElementKillZone extends RowElement {
                 'name': lang.get(npc.name),
                 'awakened': npc.awakened,
                 'inspiring': npc.inspiring,
-                // Single source of truth for the state icon & color: see LiveSessionEnemy.getStateOverlay()
-                'state_overlay': npc.enemy.getStateOverlay(),
+                // Single source of truth for the state icon & color: see LiveSessionEnemy.getPullStateOverlay()
+                'state_overlay': npc.enemy.getPullStateOverlay(),
                 'boss': npc.enemy.isBossNpc(),
                 'dangerous': npc.enemy.npc!.dangerous === 1,
                 'enemy_portrait_url': `${this.map.options.assetsBaseUrl}/${npc.enemy.npc!.enemy_portrait_url}`,

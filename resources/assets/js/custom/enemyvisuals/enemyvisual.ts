@@ -129,7 +129,7 @@ export class EnemyVisual extends Signalable {
         });
 
         // Rebuild whenever these infrequently fired events are received (union covers all subclass state signals)
-        this.enemy.register([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED, Enemy.SIGNALS.KILLED_CHANGED, Enemy.SIGNALS.INCOMBAT_CHANGED, Enemy.SIGNALS.INCLUDED_CHANGED, Enemy.SIGNALS.EXCLUDED_CHANGED], this, function (changedEvent) {
+        this.enemy.register([Enemy.SIGNALS.OVERPULLED_CHANGED, Enemy.SIGNALS.OBSOLETE_CHANGED, Enemy.SIGNALS.KEPT_CHANGED, Enemy.SIGNALS.KILLED_CHANGED, Enemy.SIGNALS.INCOMBAT_CHANGED, Enemy.SIGNALS.INCLUDED_CHANGED, Enemy.SIGNALS.EXCLUDED_CHANGED], this, function (changedEvent) {
             if (enemy.shouldBeVisible()) {
                 self.buildVisual();
             }

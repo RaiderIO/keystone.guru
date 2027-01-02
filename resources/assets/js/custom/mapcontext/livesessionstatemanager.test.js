@@ -72,12 +72,13 @@ function makeEnemy(id, calls, map) {
     return enemy;
 }
 
-function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapContextState = {}} = {}) {
+function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapContextState = {}, mayMarkOverpulls = true} = {}) {
     const calls = [];
     const mapContext = new MapContextLiveSession(rawMapContext({
         publicKey: 'route',
         liveSessionPublicKey: 'session',
         liveSessionState: mapContextState,
+        mayMarkOverpulls: mayMarkOverpulls,
         mappingVersion: {id: 1},
     }));
     const echoHandler = fakeEmitterOf('EchoHandler');
@@ -112,7 +113,7 @@ function arrangeMap({facadeEnabled = false, facadeStyle = 'split_floors', mapCon
     return {map, manager, mapContext, echoHandler, ajaxRequests, enemies, killZones, playerPositionMapObjectGroup, calls};
 }
 
-const emptyState = {killed: [], in_combat: [], obsolete: [], overpulled: [], players: []};
+const emptyState = {killed: [], in_combat: [], obsolete: [], kept: [], overpulled: [], players: []};
 
 const player = {
     guid: 'Player-1084-0A6BB627',
@@ -392,6 +393,121 @@ describe('LiveSessionStateManager', () => {
 
             // Assert
             expect(ajaxRequests).toEqual([]);
+        });
+    });
+
+    describe('toggleKeptEnemy', () => {
+        /**
+         * Enemy 1 and 2 are a pack, enemy 3 has none. All of them are in a pull.
+         */
+        function arrangeLoadedMap(options = {}) {
+            const arranged = arrangeMap(options);
+            const {map, enemies} = arranged;
+            for (const enemy of Object.values(enemies)) {
+                enemy.getKillZone = () => ({id: 7});
+            }
+            enemies[1].getPackBuddies = () => [enemies[2]];
+            enemies[2].getPackBuddies = () => [enemies[1]];
+            enemies[3].getPackBuddies = () => [];
+            map.signal('map:mapobjectgroupsloaded');
+
+            return arranged;
+        }
+
+        test('toggleKeptEnemy_givenAnObsoleteEnemyInAPack_keepsTheWholePackAndAppliesTheAnswer', () => {
+            // Arrange
+            const {manager, enemies, ajaxRequests} = arrangeLoadedMap({mapContextState: {...emptyState, obsolete: [1, 1]}});
+
+            // Act
+            manager.toggleKeptEnemy(enemies[2]);
+            ajaxRequests[0]?.success({...emptyState, obsolete: [3], kept: [1, 1]});
+
+            // Assert
+            expect(ajaxRequests).toHaveLength(1);
+            expect(ajaxRequests[0]).toMatchObject({
+                type: 'POST',
+                url: '/ajax/route/live/session/keptenemy',
+                data: {enemy_ids: [2, 1]},
+            });
+            expect([1, 2, 3].filter(id => enemies[id].isKept())).toEqual([1, 2]);
+            expect([1, 2, 3].filter(id => enemies[id].isObsolete())).toEqual([3]);
+        });
+
+        test('toggleKeptEnemy_givenAnObsoleteEnemyWithoutAPack_keepsOnlyThatEnemy', () => {
+            // Arrange
+            const {manager, enemies, ajaxRequests} = arrangeLoadedMap({mapContextState: {...emptyState, obsolete: [3]}});
+
+            // Act
+            manager.toggleKeptEnemy(enemies[3]);
+
+            // Assert
+            expect(ajaxRequests).toHaveLength(1);
+            expect(ajaxRequests[0]).toMatchObject({type: 'POST', data: {enemy_ids: [3]}});
+        });
+
+        test('toggleKeptEnemy_givenAKeptEnemy_stopsKeepingItsPack', () => {
+            // Arrange
+            const {manager, enemies, ajaxRequests} = arrangeLoadedMap({mapContextState: {...emptyState, kept: [1, 1]}});
+
+            // Act
+            manager.toggleKeptEnemy(enemies[1]);
+            ajaxRequests[0]?.success({...emptyState, obsolete: [1, 1]});
+
+            // Assert
+            expect(ajaxRequests).toHaveLength(1);
+            expect(ajaxRequests[0]).toMatchObject({
+                type: 'DELETE',
+                url: '/ajax/route/live/session/keptenemy',
+                data: {enemy_ids: [1, 2]},
+            });
+            expect([1, 2].filter(id => enemies[id].isKept())).toEqual([]);
+            expect([1, 2].filter(id => enemies[id].isObsolete())).toEqual([1, 2]);
+        });
+
+        test.each([
+            ['AnEnemyThatIsNotObsolete', {mapContextState: {...emptyState, obsolete: [3]}}, null],
+            ['AUserWhoMayNotMarkOverpulls', {mapContextState: {...emptyState, obsolete: [1]}, mayMarkOverpulls: false}, null],
+            ['AnotherToolActiveOnTheMap', {mapContextState: {...emptyState, obsolete: [1]}}, {}],
+        ])('toggleKeptEnemy_given%s_sendsNothing', (label, options, mapState) => {
+            // Arrange
+            const {map, manager, enemies, ajaxRequests} = arrangeLoadedMap(options);
+            map.mapState = mapState;
+
+            // Act
+            manager.toggleKeptEnemy(enemies[1]);
+
+            // Assert
+            expect(ajaxRequests).toEqual([]);
+        });
+
+        test('toggleKeptEnemy_givenABroadcastArrivedBeforeTheAnswer_discardsTheAnswer', () => {
+            // Arrange
+            const {manager, enemies, ajaxRequests} = arrangeLoadedMap({mapContextState: {...emptyState, obsolete: [3]}});
+            manager.toggleKeptEnemy(enemies[3]);
+            manager.setState({...emptyState, kept: [3], killed: [1]});
+
+            // Act
+            ajaxRequests[0].success({...emptyState, kept: [3]});
+
+            // Assert
+            expect(enemies[1].isKilled()).toBe(true);
+        });
+
+        test('toggleKeptEnemy_givenTheRequestFails_reportsItAndFetchesTheState', () => {
+            // Arrange
+            const reportError = vi.fn();
+            vi.stubGlobal('defaultAjaxErrorFn', reportError);
+            const {manager, enemies, ajaxRequests} = arrangeLoadedMap({mapContextState: {...emptyState, obsolete: [3]}});
+            manager.toggleKeptEnemy(enemies[3]);
+
+            // Act
+            ajaxRequests[0].error({status: 500}, 'error', 'Internal Server Error');
+
+            // Assert
+            expect(reportError).toHaveBeenCalledTimes(1);
+            expect(ajaxRequests).toHaveLength(2);
+            expect(ajaxRequests[1]).toMatchObject({type: 'GET', url: '/ajax/route/live/session/state'});
+            vi.unstubAllGlobals();
         });
     });
 

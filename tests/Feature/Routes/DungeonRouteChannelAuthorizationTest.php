@@ -284,7 +284,7 @@ final class DungeonRouteChannelAuthorizationTest extends PublicTestCase
             'model deleted'      => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new PathDeletedEvent($route, $user, new Path()->forceFill(['id' => 1]))],
             'color changed'      => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new UserColorChangedEvent($route, $user)],
             'live session color' => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new UserColorChangedEvent($liveSession, $user)],
-            'live session state' => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new LiveSessionStateChangedEvent($liveSession, $user, ['killed' => [], 'in_combat' => [], 'obsolete' => [], 'overpulled' => [], 'players' => []])],
+            'live session state' => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new LiveSessionStateChangedEvent($liveSession, $user, ['killed' => [], 'in_combat' => [], 'obsolete' => [], 'kept' => [], 'overpulled' => [], 'players' => []])],
             'live session stop'  => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new StopEvent($liveSession, $user)],
             'invite'             => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new InviteEvent($liveSession, $user, collect())],
             'route replaced'     => [static fn(DungeonRoute $route, LiveSession $liveSession, User $user) => new RouteReplacedEvent($liveSession, $user)],

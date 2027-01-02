@@ -81,6 +81,7 @@ export class Enemy extends VersionableMapObject {
         MDT_CONNECTED: 'mdt_connected',
         KILLED_CHANGED: 'killed:changed',
         OBSOLETE_CHANGED: 'obsolete:changed',
+        KEPT_CHANGED: 'kept:changed',
         OVERPULLED_CHANGED: 'overpulled:changed',
         INCOMBAT_CHANGED: 'incombat:changed',
         INCLUDED_CHANGED: 'included:changed',
@@ -956,6 +957,7 @@ export class Enemy extends VersionableMapObject {
                     // map state that keeps tooltips visible (pull-building), where shift+right-click
                     // does nothing until the selection ends - that is the deliberate trade.
                     show_raid_marker_shortcut: this.supportsRaidMarkerMenu(),
+                    click_hint: this.getClickHint(),
                 }));
             } else {
                 text = lang.get('js.no_npc_found_label');
@@ -1318,9 +1320,25 @@ export class Enemy extends VersionableMapObject {
 
     /**
      * Returns an overlay descriptor for the visual layer, or null if no overlay should be shown.
-     * Subclasses override this to provide their own state (killed, obsolete, overpulled, included, excluded).
+     * Subclasses override this to provide their own state (killed, obsolete, kept, overpulled, included, excluded).
      */
     getStateOverlay(): EnemyStateOverlay | null {
+        return null;
+    }
+
+    /**
+     * The overlay for this enemy in the list of what a pull kills. The same as on the map, unless a subclass has a
+     * state that says nothing about the kill.
+     */
+    getPullStateOverlay(): EnemyStateOverlay | null {
+        return this.getStateOverlay();
+    }
+
+    /**
+     * What a click on this enemy does, for its tooltip, or null when there is nothing to tell. Safe default,
+     * subclasses (LiveSessionEnemy) override.
+     */
+    getClickHint(): string | null {
         return null;
     }
 

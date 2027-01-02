@@ -619,7 +619,9 @@ export class DungeonMap extends Signalable {
         // If we selected an enemy
         // A falsy killZoneMapObjectGroup means this page has no pulls at all (e.g. Explore mode,
         // the heatmap, or an admin tool) - nothing below is meaningful without one.
-        if (getState().getMapContext() instanceof MapContextLiveSession || !killZoneMapObjectGroup) {
+        if (getState().getMapContext() instanceof MapContextLiveSession) {
+            this.liveSessionStateManager!.toggleKeptEnemy(enemy);
+        } else if (!killZoneMapObjectGroup) {
 
         } else if (EditKillZoneEnemySelection.isEnemySelectable(enemy)) {
             let shiftKeyPressed = enemyClickedEvent.data.clickEvent.originalEvent.shiftKey;
