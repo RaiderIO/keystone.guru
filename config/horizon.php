@@ -141,39 +141,7 @@ return [
     */
 
     'environments' => [
-        // AWS runs its workers as ECS services against SQS (keystoneguru-infra), not through Horizon
-        'production' => [
-            'supervisor-default' => [
-                'connection' => 'redis',
-                'queue'      => [sprintf('%s-%s', env('APP_TYPE'), QueueName::Default->value)],
-                'balance'    => 'simple',
-                'processes'  => 2,
-                'tries'      => 3,
-            ],
-            'supervisor-long-running' => [
-                'connection' => 'redis',
-                'queue'      => [sprintf('%s-%s', env('APP_TYPE'), QueueName::LongRunning->value)],
-                'balance'    => 'simple',
-                'processes'  => 1,
-                'tries'      => 1,
-                'timeout'    => 0,
-            ],
-            //            'supervisor-thumbnail' => [
-            //                'connection' => 'redis',
-            //                'queue'      => [sprintf('%s-%s', env('APP_TYPE'), QueueName::Thumbnail->value)],
-            //                'balance'    => 'simple',
-            //                'processes'  => 4,
-            //                'tries'      => 1,
-            //            ],
-            //            'supervisor-thumbnail-api' => [
-            //                'connection' => 'redis',
-            //                'queue'      => [sprintf('%s-%s', env('APP_TYPE'), QueueName::ThumbnailApi->value)],
-            //                'balance'    => 'simple',
-            //                'processes'  => 1,
-            //                'tries'      => 1,
-            //            ],
-        ],
-
+        // Horizon is local-only (a dev dependency): AWS runs one ECS worker per queue against SQS (keystoneguru-infra)
         'local' => [
             'supervisor-default' => [
                 'connection' => 'redis',
