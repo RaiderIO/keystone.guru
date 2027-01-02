@@ -1,10 +1,11 @@
 <?php
 /** @var string $url */
+/** @var string $shareUrl */
 /** @var string $title */
 /** @var string $description */
 /** @var string|null $image */
 
-$url          ??= URL::current();
+$url          ??= $shareUrl;
 $description  ??= '';
 $image        ??= ksgAssetImage('logo/logo_and_text_big.png');
 $imageTwitter = $image ?? ksgAssetImage('external/twitter/logo_and_text_big.png');

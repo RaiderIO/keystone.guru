@@ -1,5 +1,6 @@
 @extends('layouts.sitepage', [
     'showLegalModal' => false,
+    'isErrorPage' => true,
     'title' => $title
 ])
 

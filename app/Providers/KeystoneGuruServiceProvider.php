@@ -10,6 +10,7 @@ use App\Http\View\Composers\AdminSpellEditComposer;
 use App\Http\View\Composers\AffixesComposer;
 use App\Http\View\Composers\AppLayoutComposer;
 use App\Http\View\Composers\AuthFormComposer;
+use App\Http\View\Composers\CanonicalUrlComposer;
 use App\Http\View\Composers\CompositionComposer;
 use App\Http\View\Composers\CreateRouteFormComposer;
 use App\Http\View\Composers\DiscoverAffixGroupComposer;
@@ -593,6 +594,8 @@ class KeystoneGuruServiceProvider extends ServiceProvider
             'layouts.sitepage',
             'layouts.map',
         ], AppLayoutComposer::class);
+
+        view()->composer(['layouts.app', 'common.general.linkpreview'], CanonicalUrlComposer::class);
 
         view()->composer('common.maps.map', MapComposer::class);
 

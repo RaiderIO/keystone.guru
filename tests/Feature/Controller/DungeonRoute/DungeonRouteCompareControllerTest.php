@@ -127,6 +127,8 @@ final class DungeonRouteCompareControllerTest extends PublicTestCase
         $response->assertUnprocessable();
         $response->assertViewIs('dungeonroute.compareinvalid');
         $response->assertViewHas('messages', [__('validation.custom.dungeon_route_compare.too_few_routes')]);
+        $response->assertSee('property="og:url"', false);
+        $response->assertDontSee('rel="canonical"', false);
     }
 
     #[Test]

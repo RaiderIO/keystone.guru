@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
  * @var bool         $isProduction
  * @var string       $revision
  * @var string       $theme
+ * @var string|null  $canonicalUrl
  */
 
 // Show ads or not
@@ -40,6 +41,9 @@ $rootClass ??= '';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @if($canonicalUrl !== null)
+        <link rel="canonical" href="{{ $canonicalUrl }}">
+    @endif
     @hasSection('linkpreview')
         @yield('linkpreview')
     @endif

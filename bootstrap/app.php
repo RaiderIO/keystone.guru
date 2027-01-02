@@ -15,6 +15,7 @@ use App\Http\Middleware\EnsureGameVersionHasCompendium;
 use App\Http\Middleware\OnlyAjax;
 use App\Http\Middleware\PoweredBySwoole;
 use App\Http\Middleware\ReadOnlyMode;
+use App\Http\Middleware\RedirectIndexPhp;
 use App\Http\Middleware\RedirectRetiredGameVersion;
 use App\Http\Middleware\SetsFramingAndReferrerHeaders;
 use App\Http\Middleware\StartSessionUnlessThrowaway;
@@ -86,6 +87,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Runs right after (the replaced) TrustProxies, so $request->ip() is already the real
         // visitor IP resolved from the forwarded chain - see BlockBannedIpAddresses for details.
         $middleware->append([
+            RedirectIndexPhp::class,
             BlockBannedIpAddresses::class,
             ServerTimingMiddleware::class,
             CheckForMaintenanceMode::class,
