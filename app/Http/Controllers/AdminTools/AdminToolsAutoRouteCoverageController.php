@@ -9,8 +9,11 @@ use App\Models\Dungeon;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\GameServerRegion;
 use App\Models\Npc\Npc;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 use App\Repositories\Interfaces\EnemyRepositoryInterface;
 use App\Repositories\Interfaces\KillZone\KillZoneEnemyRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
@@ -49,6 +52,9 @@ class AdminToolsAutoRouteCoverageController extends Controller
         CombatLogRouteEnemyResolutionServiceInterface $combatLogRouteEnemyResolutionService,
         EnemyRepositoryInterface                      $enemyRepository,
         KillZoneEnemyRepositoryInterface              $killZoneEnemyRepository,
+        ChallengeModeRunRepositoryInterface           $challengeModeRunRepository,
+        DungeonRouteRepositoryInterface               $dungeonRouteRepository,
+        NpcRepositoryInterface                        $npcRepository,
     ): View {
         $days   = $request->getDays();
         $season = $seasonService->getCurrentSeason(GameServerRegion::getUserOrDefaultRegion($request->user()));
@@ -64,8 +70,8 @@ class AdminToolsAutoRouteCoverageController extends Controller
         /** @var Collection<int, Dungeon> $dungeons */
         $dungeons = $season->dungeons()->get()->keyBy('id');
 
-        $challengeModeRuns = $this->getChallengeModeRuns($dungeons->keys()->all(), $days);
-        $dungeonRoutes     = $this->getDungeonRoutes($challengeModeRuns->pluck('dungeon_route_id')->all());
+        $challengeModeRuns = $this->getChallengeModeRuns($challengeModeRunRepository, $dungeons->keys()->all(), $days);
+        $dungeonRoutes     = $this->getDungeonRoutes($dungeonRouteRepository, $challengeModeRuns->pluck('dungeon_route_id')->all());
         $enemyFailures     = $combatLogRouteEnemyFailureService->getFailureCountsPerDungeonRoute($dungeonRoutes);
         $enemyResolutions  = $combatLogRouteEnemyResolutionService->getResolutionCountsPerDungeonRoute($dungeonRoutes);
 
@@ -74,7 +80,7 @@ class AdminToolsAutoRouteCoverageController extends Controller
         );
         $bossNpcIds        = $bossNpcIdsPerMappingVersion->flatten()->unique()->values()->all();
         $bossNpcIdsInPulls = $killZoneEnemyRepository->getNpcIdsInPullsPerDungeonRoute($dungeonRoutes->keys()->all(), $bossNpcIds);
-        $bossNpcs          = Npc::query()->whereIn('id', $bossNpcIds)->get()->keyBy('id');
+        $bossNpcs          = $npcRepository->findAllById(collect($bossNpcIds));
 
         return view('admin.tools.combatlog.route.coverage', [
             'season'              => $season,
@@ -98,24 +104,16 @@ class AdminToolsAutoRouteCoverageController extends Controller
      *
      * @return Collection<int, ChallengeModeRun> keyed by dungeon route id
      */
-    private function getChallengeModeRuns(array $dungeonIds, int $days): Collection
-    {
+    private function getChallengeModeRuns(
+        ChallengeModeRunRepositoryInterface $challengeModeRunRepository,
+        array                               $dungeonIds,
+        int                                 $days,
+    ): Collection {
         if ($dungeonIds === []) {
             return collect();
         }
 
-        return ChallengeModeRun::query()
-            // ChallengeModeRun eager loads its ChallengeModeRunData by default, whose post_body is a ~100KB mediumtext.
-            // Loading that for thousands of runs would read hundreds of megabytes that this page never displays.
-            ->without('challengeModeRunData')
-            ->select(['id', 'dungeon_id', 'dungeon_route_id', 'level', 'duplicate', 'created_at'])
-            ->whereIn('dungeon_id', $dungeonIds)
-            // Depleted or abandoned runs legitimately never reached 100% - counting them would drown out actual issues
-            ->where('success', true)
-            ->whereNotNull('dungeon_route_id')
-            ->where('created_at', '>=', Carbon::now()->subDays($days))
-            ->get()
-            ->keyBy('dungeon_route_id');
+        return $challengeModeRunRepository->getSuccessfulWithDungeonRouteSince($dungeonIds, Carbon::now()->subDays($days));
     }
 
     /**
@@ -123,18 +121,13 @@ class AdminToolsAutoRouteCoverageController extends Controller
      *
      * @return Collection<int, DungeonRoute> keyed by dungeon route id
      */
-    private function getDungeonRoutes(array $dungeonRouteIds): Collection
+    private function getDungeonRoutes(DungeonRouteRepositoryInterface $dungeonRouteRepository, array $dungeonRouteIds): Collection
     {
         if ($dungeonRouteIds === []) {
             return collect();
         }
 
-        return DungeonRoute::query()
-            ->select(['id', 'public_key', 'dungeon_id', 'mapping_version_id', 'title', 'enemy_forces'])
-            ->with(['dungeon', 'mappingVersion'])
-            ->whereIn('id', $dungeonRouteIds)
-            ->get()
-            ->keyBy('id');
+        return $dungeonRouteRepository->getForAutoRouteCoverage($dungeonRouteIds);
     }
 
     /**

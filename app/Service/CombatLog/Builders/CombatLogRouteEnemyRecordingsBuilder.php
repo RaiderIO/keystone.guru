@@ -7,11 +7,12 @@ use App\Dto\Request\CombatLog\Route\CombatLogRouteRequestDto;
 use App\Logic\Structs\IngameXY;
 use App\Logic\Structs\LatLng;
 use App\Models\CombatLog\CombatLogRouteEnemyFailure;
-use App\Models\CombatLog\CombatLogRouteEnemyResolution;
 use App\Models\DungeonRoute\DungeonRoute;
 use App\Models\Enemy;
 use App\Models\Floor\Floor;
 use App\Models\Mapping\MappingVersion;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyResolutionRepositoryInterface;
 use App\Service\CombatLog\Builders\Logging\CombatLogRouteEnemyRecordingsBuilderLoggingInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureServiceInterface;
 use App\Service\CombatLog\Dtos\CombatLogRouteEnemyRecordings;
@@ -34,6 +35,8 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
     public function __construct(
         private CoordinatesServiceInterface                          $coordinatesService,
         private CombatLogRouteEnemyFailureServiceInterface           $combatLogRouteEnemyFailureService,
+        private CombatLogRouteEnemyFailureRepositoryInterface        $combatLogRouteEnemyFailureRepository,
+        private CombatLogRouteEnemyResolutionRepositoryInterface     $combatLogRouteEnemyResolutionRepository,
         private CombatLogRouteEnemyRecordingsBuilderLoggingInterface $log,
     ) {
     }
@@ -319,7 +322,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
     private function insertEnemyFailures(array $failureAttributes): void
     {
         foreach (array_chunk($failureAttributes, self::INSERT_CHUNK_SIZE) as $chunk) {
-            CombatLogRouteEnemyFailure::insert($chunk);
+            $this->combatLogRouteEnemyFailureRepository->insert($chunk);
         }
     }
 
@@ -329,7 +332,7 @@ readonly class CombatLogRouteEnemyRecordingsBuilder
     private function insertEnemyResolutions(array $resolutionAttributes): void
     {
         foreach (array_chunk($resolutionAttributes, self::INSERT_CHUNK_SIZE) as $chunk) {
-            CombatLogRouteEnemyResolution::insert($chunk);
+            $this->combatLogRouteEnemyResolutionRepository->insert($chunk);
         }
     }
 }

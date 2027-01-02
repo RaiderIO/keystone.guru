@@ -3,8 +3,8 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
-use App\Models\Mapping\MappingVersion;
 use App\Models\User;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionAnalysisServiceInterface;
 use App\Service\CombatLog\Dtos\EnemyResolutionAnalysis\EnemyResolutionGroup;
 use Illuminate\Console\Command;
@@ -41,8 +41,10 @@ class AnalyzeEnemyResolutions extends Command
      */
     protected $description = 'Groups and classifies the long combat log route enemy resolutions of a dungeon per mapped pack into a ranked list of packs to review. Run by hand on a developer machine, after combatlog:importenemyresolutions.';
 
-    public function handle(CombatLogRouteEnemyResolutionAnalysisServiceInterface $analysisService): int
-    {
+    public function handle(
+        CombatLogRouteEnemyResolutionAnalysisServiceInterface $analysisService,
+        MappingVersionRepositoryInterface                     $mappingVersionRepository,
+    ): int {
         $dungeonKey = (string)$this->argument('dungeon');
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::query()->where('key', $dungeonKey)->first();
@@ -55,7 +57,7 @@ class AnalyzeEnemyResolutions extends Command
         $mappingVersionId = $this->option('mapping-version');
         $mappingVersion   = $mappingVersionId === null
             ? $dungeon->getCurrentMappingVersionOrDefault(null)
-            : MappingVersion::query()->where('dungeon_id', $dungeon->id)->where('id', (int)$mappingVersionId)->first();
+            : $mappingVersionRepository->findForDungeon($dungeon->id, (int)$mappingVersionId);
         if ($mappingVersion === null) {
             $this->error(sprintf('No mapping version %s for dungeon %s', $mappingVersionId ?? '(current)', $dungeonKey));
 

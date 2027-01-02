@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\CombatLog\EnemyResolution\CombatLogEnemyResolutionIndexRequest;
 use App\Http\Resources\CombatLog\CombatLogRouteEnemyResolutionEnvelopeResource;
 use App\Models\Dungeon;
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyResolutionRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 
 class APICombatLogEnemyResolutionController extends Controller
 {
@@ -36,6 +36,7 @@ class APICombatLogEnemyResolutionController extends Controller
         CombatLogEnemyResolutionIndexRequest             $request,
         Dungeon                                          $dungeon,
         CombatLogRouteEnemyResolutionRepositoryInterface $combatLogRouteEnemyResolutionRepository,
+        DungeonRouteRepositoryInterface                  $dungeonRouteRepository,
     ): CombatLogRouteEnemyResolutionEnvelopeResource {
         $limit = $request->getLimit();
 
@@ -63,10 +64,7 @@ class APICombatLogEnemyResolutionController extends Controller
             ->unique()
             ->values();
         /** @var array<int, string> $dungeonRoutePublicKeysById */
-        $dungeonRoutePublicKeysById = $dungeonRouteIds->isEmpty() ? [] : DungeonRoute::query()
-            ->whereIn('id', $dungeonRouteIds)
-            ->pluck('public_key', 'id')
-            ->all();
+        $dungeonRoutePublicKeysById = $dungeonRouteIds->isEmpty() ? [] : $dungeonRouteRepository->getPublicKeysByIds($dungeonRouteIds)->all();
 
         return new CombatLogRouteEnemyResolutionEnvelopeResource($resolutions, $hasMore, $dungeonRoutePublicKeysById);
     }

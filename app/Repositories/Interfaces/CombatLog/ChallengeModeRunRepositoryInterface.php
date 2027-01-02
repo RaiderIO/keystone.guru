@@ -4,6 +4,7 @@ namespace App\Repositories\Interfaces\CombatLog;
 
 use App\Models\CombatLog\ChallengeModeRun;
 use App\Repositories\BaseRepositoryInterface;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -28,4 +29,18 @@ interface ChallengeModeRunRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, ChallengeModeRun>
      */
     public function getByDungeonRouteIds(Collection $dungeonRouteIds, ?Collection $periods = null): Collection;
+
+    /**
+     * The successful runs in the given dungeons that have a route and were recorded since the given moment, keyed by
+     * dungeon route id. Comes without the runs' data and with only the columns the coverage page shows.
+     *
+     * @param  array<int, int>                   $dungeonIds
+     * @return Collection<int, ChallengeModeRun>
+     */
+    public function getSuccessfulWithDungeonRouteSince(array $dungeonIds, CarbonInterface $since): Collection;
+
+    /**
+     * The run that was recorded last for the route.
+     */
+    public function findLatestByDungeonRouteId(int $dungeonRouteId): ?ChallengeModeRun;
 }

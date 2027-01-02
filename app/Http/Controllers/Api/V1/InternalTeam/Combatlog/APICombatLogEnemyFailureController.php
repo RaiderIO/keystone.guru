@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\CombatLog\EnemyFailure\CombatLogEnemyFailureIndexRequest;
 use App\Http\Resources\CombatLog\CombatLogRouteEnemyFailureEnvelopeResource;
 use App\Models\Dungeon;
-use App\Models\DungeonRoute\DungeonRoute;
 use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
+use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
 
 class APICombatLogEnemyFailureController extends Controller
 {
@@ -35,6 +35,7 @@ class APICombatLogEnemyFailureController extends Controller
         CombatLogEnemyFailureIndexRequest             $request,
         Dungeon                                       $dungeon,
         CombatLogRouteEnemyFailureRepositoryInterface $combatLogRouteEnemyFailureRepository,
+        DungeonRouteRepositoryInterface               $dungeonRouteRepository,
     ): CombatLogRouteEnemyFailureEnvelopeResource {
         $limit = $request->getLimit();
 
@@ -61,10 +62,7 @@ class APICombatLogEnemyFailureController extends Controller
             ->unique()
             ->values();
         /** @var array<int, string> $dungeonRoutePublicKeysById */
-        $dungeonRoutePublicKeysById = $dungeonRouteIds->isEmpty() ? [] : DungeonRoute::query()
-            ->whereIn('id', $dungeonRouteIds)
-            ->pluck('public_key', 'id')
-            ->all();
+        $dungeonRoutePublicKeysById = $dungeonRouteIds->isEmpty() ? [] : $dungeonRouteRepository->getPublicKeysByIds($dungeonRouteIds)->all();
 
         return new CombatLogRouteEnemyFailureEnvelopeResource($failures, $hasMore, $dungeonRoutePublicKeysById);
     }

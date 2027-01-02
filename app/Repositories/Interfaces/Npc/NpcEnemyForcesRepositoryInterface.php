@@ -36,4 +36,19 @@ interface NpcEnemyForcesRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, NpcEnemyForces>
      */
     public function getByMappingVersionKeyedByNpcId(MappingVersion $mappingVersion, ?Collection $npcIds = null): Collection;
+
+    /**
+     * The npcs worth any enemy forces in the mapping version.
+     *
+     * @return Collection<int, int>
+     */
+    public function getNonZeroNpcIds(MappingVersion $mappingVersion): Collection;
+
+    /**
+     * Only the mapping version id and npc id of every npc worth any enemy forces in the given mapping versions.
+     *
+     * @param  Collection<int, int>            $mappingVersionIds
+     * @return Collection<int, NpcEnemyForces>
+     */
+    public function getNonZeroByMappingVersionIds(Collection $mappingVersionIds): Collection;
 }

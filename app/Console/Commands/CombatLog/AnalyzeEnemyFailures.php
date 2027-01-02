@@ -3,8 +3,8 @@
 namespace App\Console\Commands\CombatLog;
 
 use App\Models\Dungeon;
-use App\Models\Mapping\MappingVersion;
 use App\Models\User;
+use App\Repositories\Interfaces\Mapping\MappingVersionRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureAnalysisServiceInterface;
 use App\Service\CombatLog\Dtos\EnemyFailureAnalysis\EnemyFailureCluster;
 use Illuminate\Console\Command;
@@ -41,8 +41,10 @@ class AnalyzeEnemyFailures extends Command
      */
     protected $description = 'Clusters and classifies the combat log route enemy failures of a dungeon into a ranked list of mapping locations to review.';
 
-    public function handle(CombatLogRouteEnemyFailureAnalysisServiceInterface $analysisService): int
-    {
+    public function handle(
+        CombatLogRouteEnemyFailureAnalysisServiceInterface $analysisService,
+        MappingVersionRepositoryInterface                  $mappingVersionRepository,
+    ): int {
         $dungeonKey = (string)$this->argument('dungeon');
         /** @var Dungeon|null $dungeon */
         $dungeon = Dungeon::query()->where('key', $dungeonKey)->first();
@@ -55,7 +57,7 @@ class AnalyzeEnemyFailures extends Command
         $mappingVersionId = $this->option('mapping-version');
         $mappingVersion   = $mappingVersionId === null
             ? $dungeon->getCurrentMappingVersionOrDefault(null)
-            : MappingVersion::query()->where('dungeon_id', $dungeon->id)->where('id', (int)$mappingVersionId)->first();
+            : $mappingVersionRepository->findForDungeon($dungeon->id, (int)$mappingVersionId);
         if ($mappingVersion === null) {
             $this->error(sprintf('No mapping version %s for dungeon %s', $mappingVersionId ?? '(current)', $dungeonKey));
 

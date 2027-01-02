@@ -206,6 +206,21 @@ class DungeonRouteRepository extends StubRepository implements DungeonRouteRepos
         return collect();
     }
 
+    public function getByIdsWithDungeon(Collection $dungeonRouteIds): Collection
+    {
+        return collect();
+    }
+
+    public function getForAutoRouteCoverage(array $dungeonRouteIds): Collection
+    {
+        return collect();
+    }
+
+    public function getPublicKeysByIds(Collection $dungeonRouteIds): Collection
+    {
+        return collect();
+    }
+
     public function findByIdOrPublicKeyOrFail(int|string|null $key): DungeonRoute
     {
         throw new ModelNotFoundException();

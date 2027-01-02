@@ -40,4 +40,24 @@ class NpcEnemyForcesRepository extends DatabaseRepository implements NpcEnemyFor
             ->get()
             ->keyBy('npc_id');
     }
+
+    public function getNonZeroNpcIds(MappingVersion $mappingVersion): Collection
+    {
+        /** @var Collection<int, int> $result */
+        $result = NpcEnemyForces::query()
+            ->where('mapping_version_id', $mappingVersion->id)
+            ->where('enemy_forces', '>', 0)
+            ->pluck('npc_id')
+            ->map(static fn($npcId): int => (int)$npcId);
+
+        return $result;
+    }
+
+    public function getNonZeroByMappingVersionIds(Collection $mappingVersionIds): Collection
+    {
+        return NpcEnemyForces::query()
+            ->whereIn('mapping_version_id', $mappingVersionIds)
+            ->where('enemy_forces', '>', 0)
+            ->get(['mapping_version_id', 'npc_id']);
+    }
 }

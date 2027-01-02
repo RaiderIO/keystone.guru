@@ -776,6 +776,26 @@ class DungeonRouteRepository extends DatabaseRepository implements DungeonRouteR
         return DungeonRoute::query()->whereIn('id', $dungeonRouteIds)->get(['id', 'dungeon_id']);
     }
 
+    public function getByIdsWithDungeon(Collection $dungeonRouteIds): Collection
+    {
+        return DungeonRoute::with('dungeon')->whereIn('id', $dungeonRouteIds)->get();
+    }
+
+    public function getForAutoRouteCoverage(array $dungeonRouteIds): Collection
+    {
+        return DungeonRoute::query()
+            ->select(['id', 'public_key', 'dungeon_id', 'mapping_version_id', 'title', 'enemy_forces'])
+            ->with(['dungeon', 'mappingVersion'])
+            ->whereIn('id', $dungeonRouteIds)
+            ->get()
+            ->keyBy('id');
+    }
+
+    public function getPublicKeysByIds(Collection $dungeonRouteIds): Collection
+    {
+        return DungeonRoute::query()->whereIn('id', $dungeonRouteIds)->pluck('public_key', 'id');
+    }
+
     public function findByIdOrPublicKeyOrFail(int|string|null $key): DungeonRoute
     {
         return DungeonRoute::when(is_numeric($key), function (EloquentBuilder $builder) use ($key) {

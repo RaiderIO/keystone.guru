@@ -188,6 +188,29 @@ interface DungeonRouteRepositoryInterface extends BaseRepositoryInterface
     public function getIdAndDungeonIdByIds(Collection $dungeonRouteIds): Collection;
 
     /**
+     * The routes with the given ids and their dungeon.
+     *
+     * @param  Collection<int, int>          $dungeonRouteIds
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getByIdsWithDungeon(Collection $dungeonRouteIds): Collection;
+
+    /**
+     * The routes with the given ids, keyed by id, with only the columns and relations the Auto Route Creator coverage
+     * page shows.
+     *
+     * @param  array<int, int>               $dungeonRouteIds
+     * @return Collection<int, DungeonRoute>
+     */
+    public function getForAutoRouteCoverage(array $dungeonRouteIds): Collection;
+
+    /**
+     * @param  Collection<int, int>    $dungeonRouteIds
+     * @return Collection<int, string> id => public key
+     */
+    public function getPublicKeysByIds(Collection $dungeonRouteIds): Collection;
+
+    /**
      * Find a route by its numeric id when the key is numeric, otherwise by its public key.
      *
      * @throws ModelNotFoundException

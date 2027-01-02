@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Api\V1\InternalTeam\Combatlog;
 
 use App\Http\Controllers\Controller;
-use App\Models\CombatLog\ChallengeModeRun;
 use App\Models\DungeonRoute\DungeonRoute;
+use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Teapot\StatusCode;
@@ -25,12 +25,11 @@ class APICombatLogRouteController extends Controller
      *     @OA\Response(response=404, description="Unknown route, or the route has no stored post body"),
      * )
      */
-    public function postBody(DungeonRoute $dungeonRoute): Response|JsonResponse
-    {
-        $postBody = ChallengeModeRun::query()
-            ->where('dungeon_route_id', $dungeonRoute->id)
-            ->latest('id')
-            ->first()
+    public function postBody(
+        DungeonRoute                        $dungeonRoute,
+        ChallengeModeRunRepositoryInterface $challengeModeRunRepository,
+    ): Response|JsonResponse {
+        $postBody = $challengeModeRunRepository->findLatestByDungeonRouteId($dungeonRoute->id)
             ?->challengeModeRunData
             ?->post_body;
 

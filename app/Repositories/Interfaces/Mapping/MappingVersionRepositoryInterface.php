@@ -20,6 +20,11 @@ use Illuminate\Support\Collection;
 interface MappingVersionRepositoryInterface extends BaseRepositoryInterface
 {
     /**
+     * The mapping version with the id, unless it belongs to another dungeon.
+     */
+    public function findForDungeon(int $dungeonId, int $mappingVersionId): ?MappingVersion;
+
+    /**
      * @return Collection<int, MappingVersion>
      */
     public function getAllOrderedByDungeonId(): Collection;

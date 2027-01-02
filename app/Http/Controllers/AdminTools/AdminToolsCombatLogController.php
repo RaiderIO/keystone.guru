@@ -7,7 +7,6 @@ use App\Http\Requests\AdminToolsCombatLogRegenerateRequest;
 use App\Http\Requests\AdminToolsCombatLogRouteEnemyFailuresRequest;
 use App\Http\Requests\AdminToolsCombatLogRouteEnemyResolutionsRequest;
 use App\Jobs\RegenerateCombatLogRoute;
-use App\Models\CombatLog\CombatLogRouteEnemyFailure;
 use App\Models\Dungeon;
 use App\Models\GameServerRegion;
 use App\Models\Mapping\MappingVersion;
@@ -15,14 +14,15 @@ use App\Models\Npc\Npc;
 use App\Models\Season;
 use App\Models\User;
 use App\Repositories\Interfaces\CombatLog\ChallengeModeRunRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogRouteEnemyFailureRepositoryInterface;
 use App\Repositories\Interfaces\DungeonRoute\DungeonRouteRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyFailureServiceInterface;
 use App\Service\CombatLog\CombatLogRouteEnemyResolutionServiceInterface;
 use App\Service\Floor\FloorResolutionServiceInterface;
 use App\Service\MapContext\MapContextServiceInterface;
 use App\Service\Season\SeasonServiceInterface;
 use App\Service\View\RequestViewContextInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -57,6 +57,7 @@ class AdminToolsCombatLogController extends Controller
         MapContextServiceInterface                   $mapContextService,
         CombatLogRouteEnemyFailureServiceInterface   $combatLogRouteEnemyFailureService,
         FloorResolutionServiceInterface              $floorResolutionService,
+        NpcRepositoryInterface                       $npcRepository,
         string                                       $floorIndex,
     ): RedirectResponse|View {
         $dungeon = $request->getDungeon();
@@ -84,7 +85,7 @@ class AdminToolsCombatLogController extends Controller
         $dungeon->load(['mappingVersions.gameVersion']);
         $mappingVersionFailureCounts = $combatLogRouteEnemyFailureService->getFailureCountsPerMappingVersion($dungeon);
         $npcFailureCounts            = $combatLogRouteEnemyFailureService->getFailureCountsPerNpc($dungeon, $mappingVersion);
-        $npcs                        = $this->getEnemyFailureNpcs($mappingVersion, $npcFailureCounts);
+        $npcs                        = $this->getEnemyFailureNpcs($npcRepository, $mappingVersion, $npcFailureCounts);
 
         return view('admin.tools.combatlog.combatlogroute_enemy_failures', compact(
             'dungeon',
@@ -123,6 +124,7 @@ class AdminToolsCombatLogController extends Controller
         MapContextServiceInterface                      $mapContextService,
         CombatLogRouteEnemyResolutionServiceInterface   $combatLogRouteEnemyResolutionService,
         FloorResolutionServiceInterface                 $floorResolutionService,
+        NpcRepositoryInterface                          $npcRepository,
         string                                          $floorIndex,
     ): RedirectResponse|View {
         $dungeon = $request->getDungeon();
@@ -150,7 +152,7 @@ class AdminToolsCombatLogController extends Controller
         $dungeon->load(['mappingVersions.gameVersion']);
         $mappingVersionResolutionCounts = $combatLogRouteEnemyResolutionService->getResolutionCountsPerMappingVersion($dungeon);
         $npcResolutionCounts            = $combatLogRouteEnemyResolutionService->getResolutionCountsPerNpc($dungeon, $mappingVersion);
-        $npcs                           = $this->getEnemyResolutionNpcs($npcResolutionCounts);
+        $npcs                           = $this->getEnemyResolutionNpcs($npcRepository, $npcResolutionCounts);
 
         return view('admin.tools.combatlog.combatlogroute_enemy_resolutions', compact(
             'dungeon',
@@ -170,19 +172,14 @@ class AdminToolsCombatLogController extends Controller
      * @param  Collection<int, int> $npcResolutionCounts npc_id => resolution count
      * @return Collection<int, Npc>
      */
-    private function getEnemyResolutionNpcs(Collection $npcResolutionCounts): Collection
+    private function getEnemyResolutionNpcs(NpcRepositoryInterface $npcRepository, Collection $npcResolutionCounts): Collection
     {
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::query()
-            ->whereIn('id', $npcResolutionCounts->keys())
-            ->get()
+        return $npcRepository->findAllById($npcResolutionCounts->keys())
             ->sortBy([
                 static fn(Npc $a, Npc $b) => ($npcResolutionCounts->get($b->id, 0) <=> $npcResolutionCounts->get($a->id, 0)),
                 static fn(Npc $a, Npc $b) => strcmp(__($a->name), __($b->name)),
             ])
             ->values();
-
-        return $npcs;
     }
 
     /**
@@ -192,25 +189,23 @@ class AdminToolsCombatLogController extends Controller
      * @param  Collection<int, int> $npcFailureCounts npc_id => failure count
      * @return Collection<int, Npc>
      */
-    private function getEnemyFailureNpcs(MappingVersion $mappingVersion, Collection $npcFailureCounts): Collection
-    {
+    private function getEnemyFailureNpcs(
+        NpcRepositoryInterface $npcRepository,
+        MappingVersion         $mappingVersion,
+        Collection             $npcFailureCounts,
+    ): Collection {
         $mappedNpcIds = $mappingVersion->enemies()
             ->reorder()
             ->whereNotNull('npc_id')
             ->distinct()
             ->pluck('npc_id');
 
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::query()
-            ->whereIn('id', $mappedNpcIds->merge($npcFailureCounts->keys())->unique())
-            ->get()
+        return $npcRepository->findAllById($mappedNpcIds->merge($npcFailureCounts->keys())->unique())
             ->sortBy([
                 static fn(Npc $a, Npc $b) => ($npcFailureCounts->get($b->id, 0) <=> $npcFailureCounts->get($a->id, 0)),
                 static fn(Npc $a, Npc $b) => strcmp(__($a->name), __($b->name)),
             ])
             ->values();
-
-        return $npcs;
     }
 
     public function combatlogregenerate(Request $request, SeasonServiceInterface $seasonService): View
@@ -222,10 +217,11 @@ class AdminToolsCombatLogController extends Controller
     }
 
     public function combatlogregeneratesubmit(
-        AdminToolsCombatLogRegenerateRequest $request,
-        SeasonServiceInterface               $seasonService,
-        ChallengeModeRunRepositoryInterface  $challengeModeRunRepository,
-        DungeonRouteRepositoryInterface      $dungeonRouteRepository,
+        AdminToolsCombatLogRegenerateRequest          $request,
+        SeasonServiceInterface                        $seasonService,
+        ChallengeModeRunRepositoryInterface           $challengeModeRunRepository,
+        DungeonRouteRepositoryInterface               $dungeonRouteRepository,
+        CombatLogRouteEnemyFailureRepositoryInterface $combatLogRouteEnemyFailureRepository,
     ): View {
         set_time_limit(3600);
 
@@ -235,9 +231,7 @@ class AdminToolsCombatLogController extends Controller
         $periods    = $request->getPeriods();
 
         if ($request->deleteEnemyFailures()) {
-            CombatLogRouteEnemyFailure::query()
-                ->when($dungeonIds !== null, static fn(Builder $builder) => $builder->whereIn('dungeon_id', $dungeonIds))
-                ->delete();
+            $combatLogRouteEnemyFailureRepository->deleteByDungeonIds($dungeonIds);
         }
 
         $count = 0;

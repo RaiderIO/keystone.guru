@@ -16,6 +16,14 @@ class MappingVersionRepository extends DatabaseRepository implements MappingVers
         parent::__construct(MappingVersion::class);
     }
 
+    public function findForDungeon(int $dungeonId, int $mappingVersionId): ?MappingVersion
+    {
+        return MappingVersion::query()
+            ->where('dungeon_id', $dungeonId)
+            ->where('id', $mappingVersionId)
+            ->first();
+    }
+
     /**
      * @return Collection<int, MappingVersion>
      */
