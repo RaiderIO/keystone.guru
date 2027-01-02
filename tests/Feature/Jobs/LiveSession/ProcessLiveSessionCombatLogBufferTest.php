@@ -76,6 +76,9 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
      */
     private const array PIT_OF_SARON_KILLED_NPC_IDS = [252558, 252602, 252603, 252559];
 
+    /** Enough lines for a dozen kills; LiveSessionBufferProcessingServiceEnemyResolutionTest runs the whole file */
+    private const int PIT_OF_SARON_EXCERPT_LINE_COUNT = 200;
+
     /** The PIT_OF_SARON_EVENTS_FILE lines up to and including the run's first COMBATANT_INFO lines */
     private const int PIT_OF_SARON_HEADER_LINE_COUNT = 9;
 
@@ -383,7 +386,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
-        $allLines = explode("\n", $this->getPitOfSaronContents());
+        $allLines = $this->getPitOfSaronLines();
 
         // Full-log run in a separate session
         /** @var DungeonRoute $fullRoute */
@@ -470,7 +473,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
 
         $this->assertNotNull($mappingVersion, 'No current mapping version for Pit of Saron');
 
-        $allLines = explode("\n", $this->getPitOfSaronContents());
+        $allLines = $this->getPitOfSaronLines();
 
         /** @var DungeonRoute $fullRoute */
         $fullRoute = DungeonRoute::factory()->create(['dungeon_id' => $dungeon->id, 'mapping_version_id' => $mappingVersion->id]);
@@ -1679,9 +1682,9 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $lines            = $this->getPitOfSaronLines();
         $linesWithInvalid = $lines;
         $unparsableLines  = [
-            450 => '      ',
-            300 => substr($lines[300], 0, intdiv(strlen($lines[300]), 2)),
-            150 => 'this is not a combat log line',
+            150 => '      ',
+            100 => substr($lines[100], 0, intdiv(strlen($lines[100]), 2)),
+            50  => 'this is not a combat log line',
         ];
         foreach ($unparsableLines as $index => $unparsableLine) {
             array_splice($linesWithInvalid, $index, 0, [$unparsableLine]);
@@ -2085,14 +2088,12 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
             ->where('mapping_version_id', $dungeonRoute->mapping_version_id)
             ->get();
 
-        foreach ($enemies as $enemy) {
-            KillZoneEnemy::query()->create([
-                'kill_zone_id' => $killZone->id,
-                'npc_id'       => $enemy->npc_id,
-                'mdt_id'       => $enemy->mdt_id,
-                'enemy_id'     => $enemy->id,
-            ]);
-        }
+        KillZoneEnemy::query()->insert($enemies->map(static fn(Enemy $enemy): array => [
+            'kill_zone_id' => $killZone->id,
+            'npc_id'       => $enemy->npc_id,
+            'mdt_id'       => $enemy->mdt_id,
+            'enemy_id'     => $enemy->id,
+        ])->all());
 
         return $killZone;
     }
@@ -2189,15 +2190,7 @@ final class ProcessLiveSessionCombatLogBufferTest extends PublicTestCase
         $lines = file(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE, FILE_IGNORE_NEW_LINES);
         $this->assertIsArray($lines);
 
-        return array_slice($lines, $offset, $length);
-    }
-
-    private function getPitOfSaronContents(): string
-    {
-        $contents = file_get_contents(base_path('tests') . self::PIT_OF_SARON_EVENTS_FILE);
-        $this->assertIsString($contents);
-
-        return $contents;
+        return array_slice(array_slice($lines, 0, self::PIT_OF_SARON_EXCERPT_LINE_COUNT), $offset, $length);
     }
 
     private function decodeGzip(?string $data): string

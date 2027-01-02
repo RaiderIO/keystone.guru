@@ -17,7 +17,9 @@ use App\Models\PublishedState;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -257,6 +259,8 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
     #[Test]
     public function handle_givenFavoriteMessageStillQueuedForFanOut_leavesTheFavoritingFollowerOutOfTheCreatorMessage(): void
     {
+        $otherFavoriterIds = collect();
+
         try {
             // Arrange
             Queue::fake([FanOutNotification::class]);
@@ -265,10 +269,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             $otherFollower      = $this->createFollower($creator);
             $route              = $this->createRoute($creator, Carbon::now()->subHours(2));
             $this->createFavorite($route->id, $favoritingFollower->id);
-            foreach (User::factory()->count(200)->create() as $otherFavoriter) {
-                $this->users[] = $otherFavoriter;
-                $this->createFavorite($route->id, $otherFavoriter->id);
-            }
+            $otherFavoriterIds = $this->insertFavoriters($route->id, 200);
 
             // Act
             $this->runScan();
@@ -279,6 +280,7 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             self::assertSame([$otherFollower->id], $this->getRecipientIds($this->getMessagesForCreator($creator)->firstOrFail()));
         } finally {
             $this->cleanUp();
+            User::query()->whereIn('id', $otherFavoriterIds)->toBase()->delete();
         }
     }
 
@@ -631,6 +633,32 @@ final class ScanCreatorRouteChangesTest extends PublicTestCase
             'user_id'          => $userId,
             'created_at'       => Carbon::now()->subDays(30),
         ])->save();
+    }
+
+    /**
+     * Bare rows: they only have to push the favorite message over the inline delivery threshold.
+     *
+     * @return Collection<int, int> The ids of the created users
+     */
+    private function insertFavoriters(int $dungeonRouteId, int $count): Collection
+    {
+        $attributes = User::factory()->raw();
+        $prefix     = Str::random(10);
+        User::query()->toBase()->insert(array_map(static fn(int $index): array => [
+            ...$attributes,
+            'email'      => sprintf('%s_%d@example.com', $prefix, $index),
+            'public_key' => sprintf('%s%d', $prefix, $index),
+        ], range(1, $count)));
+
+        /** @var Collection<int, int> $userIds */
+        $userIds = User::query()->where('email', 'like', sprintf('%s\\_%%', $prefix))->pluck('id');
+        DungeonRouteFavorite::query()->toBase()->insert($userIds->map(static fn(int $userId): array => [
+            'dungeon_route_id' => $dungeonRouteId,
+            'user_id'          => $userId,
+            'created_at'       => Carbon::now()->subDays(30),
+        ])->all());
+
+        return $userIds;
     }
 
     private function runScan(): void
