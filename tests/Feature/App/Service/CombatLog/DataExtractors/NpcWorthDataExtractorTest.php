@@ -7,6 +7,7 @@ use App\Models\CombatLog\CombatLogNpcWorthObservation;
 use App\Models\CombatLog\CombatLogPullObservation;
 use App\Models\Dungeon;
 use App\Models\Npc\Npc;
+use App\Models\Season;
 use App\Models\Spell\KnownSpell;
 use App\Repositories\Database\CombatLog\CombatLogNpcWorthObservationRepository;
 use App\Repositories\Database\CombatLog\CombatLogPullObservationRepository;
@@ -71,6 +72,30 @@ final class NpcWorthDataExtractorTest extends PublicTestCase
         } finally {
             parent::tearDown();
         }
+    }
+
+    #[Test]
+    public function afterExtract_givenARunContextSeason_storesItOnEveryRow(): void
+    {
+        // Arrange
+        $extractor      = $this->createExtractor();
+        $currentDungeon = $this->currentDungeon(self::DUNGEON_ID);
+
+        // Act
+        $this->extract($extractor, [
+            new DataExtractionCurrentDungeon($currentDungeon->dungeon, 16, $currentDungeon->affixGroup, null, Season::SEASON_TWW_S2),
+            ...$this->twoPullEvents(),
+        ]);
+
+        // Assert
+        $this->assertSame(
+            [Season::SEASON_TWW_S2],
+            CombatLogNpcWorthObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->distinct()->pluck('season_id')->all(),
+        );
+        $this->assertSame(
+            [Season::SEASON_TWW_S2],
+            CombatLogPullObservation::query()->where('combat_log_path', self::COMBAT_LOG_PATH)->distinct()->pluck('season_id')->all(),
+        );
     }
 
     #[Test]

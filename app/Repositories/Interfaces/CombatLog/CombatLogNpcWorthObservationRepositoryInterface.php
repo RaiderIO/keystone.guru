@@ -44,9 +44,10 @@ interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepository
     public function getDungeonIds(): Collection;
 
     /**
-     * One entry per combat log file and run index of the dungeon, with the highest key level its rows recorded.
+     * One entry per combat log file and run index of the dungeon, with the highest key level and season its rows
+     * recorded and the earliest run date.
      *
-     * @return Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null}>
+     * @return Collection<int, array{run_key: string, combat_log_path: string, run_index: int, key_level: int|null, season_id: int|null, run_at: Carbon|null}>
      */
     public function getRunFiles(int $dungeonId): Collection;
 
@@ -56,4 +57,19 @@ interface CombatLogNpcWorthObservationRepositoryInterface extends BaseRepository
      * @return LazyCollection<int, CombatLogNpcWorthObservation>
      */
     public function lazyForDungeon(int $dungeonId): LazyCollection;
+
+    /**
+     * The run key of every Raider.IO run that has observations without a season.
+     *
+     * @return Collection<int, string>
+     */
+    public function getRaiderIORunKeysWithoutSeason(): Collection;
+
+    /**
+     * Stores the season on the observations of the given runs that have none yet.
+     *
+     * @param  list<string> $runKeys
+     * @return int          the number of updated rows
+     */
+    public function setMissingSeason(array $runKeys, int $seasonId): int;
 }

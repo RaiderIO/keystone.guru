@@ -56,10 +56,11 @@ class NpcWorthMetricRepository extends DatabaseRepository implements NpcWorthMet
             ->get();
     }
 
-    public function getForDungeon(int $dungeonId, int $minRunCount): Collection
+    public function getForDungeon(int $dungeonId, int $seasonId, int $minRunCount): Collection
     {
         return NpcWorthMetric::query()
             ->where('dungeon_id', $dungeonId)
+            ->where('season_id', $seasonId)
             ->where('run_count', '>=', $minRunCount)
             ->orderBy('key_level_min')
             ->orderBy('npc_id')

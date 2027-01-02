@@ -58,6 +58,19 @@ class ParsedCombatLogRepository extends DatabaseRepository implements ParsedComb
             ->all();
     }
 
+    public function getRunIdsClaimedBetween(array $runIds, Carbon $from, ?Carbon $until): array
+    {
+        $query = ParsedCombatLog::query()
+            ->whereIn('run_id', $runIds)
+            ->where('created_at', '>=', $from->copy()->utc());
+
+        if ($until !== null) {
+            $query->where('created_at', '<', $until->copy()->utc());
+        }
+
+        return array_values($query->pluck('run_id')->map(static fn($runId): int => (int)$runId)->all());
+    }
+
     /**
      * @param  Builder<ParsedCombatLog> $query
      * @return Builder<ParsedCombatLog>

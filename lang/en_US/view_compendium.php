@@ -163,6 +163,7 @@ return [
                 'tooltip'                   => 'Summed from the combat logs of real runs, per key level. A key level range is shown once enough runs were logged in it.',
                 'key_level_range'           => '+:min to +:max',
                 'key_level_open'            => '+:min and up',
+                'season'                    => 'Runs of :season',
                 'header_key_level'          => 'Key level',
                 'header_score'              => 'Worth score',
                 'header_score_tooltip'      => 'How much enemy forces this NPC gives for the effort it costs, compared to the other NPCs of the dungeon at these key levels. Higher is better. No score without enough logged kills.',

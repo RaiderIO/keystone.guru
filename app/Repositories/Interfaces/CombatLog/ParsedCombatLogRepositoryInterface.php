@@ -47,4 +47,12 @@ interface ParsedCombatLogRepositoryInterface extends BaseRepositoryInterface
      * @return int[]
      */
     public function getRunIdsNotDueForRetry(array $runIds, Carbon $now): array;
+
+    /**
+     * Of the given run ids, the ones the poll first claimed from $from up to, not including, $until.
+     *
+     * @param  int[]     $runIds
+     * @return list<int>
+     */
+    public function getRunIdsClaimedBetween(array $runIds, Carbon $from, ?Carbon $until): array;
 }

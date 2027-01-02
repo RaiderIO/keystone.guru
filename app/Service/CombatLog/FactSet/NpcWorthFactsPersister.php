@@ -27,14 +27,16 @@ class NpcWorthFactsPersister
 
     /**
      * @param callable(int, list<int>|null): ?int $resolveAffixGroupId dungeon id and affix ids => affix group id
+     * @param int|null                            $seasonId            the season the run was played in, when known
+     * @param array<int, Carbon|null>             $runAtByRunIndex     run index => when the log says that run was played
      *
      * @throws JsonException
      */
-    public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+    public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, array $runAtByRunIndex = []): void
     {
         $now      = Carbon::now();
         $runKey   = WalkGraphDataExtractor::getRunKey($combatLogFilePath);
-        $fileRow  = ['run_key' => $runKey, 'combat_log_path' => $combatLogFilePath, 'created_at' => $now, 'updated_at' => $now];
+        $fileRow  = ['run_key' => $runKey, 'combat_log_path' => $combatLogFilePath, 'season_id' => $seasonId, 'created_at' => $now, 'updated_at' => $now];
         $npcRows  = [];
         $pullRows = [];
 
@@ -45,6 +47,7 @@ class NpcWorthFactsPersister
                 'run_index'           => $row->runIndex,
                 'key_level'           => $row->keyLevel,
                 'affix_group_id'      => $resolveAffixGroupId($row->dungeonId, $row->affixIds),
+                'run_at'              => $runAtByRunIndex[$row->runIndex] ?? null,
                 'units_seen'          => $row->unitsSeen,
                 'units_summoned'      => $row->unitsSummoned,
                 'units_engaged'       => $row->unitsEngaged,
@@ -67,6 +70,7 @@ class NpcWorthFactsPersister
                 'pull_index'     => $row->pullIndex,
                 'key_level'      => $row->keyLevel,
                 'affix_group_id' => $resolveAffixGroupId($row->dungeonId, $row->affixIds),
+                'run_at'         => $runAtByRunIndex[$row->runIndex] ?? null,
                 'encounter_id'   => $row->encounterId,
                 'duration_ms'    => $row->durationMs,
                 'npcs'           => json_encode((object)$row->npcs, JSON_THROW_ON_ERROR),

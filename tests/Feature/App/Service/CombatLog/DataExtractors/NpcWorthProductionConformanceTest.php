@@ -72,7 +72,7 @@ final class NpcWorthProductionConformanceTest extends PublicTestCase
             }
 
             #[\Override]
-            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId): void
+            public function persist(NpcWorthFacts $facts, string $combatLogFilePath, callable $resolveAffixGroupId, ?int $seasonId = null, array $runAtByRunIndex = []): void
             {
                 $this->captured->append($facts);
             }

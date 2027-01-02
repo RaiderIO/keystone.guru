@@ -48,7 +48,7 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
             ->where('dungeon_id', $dungeonId)
             ->groupBy('run_key', 'combat_log_path', 'run_index')
             ->orderByRaw('MIN(id)')
-            ->selectRaw('run_key, combat_log_path, run_index, MAX(key_level) AS key_level')
+            ->selectRaw('run_key, combat_log_path, run_index, MAX(key_level) AS key_level, MAX(season_id) AS season_id, MIN(run_at) AS run_at')
             ->toBase()
             ->get()
             ->map(static fn(object $row) => [
@@ -56,6 +56,8 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
                 'combat_log_path' => (string)$row->combat_log_path,
                 'run_index'       => (int)$row->run_index,
                 'key_level'       => $row->key_level === null ? null : (int)$row->key_level,
+                'season_id'       => $row->season_id === null ? null : (int)$row->season_id,
+                'run_at'          => $row->run_at === null ? null : Carbon::parse($row->run_at),
             ]);
     }
 
@@ -64,5 +66,23 @@ class CombatLogNpcWorthObservationRepository extends DatabaseRepository implemen
         return CombatLogNpcWorthObservation::query()
             ->where('dungeon_id', $dungeonId)
             ->lazyById(self::LAZY_CHUNK_SIZE);
+    }
+
+    public function getRaiderIORunKeysWithoutSeason(): Collection
+    {
+        return CombatLogNpcWorthObservation::query()
+            ->where('run_key', 'like', 'run:%')
+            ->whereNull('season_id')
+            ->distinct()
+            ->pluck('run_key');
+    }
+
+    public function setMissingSeason(array $runKeys, int $seasonId): int
+    {
+        return CombatLogNpcWorthObservation::query()
+            ->whereIn('run_key', $runKeys)
+            ->whereNull('season_id')
+            ->toBase()
+            ->update(['season_id' => $seasonId]);
     }
 }

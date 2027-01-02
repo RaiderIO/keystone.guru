@@ -14,6 +14,7 @@ use App\Service\CombatLog\CombatLogParsingCriteriaServiceInterface;
 use App\Service\CombatLog\CombatLogPollingHealthServiceInterface;
 use App\Service\CombatLog\Dtos\CombatLogParsingCriterionCheck;
 use App\Service\CombatLog\Dtos\CombatLogRunContext;
+use App\Service\CombatLog\Dtos\CombatLogSeasonRunContext;
 use App\Service\CombatLog\Dtos\KeyLevelBand;
 use App\Service\CombatLog\Enums\CombatLogPollingFailureReason;
 use App\Service\CombatLog\Exceptions\CombatLogParseException;
@@ -55,6 +56,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
     public function handle_givenSegments_downloadsAndExtractsEachPart(): void
     {
         // Arrange
+        $season         = new Season()->forceFill(['id' => Season::SEASON_TWW_S2]);
         $runContext     = new CombatLogRunContext(keyLevel: 10, affixIds: [9, 10]);
         $segmentsResult = CombatLogSegmentsResult::available(new CombatLogSegmentsResponse(
             sourceUserId: 1,
@@ -71,12 +73,12 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
             ->willReturn($segmentsResult);
         app()->instance(RaiderIOApiServiceInterface::class, $raiderIOApiService);
 
-        // Each part is extracted independently (no combining), with the run context forwarded.
+        // Each part is extracted independently (no combining), with the run context and the job's season forwarded.
         $extractedContents = [];
         $extractionService = $this->createMockPublic(CombatLogDataExtractionServiceInterface::class);
         $extractionService->expects($this->exactly(2))
             ->method('extractData')
-            ->with($this->isString(), null, null, $this->identicalTo($runContext))
+            ->with($this->isString(), null, null, $this->equalTo(new CombatLogSeasonRunContext($runContext, Season::SEASON_TWW_S2)))
             ->willReturnCallback(static function (string $filePath) use (&$extractedContents): null {
                 $extractedContents[$filePath] = file_get_contents($filePath);
 
@@ -94,7 +96,7 @@ final class ProcessCombatLogSegmentsTest extends PublicTestCase
         app()->instance(ProcessCombatLogSegmentsLoggingInterface::class, $log);
 
         $job = $this->getMockBuilder(ProcessCombatLogSegments::class)
-            ->setConstructorArgs([new Season(), self::RUN_ID, self::COMBAT_LOG_VERSION, $runContext])
+            ->setConstructorArgs([$season, self::RUN_ID, self::COMBAT_LOG_VERSION, $runContext])
             ->onlyMethods(['curlDownloadToFile'])
             ->getMock();
 

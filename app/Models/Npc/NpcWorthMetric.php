@@ -3,6 +3,7 @@
 namespace App\Models\Npc;
 
 use App\Models\Dungeon;
+use App\Models\Season;
 use Database\Factories\Npc\NpcWorthMetricFactory;
 use Eloquent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,12 +12,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * What the combat logs of one key level bracket showed about killing one NPC id in one dungeon, summed across runs,
+ * What the combat logs of one season and key level bracket showed about killing one NPC id in one dungeon, summed
+ * across runs,
  * built by `combatlog:buildnpcworthmetrics` from `combat_log_npc_worth_observations` and
  * `combat_log_pull_observations`. Derived from combat logs only, so a deleted row comes back with the next build
  * rather than from a seeder.
  *
  * @property int      $id
+ * @property int|null $season_id           Set on every row a build writes
  * @property int      $dungeon_id
  * @property int      $npc_id
  * @property int      $key_level_min
@@ -46,8 +49,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
- * @property Dungeon $dungeon
- * @property Npc     $npc
+ * @property Season|null $season
+ * @property Dungeon     $dungeon
+ * @property Npc         $npc
  *
  * @mixin Eloquent
  */
@@ -57,6 +61,7 @@ class NpcWorthMetric extends Model
     use HasFactory;
 
     protected $fillable = [
+        'season_id',
         'dungeon_id',
         'npc_id',
         'key_level_min',
@@ -87,6 +92,7 @@ class NpcWorthMetric extends Model
     public function casts(): array
     {
         return [
+            'season_id'           => 'integer',
             'dungeon_id'          => 'integer',
             'npc_id'              => 'integer',
             'key_level_min'       => 'integer',
@@ -113,6 +119,14 @@ class NpcWorthMetric extends Model
             'boss_attempts'       => 'integer',
             'boss_kills'          => 'integer',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Season, $this>
+     */
+    public function season(): BelongsTo
+    {
+        return $this->belongsTo(Season::class);
     }
 
     /**
