@@ -21,6 +21,11 @@ use Illuminate\Support\Collection;
 interface NpcCharacteristicRepositoryInterface extends BaseRepositoryInterface
 {
     /**
+     * Gives an NPC a characteristic, unless it has it already.
+     */
+    public function firstOrCreateLink(int $npcId, int $characteristicId): NpcCharacteristic;
+
+    /**
      * The number of characteristics of the NPCs in any of the dungeons.
      *
      * @param Collection<int, int> $dungeonIds

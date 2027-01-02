@@ -2,12 +2,12 @@
 
 namespace App\Service\CombatLog\FactSet;
 
-use App\Models\Npc\Npc;
 use App\Models\Npc\NpcAggressiveness;
 use App\Models\Npc\NpcClass;
 use App\Models\Npc\NpcClassification;
-use App\Models\Npc\NpcDungeon;
 use App\Models\Npc\NpcType;
+use App\Repositories\Interfaces\Npc\NpcDungeonRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\CreateMissingNpcFacts;
 use App\Service\CombatLog\DataExtractors\CreateMissingNpc\NpcSighting;
 use App\Service\CombatLog\DataExtractors\Logging\CreateMissingNpcDataExtractorLoggingInterface;
@@ -23,6 +23,8 @@ class CreateMissingNpcFactsPersister
 {
     public function __construct(
         private readonly CreateMissingNpcDataExtractorLoggingInterface $log,
+        private readonly NpcRepositoryInterface                        $npcRepository,
+        private readonly NpcDungeonRepositoryInterface                 $npcDungeonRepository,
     ) {
     }
 
@@ -32,9 +34,8 @@ class CreateMissingNpcFactsPersister
             return;
         }
 
-        $existingNpcIds = Npc::query()
-            ->whereIn('id', array_map(static fn(NpcSighting $sighting) => $sighting->npcId, $facts->npcSightings))
-            ->pluck('id')
+        $existingNpcIds = $this->npcRepository
+            ->getExistingIds(array_map(static fn(NpcSighting $sighting) => $sighting->npcId, $facts->npcSightings))
             ->flip();
 
         foreach ($facts->npcSightings as $sighting) {
@@ -62,8 +63,8 @@ class CreateMissingNpcFactsPersister
     {
         try {
             // Without the transaction an NpcDungeon insert that fails leaves an Npc a retry skips as existing
-            DB::transaction(static function () use ($npcId, $name, $dungeonId) {
-                Npc::create([
+            DB::transaction(function () use ($npcId, $name, $dungeonId) {
+                $this->npcRepository->create([
                     'id'                => $npcId,
                     'classification_id' => NpcClassification::ALL[NpcClassification::NPC_CLASSIFICATION_ELITE],
                     'npc_type_id'       => NpcType::HUMANOID,
@@ -75,7 +76,7 @@ class CreateMissingNpcFactsPersister
                     'truesight'         => 0,
                 ]);
 
-                NpcDungeon::create([
+                $this->npcDungeonRepository->create([
                     'npc_id'     => $npcId,
                     'dungeon_id' => $dungeonId,
                 ]);

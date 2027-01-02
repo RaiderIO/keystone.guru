@@ -11,6 +11,7 @@ use App\Repositories\BaseRepositoryInterface;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Support\Collection;
+use stdClass;
 
 /**
  * @method Spell                  create(array<string, mixed> $attributes)
@@ -35,6 +36,43 @@ interface SpellRepositoryInterface extends BaseRepositoryInterface
      * @return Collection<int, Spell>
      */
     public function findAllById(Collection $spellIds): Collection;
+
+    /**
+     * Read without hydrating models: the combat log ingest asks for it once per file.
+     *
+     * @param  array<int, int> $spellIds
+     * @return array<int, int> The schools masks, keyed by spell id
+     */
+    public function getSchoolsMasksById(array $spellIds): array;
+
+    /**
+     * @return int|null Null when the spell does not exist
+     */
+    public function findSchoolsMask(int $spellId): ?int;
+
+    /**
+     * Sets the schools mask of a spell that has none yet; a mask that is already there stays.
+     *
+     * @return int The number of spells updated
+     */
+    public function setMissingSchoolsMask(int $spellId, int $schoolsMask): int;
+
+    /**
+     * Read without hydrating models: the combat log ingest asks for it once per file.
+     *
+     * @param  array<int, int>         $spellIds
+     * @return array<int, string|null> The categories, keyed by spell id
+     */
+    public function getCategoriesById(array $spellIds): array;
+
+    /**
+     * The id and the given columns of the spells as plain rows, without casts.
+     *
+     * @param  array<int, int>           $spellIds
+     * @param  array<int, string>        $columns
+     * @return Collection<int, stdClass> keyed by spell id
+     */
+    public function getRowsById(array $spellIds, array $columns): Collection;
 
     /**
      * The same spells, with the relations their hover tooltip reads - the counterpart of

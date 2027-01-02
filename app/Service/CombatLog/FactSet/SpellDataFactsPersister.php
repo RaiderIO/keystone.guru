@@ -2,17 +2,18 @@
 
 namespace App\Service\CombatLog\FactSet;
 
-use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
-use App\Models\CombatLog\CombatLogSpellEvent;
 use App\Models\CombatLog\CombatLogSpellEventType;
 use App\Models\CombatLog\SpellProperty;
-use App\Models\Npc\Npc;
-use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
 use App\Models\Spell\SpellDispelType;
-use App\Models\Spell\SpellDungeon;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\CombatLog\CombatLogSpellEventRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Repositories\Swoole\Interfaces\SpellRepositorySwooleInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\Logging\SpellDataExtractorLoggingInterface;
@@ -25,7 +26,6 @@ use App\Service\CombatLog\DataExtractors\SpellPropertyObservationBuffer;
 use App\Service\CombatLog\Dtos\DataExtraction\ExtractedDataResult;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 /**
  * Applies the SpellData facts of one combat log file, deciding from what the database holds now:
@@ -45,7 +45,13 @@ class SpellDataFactsPersister
     public function __construct(
         private readonly SpellDataExtractorLoggingInterface     $log,
         private readonly CombatLogActivityEventServiceInterface $activityEventService,
-        private readonly SpellRepositorySwooleInterface         $spellRepository,
+        private readonly SpellRepositorySwooleInterface         $spellRepositorySwoole,
+        private readonly SpellRepositoryInterface               $spellRepository,
+        private readonly SpellDungeonRepositoryInterface        $spellDungeonRepository,
+        private readonly NpcRepositoryInterface                 $npcRepository,
+        private readonly NpcSpellRepositoryInterface            $npcSpellRepository,
+        private readonly CombatLogNpcEventRepositoryInterface   $combatLogNpcEventRepository,
+        private readonly CombatLogSpellEventRepositoryInterface $combatLogSpellEventRepository,
     ) {
     }
 
@@ -59,7 +65,7 @@ class SpellDataFactsPersister
 
         $categoriesBySpellId = $this->loadCategories($facts);
         $writtenSpellIds     = [...$writtenSpellIds, ...$this->persistSpellDungeons($facts, $result, $categoriesBySpellId)];
-        $this->spellRepository->refreshCatalogSpells(collect($writtenSpellIds)->unique()->values());
+        $this->spellRepositorySwoole->refreshCatalogSpells(collect($writtenSpellIds)->unique()->values());
 
         $this->persistNpcSpells($facts, $result, $combatLogFilePath, $categoriesBySpellId);
         $this->queuePropertyObservations($facts, $result, $combatLogFilePath, $observationBuffer);
@@ -74,13 +80,7 @@ class SpellDataFactsPersister
             return [];
         }
 
-        /** @var array<int, int> $schoolsMasksBySpellId */
-        $schoolsMasksBySpellId = Spell::query()
-            ->toBase()
-            ->whereIn('id', array_map(static fn(SpellSighting $spell) => $spell->spellId, $facts->spells))
-            ->pluck('schools_mask', 'id')
-            ->map(static fn($schoolsMask) => (int)$schoolsMask)
-            ->all();
+        $schoolsMasksBySpellId = $this->spellRepository->getSchoolsMasksById(array_map(static fn(SpellSighting $spell) => $spell->spellId, $facts->spells));
 
         $createdSpellIds = [];
         foreach ($facts->spells as $spell) {
@@ -112,7 +112,7 @@ class SpellDataFactsPersister
         }
 
         foreach ($createdSpellIds as $spellId) {
-            CombatLogSpellEvent::create([
+            $this->combatLogSpellEventRepository->create([
                 'spell_id'        => $spellId,
                 'event_type'      => CombatLogSpellEventType::SpellCreated,
                 'property'        => null,
@@ -131,7 +131,7 @@ class SpellDataFactsPersister
     private function createSpell(ExtractedDataResult $result, int $spellId, string $name, int $schoolsMask): ?array
     {
         try {
-            Spell::create([
+            $this->spellRepository->create([
                 'id'           => $spellId,
                 'dispel_type'  => SpellDispelType::Unknown->translationKey(),
                 'icon_name'    => '',
@@ -141,7 +141,7 @@ class SpellDataFactsPersister
             ]);
         } catch (UniqueConstraintViolationException) {
             // Another worker created the spell between the existence check and this insert
-            $existingSchoolsMask = Spell::query()->whereKey($spellId)->value('schools_mask');
+            $existingSchoolsMask = $this->spellRepository->findSchoolsMask($spellId);
             if ($existingSchoolsMask === null) {
                 $this->log->createSpellLostRaceSpellVanished($spellId);
 
@@ -150,7 +150,7 @@ class SpellDataFactsPersister
 
             $this->log->createSpellLostRaceFoundExistingSpell($spellId);
 
-            return ['created' => false, 'schools_mask' => (int)$existingSchoolsMask];
+            return ['created' => false, 'schools_mask' => $existingSchoolsMask];
         }
 
         $result->createdSpell();
@@ -166,15 +166,11 @@ class SpellDataFactsPersister
      */
     private function repairMissingSchoolsMask(ExtractedDataResult $result, int $spellId, int $schoolsMask, string $combatLogFilePath): bool
     {
-        $updated = Spell::query()
-            ->whereKey($spellId)
-            ->where('schools_mask', 0)
-            ->update(['schools_mask' => $schoolsMask]);
-        if ($updated === 0) {
+        if ($this->spellRepository->setMissingSchoolsMask($spellId, $schoolsMask) === 0) {
             return false;
         }
 
-        CombatLogSpellEvent::create([
+        $this->combatLogSpellEventRepository->create([
             'spell_id'        => $spellId,
             'event_type'      => CombatLogSpellEventType::SchoolRecorded,
             'property'        => null,
@@ -201,12 +197,7 @@ class SpellDataFactsPersister
             return [];
         }
 
-        /** @var array<int, string|null> */
-        return Spell::query()
-            ->toBase()
-            ->whereIn('id', $spellIds)
-            ->pluck('category', 'id')
-            ->all();
+        return $this->spellRepository->getCategoriesById($spellIds);
     }
 
     /**
@@ -223,10 +214,8 @@ class SpellDataFactsPersister
             return [];
         }
 
-        $assigned = SpellDungeon::query()
-            ->toBase()
-            ->whereIn('spell_id', array_values(array_unique(array_map(static fn(SpellDungeonCandidate $candidate) => $candidate->spellId, $candidates))))
-            ->get(['spell_id', 'dungeon_id'])
+        $assigned = $this->spellDungeonRepository
+            ->getLinksBySpellIds(array_values(array_unique(array_map(static fn(SpellDungeonCandidate $candidate) => $candidate->spellId, $candidates))))
             ->mapWithKeys(static fn(object $row) => [sprintf('%d-%d', $row->spell_id, $row->dungeon_id) => true]);
 
         $assignedSpellIds = [];
@@ -236,10 +225,7 @@ class SpellDataFactsPersister
             }
 
             // The unique index makes a concurrent worker's insert of the same pair a no-op
-            $inserted = SpellDungeon::query()->insertOrIgnore([
-                'spell_id'   => $candidate->spellId,
-                'dungeon_id' => $candidate->dungeonId,
-            ]);
+            $inserted = $this->spellDungeonRepository->insertOrIgnoreLink($candidate->spellId, $candidate->dungeonId);
 
             if ($inserted > 0) {
                 $assignedSpellIds[] = $candidate->spellId;
@@ -264,11 +250,9 @@ class SpellDataFactsPersister
             return;
         }
 
-        /** @var Collection<int, Npc> $npcs */
-        $npcs = Npc::with('npcSpells')
-            ->whereIn('id', array_values(array_unique(array_map(static fn(NpcSpellCandidate $candidate) => $candidate->npcId, $candidates))))
-            ->get()
-            ->keyBy('id');
+        $npcs = $this->npcRepository->findAllByIdWithNpcSpells(
+            array_values(array_unique(array_map(static fn(NpcSpellCandidate $candidate) => $candidate->npcId, $candidates))),
+        );
 
         foreach ($candidates as $candidate) {
             $npc = $npcs->get($candidate->npcId);
@@ -283,16 +267,12 @@ class SpellDataFactsPersister
             }
 
             // The unique index makes a concurrent worker's insert of the same pair a no-op
-            $inserted = NpcSpell::query()->insertOrIgnore([
-                'npc_id'   => $candidate->npcId,
-                'spell_id' => $candidate->spellId,
+            $inserted = $this->npcSpellRepository->insertOrIgnore([
+                ['npc_id' => $candidate->npcId, 'spell_id' => $candidate->spellId],
             ]);
 
             // The unique index makes a concurrent worker's insert of the same pair a no-op
-            SpellDungeon::query()->insertOrIgnore([
-                'spell_id'   => $candidate->spellId,
-                'dungeon_id' => $candidate->dungeonId,
-            ]);
+            $this->spellDungeonRepository->insertOrIgnoreLink($candidate->spellId, $candidate->dungeonId);
 
             if ($inserted === 0) {
                 continue;
@@ -300,7 +280,7 @@ class SpellDataFactsPersister
 
             $this->log->extractDataAssignedSpellToNpc($candidate->npcId, $candidate->spellId, $candidate->dungeonId);
 
-            CombatLogNpcEvent::create([
+            $this->combatLogNpcEventRepository->create([
                 'npc_id'          => $candidate->npcId,
                 'event_type'      => CombatLogNpcEventType::SpellAssigned,
                 'model_class'     => Spell::class,
@@ -367,11 +347,7 @@ class SpellDataFactsPersister
     {
         $columns = array_values(array_unique(array_map(static fn(array $observation) => $observation['property']->column(), $observations)));
 
-        $currentRowsBySpellId = Spell::query()
-            ->toBase()
-            ->whereIn('id', array_values(array_unique(array_column($observations, 'spell_id'))))
-            ->get(['id', ...$columns])
-            ->keyBy('id');
+        $currentRowsBySpellId = $this->spellRepository->getRowsById(array_values(array_unique(array_column($observations, 'spell_id'))), $columns);
 
         return array_values(array_filter($observations, static function (array $observation) use ($currentRowsBySpellId): bool {
             $currentRow = $currentRowsBySpellId->get($observation['spell_id']);

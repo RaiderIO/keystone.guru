@@ -2,14 +2,17 @@
 
 namespace App\Service\CombatLog\FactSet;
 
-use App\Models\CombatLog\CombatLogNpcEvent;
 use App\Models\CombatLog\CombatLogNpcEventType;
 use App\Models\CombatLog\SpellProperty;
 use App\Models\Npc\Npc;
 use App\Models\Npc\NpcSpell;
 use App\Models\Spell\Spell;
 use App\Models\Spell\SpellCategory;
-use App\Models\Spell\SpellDungeon;
+use App\Repositories\Interfaces\CombatLog\CombatLogNpcEventRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcRepositoryInterface;
+use App\Repositories\Interfaces\Npc\NpcSpellRepositoryInterface;
+use App\Repositories\Interfaces\Spell\SpellDungeonRepositoryInterface;
+use App\Repositories\Interfaces\SpellRepositoryInterface;
 use App\Service\CombatLog\CombatLogActivityEventServiceInterface;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypass;
 use App\Service\CombatLog\DataExtractors\ImmunityBypasses\ImmunityBypassFacts;
@@ -32,6 +35,11 @@ class ImmunityBypassFactsPersister
     public function __construct(
         private readonly ImmunityBypassDataExtractorLoggingInterface $log,
         private readonly CombatLogActivityEventServiceInterface      $activityEventService,
+        private readonly SpellRepositoryInterface                    $spellRepository,
+        private readonly SpellDungeonRepositoryInterface             $spellDungeonRepository,
+        private readonly NpcRepositoryInterface                      $npcRepository,
+        private readonly NpcSpellRepositoryInterface                 $npcSpellRepository,
+        private readonly CombatLogNpcEventRepositoryInterface        $combatLogNpcEventRepository,
     ) {
     }
 
@@ -64,11 +72,7 @@ class ImmunityBypassFactsPersister
      */
     private function applyBypassObservations(ExtractedDataResult $result, array $observations, string $combatLogFilePath, Carbon $observedOn): void
     {
-        /** @var Collection<int, Spell> $spells */
-        $spells = Spell::query()
-            ->whereIn('id', array_values(array_unique(array_column($observations, 'spell_id'))))
-            ->get()
-            ->keyBy('id');
+        $spells = $this->spellRepository->findAllById(collect($observations)->pluck('spell_id')->unique()->values());
 
         $npcs = $this->loadNpcsWithSpells(array_column($observations, 'npc_id'));
 
@@ -148,9 +152,8 @@ class ImmunityBypassFactsPersister
         }
 
         // The unique index makes a concurrent worker's insert of the same pair a no-op
-        $inserted = NpcSpell::query()->insertOrIgnore([
-            'npc_id'   => $npcId,
-            'spell_id' => $spellId,
+        $inserted = $this->npcSpellRepository->insertOrIgnore([
+            ['npc_id' => $npcId, 'spell_id' => $spellId],
         ]);
 
         // Kept on the loaded NPC so a second observation of the same spell (another property) sees the row
@@ -161,16 +164,13 @@ class ImmunityBypassFactsPersister
 
         // insertOrIgnore (not exists()+create()) so a concurrent extraction job racing this same
         // pair cannot create a duplicate row - the unique index makes the second insert a no-op
-        SpellDungeon::query()->insertOrIgnore([
-            'spell_id'   => $spellId,
-            'dungeon_id' => $observation['dungeon_id'],
-        ]);
+        $this->spellDungeonRepository->insertOrIgnoreLink($spellId, $observation['dungeon_id']);
 
         if ($inserted === 0) {
             return;
         }
 
-        CombatLogNpcEvent::create([
+        $this->combatLogNpcEventRepository->create([
             'npc_id'          => $npcId,
             'event_type'      => CombatLogNpcEventType::SpellAssigned,
             'model_class'     => Spell::class,
@@ -196,9 +196,6 @@ class ImmunityBypassFactsPersister
             return collect();
         }
 
-        return Npc::with('npcSpells')
-            ->whereIn('id', $npcIds)
-            ->get()
-            ->keyBy('id');
+        return $this->npcRepository->findAllByIdWithNpcSpells($npcIds);
     }
 }

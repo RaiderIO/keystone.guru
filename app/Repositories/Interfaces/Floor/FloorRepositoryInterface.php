@@ -34,6 +34,13 @@ interface FloorRepositoryInterface extends BaseRepositoryInterface
     public function findAllByUiMapIdInAnyDungeon(int $uiMapId): Collection;
 
     /**
+     * Every floor that has a ui_map_id, with only its dungeon_id and ui_map_id, in the order of those two.
+     *
+     * @return Collection<int, Floor>
+     */
+    public function getAllWithUiMapId(): Collection;
+
+    /**
      * Every floor of the dungeon carrying this ui_map_id, lowest index first. A dungeon can map one in-game map onto
      * several floors, e.g. a phased copy of an area the party returns to later in the run.
      *
