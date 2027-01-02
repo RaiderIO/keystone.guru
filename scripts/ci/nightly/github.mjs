@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {isComplete, parseJunit} from './junit.mjs';
+import {shardNames, SHARDS} from './shards.mjs';
 
 export const COVERAGE_WORKFLOW = 'php-coverage.yml';
 export const COVERAGE_JOB = 'php-coverage';
@@ -188,12 +189,21 @@ export function createGithub(repository, execute = gh) {
         /**
          * The results of the nightly run itself; not complete when PHPUnit did not get to write all of them.
          *
-         * @returns {{outcomes: Map<string, string>, complete: boolean}}
+         * @returns {{outcomes: Map<string, string>, complete: boolean, missingShards: string[]}} `missingShards` is
+         *     empty when no shard left a log
          */
         nightlyResults: runId => {
-            const {outcomes, complete} = hasArtifact(runId, JUNIT_ARTIFACT) ? junitOf(runId) : {outcomes: new Map(), complete: false};
+            const logs = hasArtifact(runId, JUNIT_ARTIFACT) ? download(runId, JUNIT_ARTIFACT) : [];
+            const hasResults = log => log !== undefined && isComplete(log.content) && parseJunit(log.content).size > 0;
+            const shardLog = shard => logs.find(({name}) => name === `phpunit-junit-${shard}.xml`);
+            const shards = shardNames(SHARDS);
+            const missingShards = shards.some(shardLog) ? shards.filter(shard => !hasResults(shardLog(shard))) : [];
 
-            return {outcomes, complete: complete && outcomes.size > 0};
+            return {
+                outcomes: parseJunit(logs.map(log => log.content).join('\n')),
+                complete: logs.length > 0 && logs.every(hasResults) && missingShards.length === 0,
+                missingShards,
+            };
         },
 
         /**

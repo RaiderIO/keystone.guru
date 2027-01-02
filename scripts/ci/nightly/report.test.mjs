@@ -43,7 +43,7 @@ function fakeGithub({runs = [GREEN, RED, NEXT], results = {}, verdicts = {}, prR
         selectionOf: () => ({mode: 'selected', parents: ['head', 'base']}),
         sourceAt: () => 'function foo_givenBar_returnsBaz() function bar()',
         // A night without results left none, or an empty file.
-        nightlyResults: id => ({outcomes: results[id] ?? new Map(), complete: results[id] !== undefined}),
+        nightlyResults: id => ({outcomes: results[id] ?? new Map(), complete: results[id] !== undefined, missingShards: []}),
         nightlyVerdicts: id => verdicts[id] ?? null,
         reportIssues: marker => [...issues].reverse().filter(issue => issue.body.includes(marker)),
         createIssue: vi.fn(issue => {
@@ -172,6 +172,20 @@ describe('report', () => {
         expect(rowOf(body, FOO)).toContain('#11 in ');
         expect(readState(github.issues[0].body)).toMatchObject({failing: [FOO], verdicts: {[FOO]: {kind: CULPRIT}}});
         expect(github.comments).toEqual([]);
+    });
+
+    it('names the shard that left no results and keeps what it failed the night before', () => {
+        const github = fakeGithub({results: {200: failed(FOO), 300: failed(BAR)}});
+        const results = github.nightlyResults;
+        github.nightlyResults = id => ({...results(id), ...(id === 300 ? {complete: false, missingShards: ['3']} : {})});
+
+        night(github, 200, 'failure');
+        const {body} = night(github, 300, 'failure');
+
+        expect(body).toContain('Shard 3 left no results, so that part of the suite is missing here: the job ended as "failure"');
+        expect(body).not.toContain('No complete test results');
+        expect(rowOf(body, FOO)).toContain('(no result tonight)');
+        expect(rowOf(body, BAR)).not.toContain('(no result tonight)');
     });
 
     it('closes nothing when a green night left no complete results', () => {
@@ -598,6 +612,41 @@ describe('createGithub', () => {
         };
 
         expect(createGithub('o/r', execute).nightlyResults(5).complete).toBe(description === 'a finished log');
+    });
+
+    describe('of a night in shards', () => {
+        const LOG = '<testsuites><testcase name="a" class="B"/></testsuites>';
+        const resultsWith = changes => {
+            const files = {...Object.fromEntries(['1', '2', '3', '4', 'serial'].map(name => [name, LOG])), ...changes};
+            const answer = respond({'actions/runs/5/artifacts': {artifacts: [{name: 'phpunit-junit'}]}});
+            const execute = args => {
+                if (args[0] === 'api') {
+                    return answer(args);
+                }
+                Object.entries(files).filter(([, content]) => content !== null)
+                    .forEach(([name, content]) => fs.writeFileSync(path.join(args.at(-1), `phpunit-junit-${name}.xml`), content));
+
+                return '';
+            };
+
+            return createGithub('o/r', execute).nightlyResults(5);
+        };
+
+        it('is complete when every shard left its results', () => {
+            expect(resultsWith({})).toMatchObject({complete: true, missingShards: []});
+        });
+
+        it.each([
+            ['an empty log', {3: ''}, ['3']],
+            ['half a log', {3: '<testsuites><testcase name="a" class="B"/>'}, ['3']],
+            ['a log without tests', {serial: '<testsuites/>'}, ['serial']],
+            ['no log', {1: null, serial: null}, ['1', 'serial']],
+        ])('names the shards that left %s and keeps the results of the others', (_, changes, missingShards) => {
+            const results = resultsWith(changes);
+
+            expect(results).toMatchObject({complete: false, missingShards});
+            expect(results.outcomes.get('B::a')).toBe(PASSED);
+        });
     });
 
     it('does not take an incomplete pull request run as one that selected fewer tests', () => {
